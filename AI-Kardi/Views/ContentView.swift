@@ -5,20 +5,6 @@ struct ContentView: View {
     var body: some View {
         TabView {
             NavigationStack {
-                ReportListView()
-            }
-            .tabItem {
-                Label("健檢報告", systemImage: "doc.text.magnifyingglass")
-            }
-
-            NavigationStack {
-                YearlyComparisonView()
-            }
-            .tabItem {
-                Label("年度比較", systemImage: "chart.line.uptrend.xyaxis")
-            }
-
-            NavigationStack {
                 HealthDashboardView()
             }
             .tabItem {
@@ -40,10 +26,17 @@ struct ContentView: View {
             }
 
             NavigationStack {
-                SettingsView()
+                ReportListView()
             }
             .tabItem {
-                Label("設定", systemImage: "gearshape")
+                Label("健檢報告", systemImage: "doc.text.magnifyingglass")
+            }
+
+            NavigationStack {
+                YearlyComparisonView()
+            }
+            .tabItem {
+                Label("年度比較", systemImage: "chart.line.uptrend.xyaxis")
             }
         }
     }

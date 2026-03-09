@@ -56,6 +56,13 @@ struct HealthDashboardView: View {
             .padding()
         }
         .navigationTitle("健康儀表板")
+        .toolbar {
+            ToolbarItem(placement: .topBarTrailing) {
+                NavigationLink(destination: SettingsView()) {
+                    Image(systemName: "gearshape")
+                }
+            }
+        }
         .task {
             loadLatestSuggestion()
             if healthKitService.isAuthorized {
