@@ -1,0 +1,508 @@
+import SwiftUI
+import Charts
+import SwiftData
+
+struct HealthDashboardView: View {
+
+    // 今日數據
+    @State private var todaySteps: Double = 0
+    @State private var todayHeartRate: Double = 0
+    @State private var todaySleepHours: Double = 0
+    @State private var todayWeight: Double = 0
+
+    // 本週數據（每日明細 + 平均）
+    @State private var weeklySteps: [(date: Date, value: Double)] = []
+    @State private var weeklyHeartRate: [(date: Date, value: Double)] = []
+    @State private var weeklySleep: [(date: Date, value: Double)] = []
+    @State private var weeklyWeight: [(date: Date, value: Double)] = []
+
+    @State private var weeklyAvgSteps: Double = 0
+    @State private var weeklyAvgHeartRate: Double = 0
+    @State private var weeklyAvgSleep: Double = 0
+    @State private var weeklyAvgWeight: Double = 0
+
+    @State private var isLoading = false
+    @State private var errorMessage: String?
+
+    @State private var aiSuggestion: String = ""
+    @State private var aiSuggestionDate: Date?
+    @State private var isGeneratingSuggestion = false
+    @State private var showSuggestionSheet = false
+
+    @Environment(\.modelContext) private var modelContext
+    @Environment(HealthKitService.self) private var healthKitService
+    @Environment(LLMServiceManager.self) private var llmManager
+
+    @Query(sort: \HealthReport.reportDate, order: .reverse) private var reports: [HealthReport]
+
+    var body: some View {
+        ScrollView {
+            VStack(spacing: 20) {
+                if !healthKitService.isAuthorized {
+                    authorizationSection
+                } else {
+                    aiSuggestionCard
+                    todaySection
+                    weeklySection
+                }
+
+                if let errorMessage {
+                    Text(errorMessage)
+                        .font(.caption)
+                        .foregroundStyle(.red)
+                        .padding()
+                }
+            }
+            .padding()
+        }
+        .navigationTitle("健康儀表板")
+        .task {
+            loadLatestSuggestion()
+            if healthKitService.isAuthorized {
+                await loadHealthData()
+            }
+        }
+        .sheet(isPresented: $showSuggestionSheet) {
+            suggestionSheetView
+        }
+        .overlay {
+            if isLoading {
+                LoadingOverlay(message: "載入健康資料...")
+            }
+        }
+    }
+
+    // MARK: - Authorization
+
+    private var authorizationSection: some View {
+        VStack(spacing: 16) {
+            Image(systemName: "heart.text.square")
+                .font(.system(size: 60))
+                .foregroundStyle(.pink)
+
+            Text("需要 Apple Health 授權")
+                .font(.title3)
+                .fontWeight(.semibold)
+
+            Text("請授權存取 Apple Health 資料以顯示健康數據。")
+                .font(.subheadline)
+                .foregroundStyle(.secondary)
+                .multilineTextAlignment(.center)
+
+            Button {
+                requestAuthorization()
+            } label: {
+                Label("授權 Apple Health", systemImage: "heart.fill")
+                    .frame(maxWidth: .infinity)
+                    .padding()
+            }
+            .buttonStyle(.borderedProminent)
+            .tint(.pink)
+        }
+        .padding(.vertical, 40)
+    }
+
+    // MARK: - Today Section
+
+    private var todaySection: some View {
+        VStack(alignment: .leading, spacing: 12) {
+            Label("今日", systemImage: "sun.max.fill")
+                .font(.headline)
+                .foregroundStyle(.primary)
+
+            LazyVGrid(columns: [GridItem(.flexible()), GridItem(.flexible())], spacing: 12) {
+                todayCard(title: "步數", value: String(format: "%.0f", todaySteps), unit: "步", icon: "figure.walk", color: .green)
+                todayCard(title: "心率", value: String(format: "%.0f", todayHeartRate), unit: "bpm", icon: "heart.fill", color: .red)
+                todayCard(title: "睡眠", value: String(format: "%.1f", todaySleepHours), unit: "小時", icon: "moon.fill", color: .indigo)
+                todayCard(title: "體重", value: todayWeight > 0 ? String(format: "%.1f", todayWeight) : "--", unit: "kg", icon: "scalemass.fill", color: .orange)
+            }
+        }
+    }
+
+    private func todayCard(title: String, value: String, unit: String, icon: String, color: Color) -> some View {
+        HStack(spacing: 10) {
+            Image(systemName: icon)
+                .foregroundStyle(color)
+                .font(.title3)
+                .frame(width: 28)
+
+            VStack(alignment: .leading, spacing: 2) {
+                Text(title)
+                    .font(.caption)
+                    .foregroundStyle(.secondary)
+                HStack(alignment: .firstTextBaseline, spacing: 2) {
+                    Text(value)
+                        .font(.title3)
+                        .fontWeight(.bold)
+                    Text(unit)
+                        .font(.caption2)
+                        .foregroundStyle(.secondary)
+                }
+            }
+        }
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .padding()
+        .background(Color(.systemGray6))
+        .clipShape(RoundedRectangle(cornerRadius: 12))
+    }
+
+    // MARK: - Weekly Section
+
+    private var weeklySection: some View {
+        VStack(alignment: .leading, spacing: 12) {
+            Label("本週趨勢", systemImage: "chart.line.uptrend.xyaxis")
+                .font(.headline)
+                .foregroundStyle(.primary)
+
+            weeklyCard(
+                title: "每日步數",
+                avgValue: String(format: "%.0f", weeklyAvgSteps),
+                unit: "步/天",
+                icon: "figure.walk",
+                color: .green,
+                data: weeklySteps
+            )
+
+            weeklyCard(
+                title: "平均心率",
+                avgValue: String(format: "%.0f", weeklyAvgHeartRate),
+                unit: "bpm",
+                icon: "heart.fill",
+                color: .red,
+                data: weeklyHeartRate
+            )
+
+            weeklyCard(
+                title: "睡眠時數",
+                avgValue: String(format: "%.1f", weeklyAvgSleep),
+                unit: "小時/天",
+                icon: "moon.fill",
+                color: .indigo,
+                data: weeklySleep
+            )
+
+            weeklyCard(
+                title: "體重",
+                avgValue: weeklyAvgWeight > 0 ? String(format: "%.1f", weeklyAvgWeight) : "--",
+                unit: "kg",
+                icon: "scalemass.fill",
+                color: .orange,
+                data: weeklyWeight
+            )
+        }
+    }
+
+    private func weeklyCard(
+        title: String,
+        avgValue: String,
+        unit: String,
+        icon: String,
+        color: Color,
+        data: [(date: Date, value: Double)]
+    ) -> some View {
+        VStack(alignment: .leading, spacing: 8) {
+            HStack {
+                Image(systemName: icon)
+                    .foregroundStyle(color)
+                Text(title)
+                    .font(.subheadline)
+                    .fontWeight(.medium)
+                Spacer()
+                trendArrow(for: data)
+                HStack(alignment: .firstTextBaseline, spacing: 2) {
+                    Text(avgValue)
+                        .font(.headline)
+                        .fontWeight(.bold)
+                    Text(unit)
+                        .font(.caption2)
+                        .foregroundStyle(.secondary)
+                }
+            }
+
+            if data.count >= 2 {
+                Chart(data, id: \.date) { point in
+                    BarMark(
+                        x: .value("日期", point.date, unit: .day),
+                        y: .value("數值", point.value)
+                    )
+                    .foregroundStyle(color.gradient)
+                    .cornerRadius(3)
+                }
+                .chartXAxis {
+                    AxisMarks(values: .stride(by: .day)) { value in
+                        AxisValueLabel {
+                            if let date = value.as(Date.self) {
+                                Text(date, format: .dateTime.weekday(.abbreviated))
+                                    .font(.caption2)
+                            }
+                        }
+                    }
+                }
+                .chartYAxis(.hidden)
+                .frame(height: 80)
+            }
+        }
+        .padding()
+        .background(Color(.systemGray6))
+        .clipShape(RoundedRectangle(cornerRadius: 16))
+    }
+
+
+    private func trendArrow(for data: [(date: Date, value: Double)]) -> some View {
+        Group {
+            if data.count >= 2 {
+                let last = data[data.count - 1].value
+                let prev = data[data.count - 2].value
+                if last > prev {
+                    Image(systemName: "arrow.up.right")
+                        .font(.caption)
+                        .foregroundStyle(.green)
+                } else if last < prev {
+                    Image(systemName: "arrow.down.right")
+                        .font(.caption)
+                        .foregroundStyle(.red)
+                } else {
+                    Image(systemName: "arrow.right")
+                        .font(.caption)
+                        .foregroundStyle(.gray)
+                }
+            }
+        }
+    }
+
+    // MARK: - AI Suggestion Card
+
+    private var aiSuggestionCard: some View {
+        VStack(spacing: 12) {
+            HStack {
+                Image(systemName: "sparkles")
+                    .foregroundStyle(.purple)
+                    .font(.title2)
+
+                VStack(alignment: .leading, spacing: 2) {
+                    Text("AI 健康建議")
+                        .font(.headline)
+                    if let date = aiSuggestionDate {
+                        Text(date.formatted(date: .abbreviated, time: .shortened))
+                            .font(.caption2)
+                            .foregroundStyle(.tertiary)
+                    } else {
+                        Text("尚未產生建議")
+                            .font(.caption2)
+                            .foregroundStyle(.tertiary)
+                    }
+                }
+
+                Spacer()
+
+                if isGeneratingSuggestion {
+                    ProgressView()
+                        .controlSize(.small)
+                } else {
+                    Image(systemName: "chevron.right")
+                        .font(.caption)
+                        .foregroundStyle(.tertiary)
+                }
+            }
+
+            // 預覽摘要（最多 2 行）
+            if !aiSuggestion.isEmpty {
+                Text(aiSuggestion.replacingOccurrences(of: "#", with: "").trimmingCharacters(in: .whitespacesAndNewlines))
+                    .font(.caption)
+                    .foregroundStyle(.secondary)
+                    .lineLimit(2)
+                    .frame(maxWidth: .infinity, alignment: .leading)
+            }
+
+            if llmManager.currentService == nil {
+                Text("請先至設定頁面配置 LLM API 金鑰")
+                    .font(.caption)
+                    .foregroundStyle(.orange)
+            }
+        }
+        .padding()
+        .background(Color(.systemGray6))
+        .clipShape(RoundedRectangle(cornerRadius: 16))
+        .onTapGesture {
+            if !isGeneratingSuggestion {
+                showSuggestionSheet = true
+            }
+        }
+    }
+
+    // MARK: - Suggestion Sheet
+
+    private var suggestionSheetView: some View {
+        NavigationStack {
+            HealthSuggestionHistoryView(
+                currentSuggestion: aiSuggestion,
+                currentDate: aiSuggestionDate,
+                isGenerating: isGeneratingSuggestion,
+                canGenerate: llmManager.currentService != nil,
+                onGenerate: { generateAISuggestion() },
+                onDismiss: { showSuggestionSheet = false }
+            )
+        }
+    }
+
+    // MARK: - Actions
+
+    private func requestAuthorization() {
+        Task {
+            do {
+                try await healthKitService.requestAuthorization()
+                await loadHealthData()
+            } catch {
+                errorMessage = error.localizedDescription
+            }
+        }
+    }
+
+    private func loadHealthData() async {
+        isLoading = true
+        defer { isLoading = false }
+
+        let calendar = Calendar.current
+        let now = Date()
+        let weekAgo = calendar.date(byAdding: .day, value: -7, to: now)!
+        let weekRange = DateInterval(start: weekAgo, end: now)
+        let todayStart = calendar.startOfDay(for: now)
+        let todayRange = DateInterval(start: todayStart, end: now)
+
+        do {
+            // 今日
+            let todayStepsData = try await healthKitService.fetchSteps(for: todayRange)
+            todaySteps = todayStepsData.reduce(0) { $0 + $1.value }
+
+            let todayHRData = try await healthKitService.fetchHeartRate(for: todayRange)
+            todayHeartRate = todayHRData.last?.value ?? 0
+
+            let todaySleepData = try await healthKitService.fetchSleepAnalysis(for: todayRange)
+            todaySleepHours = todaySleepData.last?.hours ?? 0
+
+            let todayWeightData = try await healthKitService.fetchWeight(for: todayRange)
+            todayWeight = todayWeightData.last?.value ?? 0
+
+            // 本週
+            weeklySteps = try await healthKitService.fetchSteps(for: weekRange)
+            weeklyHeartRate = try await healthKitService.fetchHeartRate(for: weekRange)
+            let weeklySleepData = try await healthKitService.fetchSleepAnalysis(for: weekRange)
+            weeklySleep = weeklySleepData.map { (date: $0.date, value: $0.hours) }
+            weeklyWeight = try await healthKitService.fetchWeight(for: weekRange)
+
+            // 週平均（排除 0 值計算有效平均）
+            weeklyAvgSteps = average(of: weeklySteps)
+            weeklyAvgHeartRate = average(of: weeklyHeartRate, excludeZero: true)
+            weeklyAvgSleep = average(of: weeklySleep, excludeZero: true)
+            weeklyAvgWeight = average(of: weeklyWeight, excludeZero: true)
+        } catch {
+            errorMessage = error.localizedDescription
+        }
+    }
+
+    private func average(of data: [(date: Date, value: Double)], excludeZero: Bool = false) -> Double {
+        let values = excludeZero ? data.map(\.value).filter { $0 > 0 } : data.map(\.value)
+        guard !values.isEmpty else { return 0 }
+        return values.reduce(0, +) / Double(values.count)
+    }
+
+    private func generateAISuggestion() {
+        guard let service = llmManager.currentService else {
+            errorMessage = "請先至設定頁面配置 LLM API 金鑰。"
+            return
+        }
+
+        isGeneratingSuggestion = true
+        errorMessage = nil
+
+        Task {
+            // 組合健康數據摘要
+            var healthDataString = """
+            ## 今日數據
+            - 步數：\(Int(todaySteps)) 步
+            - 心率：\(Int(todayHeartRate)) bpm
+            - 睡眠：\(String(format: "%.1f", todaySleepHours)) 小時
+            """
+            if todayWeight > 0 {
+                healthDataString += "\n- 體重：\(String(format: "%.1f", todayWeight)) kg"
+            }
+
+            healthDataString += """
+
+            \n## 本週平均
+            - 平均每日步數：\(Int(weeklyAvgSteps)) 步
+            - 平均心率：\(Int(weeklyAvgHeartRate)) bpm
+            - 平均睡眠時數：\(String(format: "%.1f", weeklyAvgSleep)) 小時
+            """
+            if weeklyAvgWeight > 0 {
+                healthDataString += "\n- 平均體重：\(String(format: "%.1f", weeklyAvgWeight)) kg"
+            }
+
+            // 加入健檢報告
+            let maxReports = AIReportCountSetting.count
+            let reportsToInclude = maxReports == 0 ? reports : Array(reports.prefix(maxReports))
+
+            for report in reportsToInclude {
+                healthDataString += "\n\n## 健康檢查報告（\(report.year) 年，\(report.hospitalName)）\n"
+                for item in report.items {
+                    let statusText: String
+                    switch item.status {
+                    case .normal: statusText = "正常"
+                    case .abnormalHigh: statusText = "偏高"
+                    case .abnormalLow: statusText = "偏低"
+                    case .critical: statusText = "危急"
+                    }
+                    healthDataString += "- \(item.itemName)：\(item.valueString) \(item.unit)（\(statusText)）\n"
+                }
+            }
+
+            let prompt = HealthSuggestionPrompt.buildPrompt(healthData: healthDataString)
+            let systemMessage = LLMChatMessage(role: .system, text: prompt)
+            let userMessage = LLMChatMessage(role: .user, text: "請根據我的健康數據提供個人化建議。")
+            let request = LLMRequest(messages: [systemMessage, userMessage], model: llmManager.currentModel, temperature: 0.5)
+
+            do {
+                let response = try await service.sendRequest(request)
+                aiSuggestion = response.content
+                aiSuggestionDate = Date()
+
+                // 存入 SwiftData
+                let record = AIAnalysisRecord(
+                    analysisType: .healthSuggestion,
+                    provider: llmManager.currentProvider.displayName,
+                    prompt: healthDataString,
+                    response: response.content
+                )
+                modelContext.insert(record)
+                try? modelContext.save()
+            } catch {
+                errorMessage = "AI 建議產生失敗：\(error.localizedDescription)"
+            }
+
+            isGeneratingSuggestion = false
+        }
+    }
+
+    private func loadLatestSuggestion() {
+        let type = AIAnalysisType.healthSuggestion.rawValue
+        var descriptor = FetchDescriptor<AIAnalysisRecord>(
+            sortBy: [SortDescriptor(\.createdAt, order: .reverse)]
+        )
+        descriptor.fetchLimit = 1
+
+        if let records = try? modelContext.fetch(descriptor),
+           let latest = records.first(where: { $0.analysisType.rawValue == type }) {
+            aiSuggestion = latest.response
+            aiSuggestionDate = latest.createdAt
+        }
+    }
+}
+
+#Preview {
+    NavigationStack {
+        HealthDashboardView()
+    }
+    .environment(HealthKitService())
+    .environment(LLMServiceManager())
+    .modelContainer(for: HealthReport.self, inMemory: true)
+}

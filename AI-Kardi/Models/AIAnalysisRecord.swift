@@ -1,0 +1,48 @@
+import SwiftData
+import Foundation
+
+enum AIAnalysisType: String, Codable, CaseIterable {
+    case reportParsing
+    case yearlyComparison
+    case healthSuggestion
+    case foodAnalysis
+
+    var displayName: String {
+        switch self {
+        case .reportParsing:
+            return "報告解析"
+        case .yearlyComparison:
+            return "年度比較"
+        case .healthSuggestion:
+            return "健康建議"
+        case .foodAnalysis:
+            return "飲食分析"
+        }
+    }
+}
+
+@Model
+final class AIAnalysisRecord {
+    @Attribute(.unique) var id: UUID
+    var analysisType: AIAnalysisType
+    var provider: String
+    var prompt: String
+    var response: String
+    var createdAt: Date
+
+    init(
+        id: UUID = UUID(),
+        analysisType: AIAnalysisType,
+        provider: String,
+        prompt: String,
+        response: String = "",
+        createdAt: Date = Date()
+    ) {
+        self.id = id
+        self.analysisType = analysisType
+        self.provider = provider
+        self.prompt = prompt
+        self.response = response
+        self.createdAt = createdAt
+    }
+}

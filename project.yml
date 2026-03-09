@@ -1,0 +1,33 @@
+name: AI-Kardi
+options:
+  bundleIdPrefix: com.aikardi
+  deploymentTarget:
+    iOS: "17.0"
+  xcodeVersion: "15.0"
+  createIntermediateGroups: true
+settings:
+  SWIFT_VERSION: "5.9"
+targets:
+  AI-Kardi:
+    type: application
+    platform: iOS
+    sources:
+      - AI-Kardi
+    settings:
+      DEVELOPMENT_TEAM: 4JZ2DLCD43
+      CODE_SIGN_STYLE: Automatic
+      PRODUCT_BUNDLE_IDENTIFIER: com.aikardi.app
+      INFOPLIST_KEY_NSHealthShareUsageDescription: "AI-Kardi 需要存取您的健康資料，以提供個人化的健康分析與建議。"
+      INFOPLIST_KEY_NSCameraUsageDescription: "AI-Kardi 需要使用相機來拍攝健檢報告或食物照片。"
+      INFOPLIST_KEY_NSPhotoLibraryUsageDescription: "AI-Kardi 需要存取照片圖庫來匯入健檢報告或食物照片。"
+      GENERATE_INFOPLIST_FILE: true
+      INFOPLIST_KEY_UIApplicationSceneManifest_Generation: true
+      INFOPLIST_KEY_UIApplicationSupportsIndirectInputEvents: true
+      ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
+      INFOPLIST_KEY_UILaunchScreen_Generation: true
+      INFOPLIST_KEY_UISupportedInterfaceOrientations_iPad: "UIInterfaceOrientationPortrait UIInterfaceOrientationPortraitUpsideDown UIInterfaceOrientationLandscapeLeft UIInterfaceOrientationLandscapeRight"
+      INFOPLIST_KEY_UISupportedInterfaceOrientations_iPhone: "UIInterfaceOrientationPortrait UIInterfaceOrientationLandscapeLeft UIInterfaceOrientationLandscapeRight"
+    entitlements:
+      path: AI-Kardi/AI-Kardi.entitlements
+      properties:
+        com.apple.developer.healthkit: true

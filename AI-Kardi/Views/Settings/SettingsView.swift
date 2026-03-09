@@ -1,0 +1,296 @@
+import SwiftUI
+
+struct SettingsView: View {
+
+    @Environment(LLMServiceManager.self) private var llmManager
+    @Environment(HealthKitService.self) private var healthKitService
+
+    @State private var viewModel: SettingsViewModel?
+    @State private var selectedProvider: LLMProviderType = .openAI
+    @State private var apiKey: String = ""
+    @State private var selectedModel: String = ""
+    @State private var customModelText: String = ""
+    @State private var useCustomModel: Bool = false
+
+    @State private var isTestingConnection = false
+    @State private var connectionTestResult: String?
+    @State private var connectionTestSuccess = false
+
+    @State private var healthKitError: String?
+    @State private var timeoutSeconds: Double = LLMTimeoutSetting.interval
+    @State private var reportCount: Int = AIReportCountSetting.count
+
+    var body: some View {
+        Form {
+            llmSettingsSection
+            advancedSection
+            healthSection
+            aboutSection
+        }
+        .scrollDismissesKeyboard(.interactively)
+        .navigationTitle("設定")
+        .onAppear {
+            if viewModel == nil {
+                viewModel = SettingsViewModel(serviceManager: llmManager)
+            }
+            loadSettings()
+        }
+    }
+
+    // MARK: - LLM Settings
+
+    private var llmSettingsSection: some View {
+        Section("LLM 設定") {
+            Picker("服務提供者", selection: $selectedProvider) {
+                ForEach(LLMProviderType.allCases) { provider in
+                    Text(provider.displayName).tag(provider)
+                }
+            }
+            .onChange(of: selectedProvider) { _, newProvider in
+                llmManager.setProvider(newProvider)
+                apiKey = llmManager.getAPIKey(for: newProvider) ?? ""
+                loadModelForProvider(newProvider)
+            }
+
+            SecureField("API 金鑰", text: $apiKey)
+                .textContentType(.password)
+                .autocorrectionDisabled()
+                .onChange(of: apiKey) { _, newKey in
+                    if !newKey.isEmpty {
+                        try? llmManager.setAPIKey(newKey, for: selectedProvider)
+                    }
+                }
+
+            // 模型選擇
+            Toggle("自訂模型名稱", isOn: $useCustomModel)
+
+            if useCustomModel {
+                TextField("輸入模型名稱", text: $customModelText)
+                    .autocorrectionDisabled()
+                    .textInputAutocapitalization(.never)
+                    .onChange(of: customModelText) { _, newValue in
+                        if !newValue.isEmpty {
+                            selectedModel = newValue
+                            UserDefaults.standard.set(newValue, forKey: "llm_model_\(selectedProvider.rawValue)")
+                        }
+                    }
+            } else {
+                Picker("模型", selection: $selectedModel) {
+                    ForEach(viewModel?.availableModels(for: selectedProvider) ?? [], id: \.self) { model in
+                        Text(model).tag(model)
+                    }
+                }
+                .onChange(of: selectedModel) { _, newValue in
+                    UserDefaults.standard.set(newValue, forKey: "llm_model_\(selectedProvider.rawValue)")
+                }
+
+                // 從 API 重新取得模型列表
+                Button {
+                    fetchModels()
+                } label: {
+                    HStack {
+                        Label("從 API 取得模型列表", systemImage: "arrow.clockwise")
+                        Spacer()
+                        if viewModel?.isFetchingModels == true {
+                            ProgressView()
+                        }
+                    }
+                }
+                .disabled(apiKey.isEmpty || viewModel?.isFetchingModels == true)
+            }
+
+            if let fetchError = viewModel?.fetchModelsError {
+                Text(fetchError)
+                    .font(.caption)
+                    .foregroundStyle(.orange)
+            }
+
+            Button {
+                testConnection()
+            } label: {
+                HStack {
+                    Text("測試連線")
+                    Spacer()
+                    if isTestingConnection {
+                        ProgressView()
+                    } else if connectionTestResult != nil {
+                        Image(systemName: connectionTestSuccess ? "checkmark.circle.fill" : "xmark.circle.fill")
+                            .foregroundStyle(connectionTestSuccess ? .green : .red)
+                    }
+                }
+            }
+            .disabled(apiKey.isEmpty || isTestingConnection)
+
+            if let connectionTestResult {
+                Text(connectionTestResult)
+                    .font(.caption)
+                    .foregroundStyle(connectionTestSuccess ? .green : .red)
+            }
+        }
+    }
+
+    // MARK: - Advanced Section
+
+    private var advancedSection: some View {
+        Section("進階設定") {
+            VStack(alignment: .leading, spacing: 8) {
+                HStack {
+                    Text("請求逾時")
+                    Spacer()
+                    Text("\(Int(timeoutSeconds)) 秒")
+                        .foregroundStyle(.secondary)
+                }
+                Slider(value: $timeoutSeconds, in: 60...600, step: 30)
+                    .onChange(of: timeoutSeconds) { _, newValue in
+                        LLMTimeoutSetting.set(newValue)
+                    }
+                Text("解析多張報告時建議設定較長的逾時時間")
+                    .font(.caption)
+                    .foregroundStyle(.secondary)
+            }
+
+            Picker("AI 分析帶入報告數", selection: $reportCount) {
+                Text("1 份").tag(1)
+                Text("3 份").tag(3)
+                Text("5 份").tag(5)
+                Text("10 份").tag(10)
+                Text("全部").tag(0)
+            }
+            .onChange(of: reportCount) { _, newValue in
+                AIReportCountSetting.set(newValue)
+            }
+
+            Text("健康儀表板 AI 分析時帶入最近幾份健檢報告，報告越多分析越完整但消耗更多 Token")
+                .font(.caption)
+                .foregroundStyle(.secondary)
+        }
+    }
+
+    // MARK: - Health Section
+
+    private var healthSection: some View {
+        Section("Apple Health") {
+            HStack {
+                Text("授權狀態")
+                Spacer()
+                Text(healthKitService.isAuthorized ? "已授權" : "未授權")
+                    .foregroundStyle(healthKitService.isAuthorized ? .green : .secondary)
+            }
+
+            if !healthKitService.isAuthorized {
+                Button {
+                    requestHealthKitAuth()
+                } label: {
+                    Label("要求授權", systemImage: "heart.fill")
+                }
+            }
+
+            if let healthKitError {
+                Text(healthKitError)
+                    .font(.caption)
+                    .foregroundStyle(.red)
+            }
+        }
+    }
+
+    // MARK: - About Section
+
+    private var aboutSection: some View {
+        Section("關於") {
+            LabeledContent("版本", value: Bundle.main.infoDictionary?["CFBundleShortVersionString"] as? String ?? "1.0")
+            LabeledContent("Build", value: Bundle.main.infoDictionary?["CFBundleVersion"] as? String ?? "1")
+
+            HStack(alignment: .top) {
+                Image(systemName: "lock.shield.fill")
+                    .foregroundStyle(.green)
+                Text("所有資料僅存本地，不會上傳至任何伺服器。AI 分析功能使用您自行設定的 API 金鑰直接與服務提供者溝通。")
+                    .font(.caption)
+                    .foregroundStyle(.secondary)
+            }
+        }
+    }
+
+    // MARK: - Actions
+
+    private func loadSettings() {
+        // 先載入 provider（不觸發 onChange，因為是初始設定）
+        let savedProvider = llmManager.currentProvider
+        selectedProvider = savedProvider
+        apiKey = llmManager.getAPIKey(for: savedProvider) ?? ""
+        loadModelForProvider(savedProvider)
+    }
+
+    private func loadModelForProvider(_ provider: LLMProviderType) {
+        if let savedModel = UserDefaults.standard.string(forKey: "llm_model_\(provider.rawValue)"),
+           !savedModel.isEmpty {
+            let knownModels = viewModel?.availableModels(for: provider) ?? []
+            if knownModels.contains(savedModel) {
+                selectedModel = savedModel
+                useCustomModel = false
+                customModelText = ""
+            } else {
+                selectedModel = savedModel
+                customModelText = savedModel
+                useCustomModel = true
+            }
+        } else {
+            selectedModel = provider.defaultModel
+            useCustomModel = false
+            customModelText = ""
+        }
+    }
+
+    private func fetchModels() {
+        Task {
+            await viewModel?.fetchModels(for: selectedProvider, apiKey: apiKey)
+        }
+    }
+
+    private func testConnection() {
+        isTestingConnection = true
+        connectionTestResult = nil
+
+        Task {
+            do {
+                guard let service = llmManager.currentService else {
+                    throw LLMError.invalidAPIKey
+                }
+
+                let request = LLMRequest(
+                    messages: [LLMChatMessage(role: .user, text: "Hello")],
+                    model: selectedModel,
+                    maxTokens: 10
+                )
+                _ = try await service.sendRequest(request)
+
+                connectionTestResult = "連線成功"
+                connectionTestSuccess = true
+            } catch {
+                connectionTestResult = "連線失敗：\(error.localizedDescription)"
+                connectionTestSuccess = false
+            }
+
+            isTestingConnection = false
+        }
+    }
+
+    private func requestHealthKitAuth() {
+        Task {
+            do {
+                try await healthKitService.requestAuthorization()
+                healthKitService.isAuthorized = true
+                healthKitError = nil
+            } catch {
+                healthKitError = error.localizedDescription
+            }
+        }
+    }
+}
+
+#Preview {
+    NavigationStack {
+        SettingsView()
+    }
+    .environment(LLMServiceManager())
+    .environment(HealthKitService())
+}

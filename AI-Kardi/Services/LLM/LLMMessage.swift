@@ -1,0 +1,150 @@
+import Foundation
+
+// MARK: - Provider Type
+
+enum LLMProviderType: String, Codable, CaseIterable, Identifiable {
+    case openAI
+    case claude
+    case gemini
+    case groq
+
+    var id: String { rawValue }
+
+    var displayName: String {
+        switch self {
+        case .openAI: "OpenAI"
+        case .claude: "Claude"
+        case .gemini: "Gemini"
+        case .groq: "Groq"
+        }
+    }
+
+    var defaultModel: String {
+        switch self {
+        case .openAI: "gpt-4.1"
+        case .claude: "claude-sonnet-4-6"
+        case .gemini: "gemini-2.5-flash"
+        case .groq: "llama-3.3-70b-versatile"
+        }
+    }
+
+    /// 該 provider 是否支援圖片輸入（Vision）— 不再寫死，一律嘗試發送，失敗再報錯
+    var supportsVision: Bool { true }
+}
+
+// MARK: - Request
+
+struct LLMRequest {
+    let messages: [LLMChatMessage]
+    let model: String?
+    let temperature: Double
+    let maxTokens: Int?
+    let responseFormat: LLMResponseFormat?
+
+    init(
+        messages: [LLMChatMessage],
+        model: String? = nil,
+        temperature: Double = 0.7,
+        maxTokens: Int? = nil,
+        responseFormat: LLMResponseFormat? = nil
+    ) {
+        self.messages = messages
+        self.model = model
+        self.temperature = temperature
+        self.maxTokens = maxTokens
+        self.responseFormat = responseFormat
+    }
+}
+
+// MARK: - Chat Message
+
+struct LLMChatMessage {
+    let role: LLMRole
+    let content: [LLMContent]
+
+    init(role: LLMRole, content: [LLMContent]) {
+        self.role = role
+        self.content = content
+    }
+
+    init(role: LLMRole, text: String) {
+        self.role = role
+        self.content = [.text(text)]
+    }
+}
+
+// MARK: - Content
+
+enum LLMContent {
+    case text(String)
+    case imageData(Data, mimeType: String)
+
+    var textValue: String? {
+        if case .text(let string) = self { return string }
+        return nil
+    }
+}
+
+// MARK: - Role
+
+enum LLMRole: String, Codable {
+    case system
+    case user
+    case assistant
+}
+
+// MARK: - Response Format
+
+enum LLMResponseFormat {
+    case json
+    case text
+}
+
+// MARK: - Response
+
+struct LLMResponse {
+    let content: String
+    let model: String
+    let usage: LLMUsage?
+}
+
+// MARK: - Usage
+
+struct LLMUsage {
+    let promptTokens: Int
+    let completionTokens: Int
+
+    var totalTokens: Int { promptTokens + completionTokens }
+}
+
+// MARK: - Timeout Setting
+
+enum LLMTimeoutSetting {
+    private static let key = "llm_timeout_interval"
+
+    /// 取得使用者設定的 timeout（秒），預設 300
+    static var interval: TimeInterval {
+        let saved = UserDefaults.standard.double(forKey: key)
+        return saved > 0 ? saved : 300
+    }
+
+    static func set(_ seconds: TimeInterval) {
+        UserDefaults.standard.set(seconds, forKey: key)
+    }
+}
+
+// MARK: - AI Report Count Setting
+
+enum AIReportCountSetting {
+    private static let key = "ai_report_count"
+
+    /// AI 分析時帶入最近幾份報告，預設 3，0 表示全部
+    static var count: Int {
+        let saved = UserDefaults.standard.integer(forKey: key)
+        return saved > 0 ? saved : 3
+    }
+
+    static func set(_ value: Int) {
+        UserDefaults.standard.set(value, forKey: key)
+    }
+}

@@ -1,0 +1,324 @@
+import Foundation
+import HealthKit
+import Observation
+
+// MARK: - HealthKit Error
+
+enum HealthKitError: LocalizedError {
+    case notAvailable
+    case authorizationDenied
+    case noData
+    case queryFailed(String)
+
+    var errorDescription: String? {
+        switch self {
+        case .notAvailable:
+            "此裝置不支援 HealthKit。"
+        case .authorizationDenied:
+            "未取得 HealthKit 存取權限。"
+        case .noData:
+            "查無資料。"
+        case .queryFailed(let detail):
+            "查詢失敗：\(detail)"
+        }
+    }
+}
+
+// MARK: - HealthKitService
+
+@Observable
+final class HealthKitService {
+
+    // MARK: Properties
+
+    var isAuthorized = false
+
+    let healthStore = HKHealthStore()
+
+    // MARK: - Init
+
+    init() {
+        checkAuthorizationStatus()
+    }
+
+    /// 檢查是否已有任一健康資料類型的讀取權限
+    private func checkAuthorizationStatus() {
+        guard HKHealthStore.isHealthDataAvailable() else {
+            isAuthorized = false
+            return
+        }
+
+        // 檢查步數權限作為代表（若使用者曾授權過，此狀態不會遺失）
+        let stepType = HKQuantityType.quantityType(forIdentifier: .stepCount)!
+        let status = healthStore.authorizationStatus(for: stepType)
+        isAuthorized = status == .sharingAuthorized
+
+        // sharingAuthorized 僅適用於寫入權限，讀取權限無法直接查詢
+        // 改用嘗試查詢的方式確認
+        if !isAuthorized {
+            let predicate = HKQuery.predicateForSamples(
+                withStart: Calendar.current.startOfDay(for: Date()),
+                end: Date(),
+                options: .strictStartDate
+            )
+            let query = HKSampleQuery(
+                sampleType: stepType,
+                predicate: predicate,
+                limit: 1,
+                sortDescriptors: nil
+            ) { [weak self] _, samples, error in
+                DispatchQueue.main.async {
+                    // 如果沒有錯誤，代表有讀取權限（即使沒資料）
+                    self?.isAuthorized = error == nil
+                }
+            }
+            healthStore.execute(query)
+        }
+    }
+
+    // MARK: - Read Types
+
+    private var readTypes: Set<HKObjectType> {
+        let quantityTypes: [HKQuantityType] = [
+            .quantityType(forIdentifier: .stepCount)!,
+            .quantityType(forIdentifier: .heartRate)!,
+            .quantityType(forIdentifier: .bodyMass)!,
+            .quantityType(forIdentifier: .bloodPressureSystolic)!,
+            .quantityType(forIdentifier: .bloodPressureDiastolic)!
+        ]
+        let categoryTypes: [HKCategoryType] = [
+            .categoryType(forIdentifier: .sleepAnalysis)!
+        ]
+        return Set(quantityTypes.map { $0 as HKObjectType } + categoryTypes.map { $0 as HKObjectType })
+    }
+
+    // MARK: - Authorization
+
+    func requestAuthorization() async throws {
+        guard HKHealthStore.isHealthDataAvailable() else {
+            throw HealthKitError.notAvailable
+        }
+
+        try await healthStore.requestAuthorization(toShare: [], read: readTypes)
+        isAuthorized = true
+    }
+
+    // MARK: - Fetch Steps
+
+    func fetchSteps(for dateRange: DateInterval) async throws -> [(date: Date, value: Double)] {
+        let stepType = HKQuantityType.quantityType(forIdentifier: .stepCount)!
+        return try await fetchAggregatedData(
+            type: stepType,
+            dateRange: dateRange,
+            options: .cumulativeSum,
+            unit: .count()
+        )
+    }
+
+    // MARK: - Fetch Heart Rate
+
+    func fetchHeartRate(for dateRange: DateInterval) async throws -> [(date: Date, value: Double)] {
+        let heartRateType = HKQuantityType.quantityType(forIdentifier: .heartRate)!
+        let bpmUnit = HKUnit.count().unitDivided(by: .minute())
+        return try await fetchAggregatedData(
+            type: heartRateType,
+            dateRange: dateRange,
+            options: .discreteAverage,
+            unit: bpmUnit
+        )
+    }
+
+    // MARK: - Fetch Sleep Analysis
+
+    func fetchSleepAnalysis(for dateRange: DateInterval) async throws -> [(date: Date, hours: Double)] {
+        let sleepType = HKCategoryType.categoryType(forIdentifier: .sleepAnalysis)!
+        let predicate = HKQuery.predicateForSamples(
+            withStart: dateRange.start,
+            end: dateRange.end,
+            options: .strictStartDate
+        )
+
+        return try await withCheckedThrowingContinuation { continuation in
+            let query = HKSampleQuery(
+                sampleType: sleepType,
+                predicate: predicate,
+                limit: HKObjectQueryNoLimit,
+                sortDescriptors: [NSSortDescriptor(key: HKSampleSortIdentifierStartDate, ascending: true)]
+            ) { _, samples, error in
+                if let error {
+                    continuation.resume(throwing: HealthKitError.queryFailed(error.localizedDescription))
+                    return
+                }
+
+                guard let samples = samples as? [HKCategorySample] else {
+                    continuation.resume(returning: [])
+                    return
+                }
+
+                let calendar = Calendar.current
+                var dailySleep: [Date: Double] = [:]
+
+                for sample in samples {
+                    // 只計算 asleepUnspecified 或更精細的睡眠階段
+                    let value = sample.value
+                    guard value == HKCategoryValueSleepAnalysis.asleepUnspecified.rawValue
+                        || value == HKCategoryValueSleepAnalysis.asleepCore.rawValue
+                        || value == HKCategoryValueSleepAnalysis.asleepDeep.rawValue
+                        || value == HKCategoryValueSleepAnalysis.asleepREM.rawValue
+                    else { continue }
+
+                    let startOfDay = calendar.startOfDay(for: sample.startDate)
+                    let hours = sample.endDate.timeIntervalSince(sample.startDate) / 3600.0
+                    dailySleep[startOfDay, default: 0] += hours
+                }
+
+                // 補齊範圍內每天的資料
+                var result: [(date: Date, hours: Double)] = []
+                var current = calendar.startOfDay(for: dateRange.start)
+                let end = dateRange.end
+                while current < end {
+                    let hours = dailySleep[current] ?? 0
+                    result.append((date: current, hours: hours))
+                    current = calendar.date(byAdding: .day, value: 1, to: current)!
+                }
+                continuation.resume(returning: result)
+            }
+
+            healthStore.execute(query)
+        }
+    }
+
+    // MARK: - Fetch Weight
+
+    func fetchWeight(for dateRange: DateInterval) async throws -> [(date: Date, value: Double)] {
+        let weightType = HKQuantityType.quantityType(forIdentifier: .bodyMass)!
+        return try await fetchAggregatedData(
+            type: weightType,
+            dateRange: dateRange,
+            options: .discreteAverage,
+            unit: .gramUnit(with: .kilo)
+        )
+    }
+
+    // MARK: - Fetch Blood Pressure
+
+    func fetchBloodPressure(for dateRange: DateInterval) async throws -> [(date: Date, systolic: Double, diastolic: Double)] {
+        let systolicType = HKQuantityType.quantityType(forIdentifier: .bloodPressureSystolic)!
+        let diastolicType = HKQuantityType.quantityType(forIdentifier: .bloodPressureDiastolic)!
+        let mmHg = HKUnit.millimeterOfMercury()
+
+        let predicate = HKQuery.predicateForSamples(
+            withStart: dateRange.start,
+            end: dateRange.end,
+            options: .strictStartDate
+        )
+
+        async let systolicData = fetchSamples(type: systolicType, predicate: predicate, unit: mmHg)
+        async let diastolicData = fetchSamples(type: diastolicType, predicate: predicate, unit: mmHg)
+
+        let systolicResults = try await systolicData
+        let diastolicResults = try await diastolicData
+
+        let calendar = Calendar.current
+        var diastolicByDay: [Date: Double] = [:]
+        for item in diastolicResults {
+            let day = calendar.startOfDay(for: item.date)
+            diastolicByDay[day] = item.value
+        }
+
+        return systolicResults.compactMap { item in
+            let day = calendar.startOfDay(for: item.date)
+            guard let diastolicValue = diastolicByDay[day] else { return nil }
+            return (date: item.date, systolic: item.value, diastolic: diastolicValue)
+        }
+    }
+
+    // MARK: - Private Helpers
+
+    private func fetchAggregatedData(
+        type: HKQuantityType,
+        dateRange: DateInterval,
+        options: HKStatisticsOptions,
+        unit: HKUnit
+    ) async throws -> [(date: Date, value: Double)] {
+        let calendar = Calendar.current
+        let anchorDate = calendar.startOfDay(for: dateRange.start)
+        let daily = DateComponents(day: 1)
+
+        let predicate = HKQuery.predicateForSamples(
+            withStart: dateRange.start,
+            end: dateRange.end,
+            options: .strictStartDate
+        )
+
+        return try await withCheckedThrowingContinuation { continuation in
+            let query = HKStatisticsCollectionQuery(
+                quantityType: type,
+                quantitySamplePredicate: predicate,
+                options: options,
+                anchorDate: anchorDate,
+                intervalComponents: daily
+            )
+
+            query.initialResultsHandler = { _, collection, error in
+                if let error {
+                    continuation.resume(throwing: HealthKitError.queryFailed(error.localizedDescription))
+                    return
+                }
+
+                guard let collection else {
+                    continuation.resume(returning: [])
+                    return
+                }
+
+                var results: [(date: Date, value: Double)] = []
+                collection.enumerateStatistics(from: dateRange.start, to: dateRange.end) { statistics, _ in
+                    let quantity: HKQuantity?
+                    switch options {
+                    case .cumulativeSum:
+                        quantity = statistics.sumQuantity()
+                    case .discreteAverage:
+                        quantity = statistics.averageQuantity()
+                    default:
+                        quantity = statistics.averageQuantity()
+                    }
+
+                    let value = quantity?.doubleValue(for: unit) ?? 0
+                    results.append((date: statistics.startDate, value: value))
+                }
+
+                continuation.resume(returning: results)
+            }
+
+            healthStore.execute(query)
+        }
+    }
+
+    private func fetchSamples(
+        type: HKQuantityType,
+        predicate: NSPredicate,
+        unit: HKUnit
+    ) async throws -> [(date: Date, value: Double)] {
+        try await withCheckedThrowingContinuation { continuation in
+            let query = HKSampleQuery(
+                sampleType: type,
+                predicate: predicate,
+                limit: HKObjectQueryNoLimit,
+                sortDescriptors: [NSSortDescriptor(key: HKSampleSortIdentifierStartDate, ascending: true)]
+            ) { _, samples, error in
+                if let error {
+                    continuation.resume(throwing: HealthKitError.queryFailed(error.localizedDescription))
+                    return
+                }
+
+                let results = (samples as? [HKQuantitySample])?.map { sample in
+                    (date: sample.startDate, value: sample.quantity.doubleValue(for: unit))
+                } ?? []
+
+                continuation.resume(returning: results)
+            }
+
+            healthStore.execute(query)
+        }
+    }
+}
