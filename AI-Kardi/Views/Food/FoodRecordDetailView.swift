@@ -48,7 +48,7 @@ struct FoodRecordDetailView: View {
                 .font(.subheadline)
                 .fontWeight(.semibold)
 
-            ForEach(result.foods, id: \.name) { food in
+            ForEach(result.safeFoods, id: \.name) { food in
                 HStack {
                     VStack(alignment: .leading, spacing: 2) {
                         Text(food.name)
@@ -74,7 +74,7 @@ struct FoodRecordDetailView: View {
                 .font(.subheadline)
                 .fontWeight(.semibold)
             Spacer()
-            Text("\(result.totalCalories) 大卡")
+            Text("\(result.safeTotalCalories) 大卡")
                 .font(.title3)
                 .fontWeight(.bold)
                 .foregroundStyle(.orange)
@@ -89,12 +89,13 @@ struct FoodRecordDetailView: View {
                 .font(.subheadline)
                 .fontWeight(.semibold)
 
-            let ns = result.nutritionSummary
-            HStack {
-                nutritionPill("蛋白質", value: ns.totalProtein, unit: "g", color: .red)
-                nutritionPill("碳水", value: ns.totalCarbohydrates, unit: "g", color: .blue)
-                nutritionPill("脂肪", value: ns.totalFat, unit: "g", color: .yellow)
-                nutritionPill("纖維", value: ns.totalFiber, unit: "g", color: .green)
+            if let ns = result.nutritionSummary {
+                HStack {
+                    nutritionPill("蛋白質", value: ns.totalProtein, unit: "g", color: .red)
+                    nutritionPill("碳水", value: ns.totalCarbohydrates, unit: "g", color: .blue)
+                    nutritionPill("脂肪", value: ns.totalFat, unit: "g", color: .yellow)
+                    nutritionPill("纖維", value: ns.totalFiber, unit: "g", color: .green)
+                }
             }
         }
         .padding()
@@ -103,12 +104,12 @@ struct FoodRecordDetailView: View {
         .clipShape(RoundedRectangle(cornerRadius: 12))
 
         // Suggestions
-        if !result.suggestions.isEmpty {
+        if !result.safeSuggestions.isEmpty {
             VStack(alignment: .leading, spacing: 8) {
                 Label("建議", systemImage: "lightbulb.fill")
                     .font(.subheadline)
                     .fontWeight(.semibold)
-                ForEach(result.suggestions, id: \.self) { suggestion in
+                ForEach(result.safeSuggestions, id: \.self) { suggestion in
                     HStack(alignment: .top) {
                         Text("•")
                         Text(suggestion)
@@ -123,12 +124,12 @@ struct FoodRecordDetailView: View {
         }
 
         // Assessment
-        if !result.mealAssessment.isEmpty {
+        if !result.safeMealAssessment.isEmpty {
             VStack(alignment: .leading, spacing: 8) {
                 Label("整體評價", systemImage: "star.fill")
                     .font(.subheadline)
                     .fontWeight(.semibold)
-                Text(result.mealAssessment)
+                Text(result.safeMealAssessment)
                     .font(.body)
             }
             .padding()

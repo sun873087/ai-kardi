@@ -3,11 +3,19 @@ import Foundation
 // MARK: - Codable Structs
 
 struct FoodAnalysisResult: Codable {
-    let foods: [FoodItem]
-    let totalCalories: Int
-    let nutritionSummary: NutritionSummary
-    let suggestions: [String]
-    let mealAssessment: String
+    let isFood: Bool?
+    let notFoodMessage: String?
+    let foods: [FoodItem]?
+    let totalCalories: Int?
+    let nutritionSummary: NutritionSummary?
+    let suggestions: [String]?
+    let mealAssessment: String?
+
+    var safeIsFood: Bool { isFood ?? true }
+    var safeFoods: [FoodItem] { foods ?? [] }
+    var safeTotalCalories: Int { totalCalories ?? 0 }
+    var safeSuggestions: [String] { suggestions ?? [] }
+    var safeMealAssessment: String { mealAssessment ?? "" }
 }
 
 struct FoodItem: Codable {
@@ -36,9 +44,31 @@ enum FoodAnalysisPrompt {
 
     static func buildPrompt() -> String {
         """
-        你是一位專業的營養師與食物辨識專家。請仔細分析使用者提供的食物照片，辨識其中的食物項目，並估算營養成分。
+        你是一位專業的營養師與食物辨識專家。請仔細分析使用者提供的照片。
 
-        ## 分析要求
+        ## 第一步：判斷是否為可食用/可飲用的東西
+
+        **首先判斷照片中是否包含任何可以吃或喝的東西。**
+
+        以下都算「食物」，應該進行營養分析：
+        - 料理、餐點、小吃、零食、水果、蔬菜
+        - **包裝飲料**（奶茶、果汁、可樂、咖啡、啤酒、牛奶等）
+        - **包裝食品**（餅乾、泡麵、巧克力、保健食品等）
+        - 甜點、冰品、糖果
+        - 任何有營養標示的可食用商品
+
+        以下**不是**食物：
+        - 日用品（護手霜、洗髮精、清潔劑等）
+        - 電子產品、文具、衣物
+        - 風景、人物、動物
+        - 其他非食用物品
+
+        如果照片中**完全沒有任何可食用/可飲用的東西**，請回傳：
+          `{"isFood": false, "notFoodMessage": "照片中未偵測到食物或飲料，這看起來是[物品描述]。請拍攝食物或飲料照片以進行營養分析。"}`
+
+        如果有包裝食品/飲料，請盡量從包裝上的營養標示來估算熱量和營養素，會更準確。
+
+        ## 第二步：營養分析（僅在 isFood 為 true 時）
 
         1. **食物辨識**：辨識照片中所有可見的食物項目，包含主食、配菜、飲料、調味料等。
         2. **份量估算**：根據照片中的視覺比例，估算每項食物的大約重量（克）。
@@ -57,9 +87,15 @@ enum FoodAnalysisPrompt {
 
         ## 回傳格式
 
-        請嚴格按照以下 JSON 結構回傳：
-
+        非食物時：
         {
+          "isFood": false,
+          "notFoodMessage": "描述照片內容並提示使用者拍攝食物"
+        }
+
+        食物時：
+        {
+          "isFood": true,
           "foods": [
             {
               "name": "食物名稱",
@@ -82,10 +118,9 @@ enum FoodAnalysisPrompt {
             "fatPercentage": 25.0
           },
           "suggestions": [
-            "建議增加蔬菜攝取量以補充膳食纖維",
-            "蛋白質攝取略顯不足，建議搭配豆製品或瘦肉"
+            "建議增加蔬菜攝取量以補充膳食纖維"
           ],
-          "mealAssessment": "這餐碳水化合物比例偏高，建議適度增加蛋白質與蔬菜的比例以達到更均衡的營養攝取。"
+          "mealAssessment": "整體評價"
         }
         """
     }

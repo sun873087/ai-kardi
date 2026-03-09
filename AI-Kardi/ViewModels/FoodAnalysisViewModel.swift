@@ -47,9 +47,9 @@ final class FoodAnalysisViewModel {
 
         let record = FoodRecord(
             imageData: imageData,
-            analysisResult: result.mealAssessment,
-            estimatedCalories: Double(result.totalCalories),
-            suggestions: result.suggestions.joined(separator: "\n")
+            analysisResult: result.safeMealAssessment,
+            estimatedCalories: Double(result.safeTotalCalories),
+            suggestions: result.safeSuggestions.joined(separator: "\n")
         )
 
         modelContext.insert(record)

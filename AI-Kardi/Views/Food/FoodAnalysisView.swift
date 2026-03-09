@@ -36,7 +36,11 @@ struct FoodAnalysisView: View {
                 }
 
                 if let foodResult {
-                    resultSection(foodResult)
+                    if !foodResult.safeIsFood {
+                        notFoodSection(foodResult.notFoodMessage ?? "照片中未偵測到食物，請拍攝食物照片。")
+                    } else {
+                        resultSection(foodResult)
+                    }
                 }
             }
             .padding()
@@ -148,6 +152,30 @@ struct FoodAnalysisView: View {
         }
     }
 
+    // MARK: - Not Food Section
+
+    private func notFoodSection(_ message: String) -> some View {
+        VStack(spacing: 12) {
+            Image(systemName: "exclamationmark.triangle.fill")
+                .font(.largeTitle)
+                .foregroundStyle(.orange)
+            Text(message)
+                .font(.body)
+                .multilineTextAlignment(.center)
+                .foregroundStyle(.secondary)
+            Button("重新選擇照片") {
+                foodResult = nil
+                selectedImageData = nil
+                selectedPhotoItem = nil
+            }
+            .buttonStyle(.bordered)
+        }
+        .padding()
+        .frame(maxWidth: .infinity)
+        .background(Color.orange.opacity(0.1))
+        .clipShape(RoundedRectangle(cornerRadius: 12))
+    }
+
     // MARK: - Result Section
 
     private func resultSection(_ result: FoodAnalysisResult) -> some View {
@@ -161,7 +189,7 @@ struct FoodAnalysisView: View {
                     .font(.subheadline)
                     .fontWeight(.semibold)
 
-                ForEach(result.foods, id: \.name) { food in
+                ForEach(result.safeFoods, id: \.name) { food in
                     HStack {
                         Text(food.name)
                         Spacer()
@@ -182,7 +210,7 @@ struct FoodAnalysisView: View {
                     .font(.subheadline)
                     .fontWeight(.semibold)
                 Spacer()
-                Text("\(result.totalCalories) 大卡")
+                Text("\(result.safeTotalCalories) 大卡")
                     .font(.title3)
                     .fontWeight(.bold)
                     .foregroundStyle(.orange)
@@ -192,31 +220,32 @@ struct FoodAnalysisView: View {
             .clipShape(RoundedRectangle(cornerRadius: 12))
 
             // Nutrition summary
-            VStack(alignment: .leading, spacing: 8) {
-                Label("營養素", systemImage: "chart.pie.fill")
-                    .font(.subheadline)
-                    .fontWeight(.semibold)
+            if let ns = result.nutritionSummary {
+                VStack(alignment: .leading, spacing: 8) {
+                    Label("營養素", systemImage: "chart.pie.fill")
+                        .font(.subheadline)
+                        .fontWeight(.semibold)
 
-                let ns = result.nutritionSummary
-                HStack {
-                    nutritionPill("蛋白質", value: ns.totalProtein, unit: "g", color: .red)
-                    nutritionPill("碳水", value: ns.totalCarbohydrates, unit: "g", color: .blue)
-                    nutritionPill("脂肪", value: ns.totalFat, unit: "g", color: .yellow)
-                    nutritionPill("纖維", value: ns.totalFiber, unit: "g", color: .green)
+                    HStack {
+                        nutritionPill("蛋白質", value: ns.totalProtein, unit: "g", color: .red)
+                        nutritionPill("碳水", value: ns.totalCarbohydrates, unit: "g", color: .blue)
+                        nutritionPill("脂肪", value: ns.totalFat, unit: "g", color: .yellow)
+                        nutritionPill("纖維", value: ns.totalFiber, unit: "g", color: .green)
+                    }
                 }
+                .padding()
+                .frame(maxWidth: .infinity, alignment: .leading)
+                .background(Color(.systemGray6))
+                .clipShape(RoundedRectangle(cornerRadius: 12))
             }
-            .padding()
-            .frame(maxWidth: .infinity, alignment: .leading)
-            .background(Color(.systemGray6))
-            .clipShape(RoundedRectangle(cornerRadius: 12))
 
             // Suggestions
-            if !result.suggestions.isEmpty {
+            if !result.safeSuggestions.isEmpty {
                 VStack(alignment: .leading, spacing: 8) {
                     Label("建議", systemImage: "lightbulb.fill")
                         .font(.subheadline)
                         .fontWeight(.semibold)
-                    ForEach(result.suggestions, id: \.self) { suggestion in
+                    ForEach(result.safeSuggestions, id: \.self) { suggestion in
                         HStack(alignment: .top) {
                             Text("•")
                             Text(suggestion)
@@ -231,12 +260,12 @@ struct FoodAnalysisView: View {
             }
 
             // Assessment
-            if !result.mealAssessment.isEmpty {
+            if !result.safeMealAssessment.isEmpty {
                 VStack(alignment: .leading, spacing: 8) {
                     Label("整體評價", systemImage: "star.fill")
                         .font(.subheadline)
                         .fontWeight(.semibold)
-                    Text(result.mealAssessment)
+                    Text(result.safeMealAssessment)
                         .font(.body)
                 }
                 .padding()
@@ -302,13 +331,13 @@ struct FoodAnalysisView: View {
     private func saveRecord(_ result: FoodAnalysisResult) {
         guard let imageData = selectedImageData else { return }
 
-        let foodNames = result.foods.map(\.name).joined(separator: "、")
+        let foodNames = result.safeFoods.map(\.name).joined(separator: "、")
         let jsonData = try? JSONEncoder().encode(result)
         let record = FoodRecord(
             imageData: imageData,
-            analysisResult: foodNames + "\n" + result.mealAssessment,
-            estimatedCalories: Double(result.totalCalories),
-            suggestions: result.suggestions.joined(separator: "\n"),
+            analysisResult: foodNames + "\n" + result.safeMealAssessment,
+            estimatedCalories: Double(result.safeTotalCalories),
+            suggestions: result.safeSuggestions.joined(separator: "\n"),
             analysisJSON: jsonData
         )
         modelContext.insert(record)
