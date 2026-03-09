@@ -14,12 +14,15 @@ struct FoodAnalysisView: View {
     @State private var isAnalyzing = false
     @State private var foodResult: FoodAnalysisResult?
     @State private var errorMessage: String?
+    @State private var todayCalories: Double = 0
 
     private let foodAnalysisService = FoodAnalysisService()
 
     var body: some View {
         ScrollView {
             VStack(spacing: 20) {
+                TodayCalorieSummaryView()
+
                 imageSection
                 analyzeButtonSection
 
@@ -54,6 +57,9 @@ struct FoodAnalysisView: View {
                     Image(systemName: "clock.arrow.circlepath")
                 }
             }
+        }
+        .task {
+            loadTodayCalories()
         }
         .fullScreenCover(isPresented: $showCamera) {
             CameraPicker(imageData: $selectedImageData)
@@ -219,6 +225,9 @@ struct FoodAnalysisView: View {
             .background(Color(.systemGray6))
             .clipShape(RoundedRectangle(cornerRadius: 12))
 
+            // Budget impact
+            budgetImpactSection(mealCalories: result.safeTotalCalories)
+
             // Nutrition summary
             if let ns = result.nutritionSummary {
                 VStack(alignment: .leading, spacing: 8) {
@@ -287,6 +296,71 @@ struct FoodAnalysisView: View {
         }
     }
 
+    // MARK: - Budget Impact
+
+    private func budgetImpactSection(mealCalories: Int) -> some View {
+        let target = DailyCalorieTargetSetting.target
+        let afterMeal = todayCalories + Double(mealCalories)
+        let remaining = Double(target) - afterMeal
+        let isOver = remaining < 0
+        let progressValue = min(afterMeal / Double(target), 1.0)
+
+        return VStack(alignment: .leading, spacing: 8) {
+            Label("預算影響", systemImage: "chart.bar.fill")
+                .font(.subheadline)
+                .fontWeight(.semibold)
+
+            HStack(spacing: 4) {
+                Text("已攝取 \(Int(todayCalories))")
+                    .foregroundStyle(.secondary)
+                Text("+")
+                    .foregroundStyle(.secondary)
+                Text("這餐 \(mealCalories)")
+                    .foregroundStyle(.orange)
+                Text("=")
+                    .foregroundStyle(.secondary)
+                Text("\(Int(afterMeal)) 大卡")
+                    .fontWeight(.semibold)
+                    .foregroundStyle(isOver ? .red : .primary)
+            }
+            .font(.caption)
+
+            // Progress bar
+            GeometryReader { geo in
+                ZStack(alignment: .leading) {
+                    RoundedRectangle(cornerRadius: 4)
+                        .fill(Color(.systemGray5))
+                        .frame(height: 8)
+
+                    RoundedRectangle(cornerRadius: 4)
+                        .fill(isOver ? Color.red : Color.orange)
+                        .frame(width: geo.size.width * progressValue, height: 8)
+                }
+            }
+            .frame(height: 8)
+
+            HStack {
+                Text("目標 \(target) 大卡")
+                    .font(.caption2)
+                    .foregroundStyle(.secondary)
+                Spacer()
+                Text(isOver ? "超出 \(Int(abs(remaining))) 大卡" : "剩餘 \(Int(remaining)) 大卡")
+                    .font(.caption2)
+                    .fontWeight(.medium)
+                    .foregroundStyle(isOver ? .red : .green)
+            }
+        }
+        .padding()
+        .background(isOver ? Color.red.opacity(0.08) : Color(.systemGray6))
+        .clipShape(RoundedRectangle(cornerRadius: 12))
+        .overlay {
+            if isOver {
+                RoundedRectangle(cornerRadius: 12)
+                    .stroke(Color.red.opacity(0.3), lineWidth: 1)
+            }
+        }
+    }
+
     private func nutritionPill(_ label: String, value: Double, unit: String, color: Color) -> some View {
         VStack(spacing: 2) {
             Text(String(format: "%.1f", value))
@@ -303,6 +377,21 @@ struct FoodAnalysisView: View {
     }
 
     // MARK: - Actions
+
+    private func loadTodayCalories() {
+        let calendar = Calendar.current
+        let startOfDay = calendar.startOfDay(for: Date())
+        let endOfDay = calendar.date(byAdding: .day, value: 1, to: startOfDay)!
+
+        let descriptor = FetchDescriptor<FoodRecord>(
+            predicate: #Predicate<FoodRecord> { record in
+                record.createdAt >= startOfDay && record.createdAt < endOfDay
+            }
+        )
+
+        let records = (try? modelContext.fetch(descriptor)) ?? []
+        todayCalories = records.compactMap(\.estimatedCalories).reduce(0, +)
+    }
 
     private func performAnalysis() {
         guard let imageData = selectedImageData,
@@ -342,6 +431,9 @@ struct FoodAnalysisView: View {
         )
         modelContext.insert(record)
         try? modelContext.save()
+
+        // Refresh today's calories
+        loadTodayCalories()
 
         // Reset state
         selectedPhotoItem = nil

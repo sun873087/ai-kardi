@@ -133,6 +133,22 @@ enum LLMTimeoutSetting {
     }
 }
 
+// MARK: - Daily Calorie Target Setting
+
+enum DailyCalorieTargetSetting {
+    private static let key = "daily_calorie_target"
+
+    /// 取得使用者設定的每日熱量目標（大卡），預設 2000
+    static var target: Int {
+        let saved = UserDefaults.standard.integer(forKey: key)
+        return saved > 0 ? saved : 2000
+    }
+
+    static func set(_ value: Int) {
+        UserDefaults.standard.set(value, forKey: key)
+    }
+}
+
 // MARK: - AI Report Count Setting
 
 enum AIReportCountSetting {

@@ -8,6 +8,16 @@ struct FoodHistoryView: View {
 
     @Environment(\.modelContext) private var modelContext
 
+    private var groupedRecords: [(date: Date, records: [FoodRecord])] {
+        let calendar = Calendar.current
+        let grouped = Dictionary(grouping: records) { record in
+            calendar.startOfDay(for: record.createdAt)
+        }
+        return grouped
+            .map { (date: $0.key, records: $0.value.sorted { $0.createdAt > $1.createdAt }) }
+            .sorted { $0.date > $1.date }
+    }
+
     var body: some View {
         List {
             if records.isEmpty {
@@ -17,17 +27,55 @@ struct FoodHistoryView: View {
                     description: Text("分析食物後可在此查看歷史紀錄。")
                 )
             } else {
-                ForEach(records) { record in
-                    NavigationLink {
-                        FoodRecordDetailView(record: record)
-                    } label: {
-                        foodRecordRow(record)
+                ForEach(groupedRecords, id: \.date) { group in
+                    Section {
+                        ForEach(group.records) { record in
+                            NavigationLink {
+                                FoodRecordDetailView(record: record)
+                            } label: {
+                                foodRecordRow(record)
+                            }
+                        }
+                        .onDelete { offsets in
+                            deleteRecords(from: group.records, at: offsets)
+                        }
+                    } header: {
+                        daySectionHeader(date: group.date, records: group.records)
                     }
                 }
-                .onDelete(perform: deleteRecords)
             }
         }
         .navigationTitle("食物紀錄")
+    }
+
+    // MARK: - Day Section Header
+
+    private func daySectionHeader(date: Date, records: [FoodRecord]) -> some View {
+        let totalCalories = records.compactMap(\.estimatedCalories).reduce(0, +)
+        let isToday = Calendar.current.isDateInToday(date)
+        let target = DailyCalorieTargetSetting.target
+
+        return HStack {
+            if isToday {
+                Text("今天")
+                    .fontWeight(.semibold)
+            } else {
+                Text(date, style: .date)
+            }
+
+            Spacer()
+
+            Text("\(Int(totalCalories)) 大卡")
+                .fontWeight(.medium)
+                .foregroundStyle(.orange)
+
+            if isToday {
+                let remaining = Double(target) - totalCalories
+                Text(remaining >= 0 ? "/ 剩餘 \(Int(remaining))" : "/ 超出 \(Int(abs(remaining)))")
+                    .font(.caption)
+                    .foregroundStyle(remaining >= 0 ? .green : .red)
+            }
+        }
     }
 
     // MARK: - Row
@@ -64,7 +112,7 @@ struct FoodHistoryView: View {
                             .foregroundStyle(.orange)
                     }
                     Spacer()
-                    Text(record.createdAt, style: .date)
+                    Text(record.createdAt, style: .time)
                         .font(.caption2)
                         .foregroundStyle(.tertiary)
                 }
@@ -75,9 +123,9 @@ struct FoodHistoryView: View {
 
     // MARK: - Delete
 
-    private func deleteRecords(at offsets: IndexSet) {
+    private func deleteRecords(from groupRecords: [FoodRecord], at offsets: IndexSet) {
         for index in offsets {
-            modelContext.delete(records[index])
+            modelContext.delete(groupRecords[index])
         }
         try? modelContext.save()
     }

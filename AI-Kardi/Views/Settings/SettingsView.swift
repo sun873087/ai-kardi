@@ -19,11 +19,13 @@ struct SettingsView: View {
     @State private var healthKitError: String?
     @State private var timeoutSeconds: Double = LLMTimeoutSetting.interval
     @State private var reportCount: Int = AIReportCountSetting.count
+    @State private var calorieTarget: Int = DailyCalorieTargetSetting.target
 
     var body: some View {
         Form {
             llmSettingsSection
             advancedSection
+            calorieSection
             healthSection
             aboutSection
         }
@@ -161,6 +163,28 @@ struct SettingsView: View {
             }
 
             Text("健康儀表板 AI 分析時帶入最近幾份健檢報告，報告越多分析越完整但消耗更多 Token")
+                .font(.caption)
+                .foregroundStyle(.secondary)
+        }
+    }
+
+    // MARK: - Calorie Section
+
+    private var calorieSection: some View {
+        Section("熱量控制") {
+            Stepper(value: $calorieTarget, in: 1000...4000, step: 50) {
+                HStack {
+                    Text("每日熱量目標")
+                    Spacer()
+                    Text("\(calorieTarget) 大卡")
+                        .foregroundStyle(.secondary)
+                }
+            }
+            .onChange(of: calorieTarget) { _, newValue in
+                DailyCalorieTargetSetting.set(newValue)
+            }
+
+            Text("設定每日熱量攝取目標，食物分析頁面將顯示今日攝取進度")
                 .font(.caption)
                 .foregroundStyle(.secondary)
         }

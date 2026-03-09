@@ -6,6 +6,7 @@ enum AIAnalysisType: String, Codable, CaseIterable {
     case yearlyComparison
     case healthSuggestion
     case foodAnalysis
+    case mealSuggestion
 
     var displayName: String {
         switch self {
@@ -17,6 +18,8 @@ enum AIAnalysisType: String, Codable, CaseIterable {
             return "健康建議"
         case .foodAnalysis:
             return "飲食分析"
+        case .mealSuggestion:
+            return "餐點建議"
         }
     }
 }
