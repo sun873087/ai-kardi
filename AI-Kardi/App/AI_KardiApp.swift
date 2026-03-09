@@ -13,7 +13,8 @@ struct AI_KardiApp: App {
                 HealthReport.self,
                 HealthItem.self,
                 FoodRecord.self,
-                AIAnalysisRecord.self
+                AIAnalysisRecord.self,
+                WeeklyReport.self
             ])
             let config = ModelConfiguration(isStoredInMemoryOnly: false)
             modelContainer = try ModelContainer(for: schema, configurations: [config])

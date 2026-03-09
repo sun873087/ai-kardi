@@ -33,6 +33,13 @@ struct ContentView: View {
             }
 
             NavigationStack {
+                WeeklyReportView()
+            }
+            .tabItem {
+                Label("週報", systemImage: "doc.text.below.ecg")
+            }
+
+            NavigationStack {
                 SettingsView()
             }
             .tabItem {
@@ -44,5 +51,5 @@ struct ContentView: View {
 
 #Preview {
     ContentView()
-        .modelContainer(for: [HealthReport.self, FoodRecord.self], inMemory: true)
+        .modelContainer(for: [HealthReport.self, FoodRecord.self, WeeklyReport.self], inMemory: true)
 }
