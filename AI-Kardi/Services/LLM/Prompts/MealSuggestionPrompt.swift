@@ -7,10 +7,16 @@ enum MealSuggestionPrompt {
         todayCalories: Int,
         remainingCalories: Int,
         calorieTarget: Int,
+        currentTime: String,
+        healthData: String? = nil,
         healthNotes: String? = nil
     ) -> String {
         var prompt = """
-        你是一位專業的營養師。請根據使用者今日的飲食狀況，推薦適合的下一餐。
+        你是一位專業的營養師。請根據使用者今日的飲食狀況、當前時間與健康數據，推薦適合的下一餐。
+
+        ## 現在時間
+
+        \(currentTime)
 
         ## 今日飲食紀錄
 
@@ -22,6 +28,10 @@ enum MealSuggestionPrompt {
         - 今日已攝取：\(todayCalories) 大卡
         - 剩餘預算：\(remainingCalories) 大卡
         """
+
+        if let healthData, !healthData.isEmpty {
+            prompt += "\n\n\(healthData)"
+        }
 
         if let healthNotes, !healthNotes.isEmpty {
             prompt += """
@@ -38,12 +48,14 @@ enum MealSuggestionPrompt {
 
         1. **熱量控制**：推薦的餐點熱量應在剩餘預算內（若已超標，建議低熱量選項）。
         2. **營養均衡**：根據今日已攝取的營養素，補充不足的部分（蛋白質、碳水、脂肪、纖維）。
-        3. **具體建議**：提供 2-3 個具體的餐點選項，每個包含：
+        3. **健檢指標考量**：若有健檢報告異常指標，餐點建議應避開不利的食物（例如膽固醇偏高避免高油脂、血糖偏高減少精緻澱粉、尿酸偏高避免高普林食物等）。
+        4. **活動量考量**：根據 Apple Health 的步數和活動量，適度調整熱量與碳水建議。
+        5. **具體建議**：提供 2-3 個具體的餐點選項，每個包含：
            - 餐點名稱與內容描述
            - 預估熱量
-           - 為什麼推薦這個選擇
-        4. **實用性**：建議應是台灣常見、容易取得的餐點。
-        5. **時段考量**：根據剩餘預算判斷是正餐還是點心。
+           - 為什麼推薦這個選擇（結合健康數據說明）
+        6. **實用性**：建議應是台灣常見、容易取得的餐點。
+        7. **時段考量**：根據現在時間和剩餘預算判斷推薦正餐還是點心。若已超過晚上 9 點，應提醒太晚進食對消化和睡眠不利，建議不吃或僅推薦極輕食（如溫牛奶、少量堅果）；若是晚餐時段（18-21 點），建議選擇好消化的食物，避免高油高糖。
 
         ## 注意事項
 

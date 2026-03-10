@@ -32,8 +32,17 @@ struct HealthDashboardView: View {
     @Environment(\.modelContext) private var modelContext
     @Environment(HealthKitService.self) private var healthKitService
     @Environment(LLMServiceManager.self) private var llmManager
+    @Environment(WeatherService.self) private var weatherService
 
     @Query(sort: \HealthReport.reportDate, order: .reverse) private var reports: [HealthReport]
+    @Query(sort: \FoodRecord.createdAt, order: .reverse) private var allFoodRecords: [FoodRecord]
+
+    /// 今日飲食紀錄
+    private var todayFoodRecords: [FoodRecord] {
+        let calendar = Calendar.current
+        let todayStart = calendar.startOfDay(for: Date())
+        return allFoodRecords.filter { $0.createdAt >= todayStart }
+    }
 
     var body: some View {
         ScrollView {
@@ -41,6 +50,7 @@ struct HealthDashboardView: View {
                 if !healthKitService.isAuthorized {
                     authorizationSection
                 } else {
+                    weatherCard
                     aiSuggestionCard
                     todaySection
                     weeklySection
@@ -65,9 +75,11 @@ struct HealthDashboardView: View {
         }
         .task {
             loadLatestSuggestion()
+            async let weatherTask: () = weatherService.fetchWeather()
             if healthKitService.isAuthorized {
                 await loadHealthData()
             }
+            await weatherTask
         }
         .sheet(isPresented: $showSuggestionSheet) {
             suggestionSheetView
@@ -277,6 +289,66 @@ struct HealthDashboardView: View {
         }
     }
 
+    // MARK: - Weather Card
+
+    private var weatherCard: some View {
+        Group {
+            if let weather = weatherService.currentWeather {
+                HStack(spacing: 14) {
+                    Image(systemName: weather.symbolName)
+                        .font(.system(size: 36))
+                        .foregroundStyle(.blue)
+                        .frame(width: 44)
+
+                    VStack(alignment: .leading, spacing: 4) {
+                        Text(weather.locationName)
+                            .font(.caption)
+                            .foregroundStyle(.secondary)
+                        HStack(alignment: .firstTextBaseline, spacing: 4) {
+                            Text(String(format: "%.0f°", weather.temperature))
+                                .font(.title2)
+                                .fontWeight(.bold)
+                            Text(weather.conditionText)
+                                .font(.subheadline)
+                                .foregroundStyle(.secondary)
+                        }
+                    }
+
+                    Spacer()
+
+                    VStack(alignment: .trailing, spacing: 4) {
+                        Label(String(format: "體感 %.0f°", weather.apparentTemperature), systemImage: "thermometer.medium")
+                            .font(.caption2)
+                            .foregroundStyle(.secondary)
+                        Label("濕度 \(weather.humidity)%", systemImage: "humidity.fill")
+                            .font(.caption2)
+                            .foregroundStyle(.secondary)
+                        if weather.uvIndex >= 3 {
+                            Label(String(format: "UV %.0f", weather.uvIndex), systemImage: "sun.max.trianglebadge.exclamationmark.fill")
+                                .font(.caption2)
+                                .foregroundStyle(.orange)
+                        }
+                    }
+                }
+                .padding()
+                .background(Color(.systemGray6))
+                .clipShape(RoundedRectangle(cornerRadius: 16))
+            } else if weatherService.isLoading {
+                HStack {
+                    ProgressView()
+                        .controlSize(.small)
+                    Text("取得天氣資訊中...")
+                        .font(.caption)
+                        .foregroundStyle(.secondary)
+                }
+                .frame(maxWidth: .infinity)
+                .padding()
+                .background(Color(.systemGray6))
+                .clipShape(RoundedRectangle(cornerRadius: 16))
+            }
+        }
+    }
+
     // MARK: - AI Suggestion Card
 
     private var aiSuggestionCard: some View {
@@ -423,15 +495,64 @@ struct HealthDashboardView: View {
         errorMessage = nil
 
         Task {
+            // 現在時間
+            let now = Date()
+            let timeFormatter = DateFormatter()
+            timeFormatter.locale = Locale(identifier: "zh_TW")
+            timeFormatter.dateFormat = "yyyy年M月d日 EEEE HH:mm"
+
             // 組合健康數據摘要
             var healthDataString = """
-            ## 今日數據
+            ## 現在時間
+            \(timeFormatter.string(from: now))
+            """
+
+            // 天氣資訊
+            if let weather = weatherService.currentWeather {
+                healthDataString += """
+
+                \n## 當前天氣（\(weather.locationName)）
+                - 天氣：\(weather.conditionText)
+                - 氣溫：\(String(format: "%.0f", weather.temperature))°C（體感 \(String(format: "%.0f", weather.apparentTemperature))°C）
+                - 濕度：\(weather.humidity)%
+                - 風速：\(String(format: "%.1f", weather.windSpeed)) km/h
+                - UV 指數：\(String(format: "%.0f", weather.uvIndex))
+                """
+            }
+
+            healthDataString += """
+
+            \n## 今日 Apple Health 數據
             - 步數：\(Int(todaySteps)) 步
             - 心率：\(Int(todayHeartRate)) bpm
             - 睡眠：\(String(format: "%.1f", todaySleepHours)) 小時
             """
             if todayWeight > 0 {
                 healthDataString += "\n- 體重：\(String(format: "%.1f", todayWeight)) kg"
+            }
+
+            // 今日飲食紀錄
+            if !todayFoodRecords.isEmpty {
+                healthDataString += "\n\n## 今日飲食紀錄"
+                var totalCalories = 0.0
+                for record in todayFoodRecords {
+                    let time = record.createdAt.formatted(date: .omitted, time: .shortened)
+                    if let result = record.decodedResult {
+                        let foodNames = result.safeFoods.map(\.name).joined(separator: "、")
+                        let cal = result.safeTotalCalories
+                        totalCalories += Double(cal)
+                        healthDataString += "\n- \(time)：\(foodNames)（\(cal) kcal）"
+                        if let nutrition = result.nutritionSummary {
+                            healthDataString += "｜蛋白質 \(String(format: "%.1f", nutrition.totalProtein))g、碳水 \(String(format: "%.1f", nutrition.totalCarbohydrates))g、脂肪 \(String(format: "%.1f", nutrition.totalFat))g"
+                        }
+                    } else if let cal = record.estimatedCalories, cal > 0 {
+                        totalCalories += cal
+                        healthDataString += "\n- \(time)：\(Int(cal)) kcal"
+                    }
+                }
+                healthDataString += "\n- **今日累計熱量：約 \(Int(totalCalories)) kcal**"
+            } else {
+                healthDataString += "\n\n## 今日飲食紀錄\n尚無飲食紀錄。"
             }
 
             healthDataString += """
@@ -445,7 +566,7 @@ struct HealthDashboardView: View {
                 healthDataString += "\n- 平均體重：\(String(format: "%.1f", weeklyAvgWeight)) kg"
             }
 
-            // 加入健檢報告
+            // 加入最新健檢報告
             let maxReports = AIReportCountSetting.count
             let reportsToInclude = maxReports == 0 ? reports : Array(reports.prefix(maxReports))
 

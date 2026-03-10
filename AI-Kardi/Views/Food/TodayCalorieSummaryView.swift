@@ -5,6 +5,9 @@ struct TodayCalorieSummaryView: View {
 
     @Environment(\.modelContext) private var modelContext
     @Environment(LLMServiceManager.self) private var llmManager
+    @Environment(HealthKitService.self) private var healthKitService
+
+    @Query(sort: \HealthReport.reportDate, order: .reverse) private var reports: [HealthReport]
 
     @State private var todayRecords: [FoodRecord] = []
     @State private var isExpanded = false
@@ -291,11 +294,22 @@ struct TodayCalorieSummaryView: View {
                     }
                 }
 
+                // 現在時間
+                let timeFormatter = DateFormatter()
+                timeFormatter.locale = Locale(identifier: "zh_TW")
+                timeFormatter.dateFormat = "yyyy年M月d日 EEEE HH:mm"
+                let currentTime = timeFormatter.string(from: Date())
+
+                // Build Apple Health + health report data
+                let healthData = await buildHealthData()
+
                 let prompt = MealSuggestionPrompt.buildPrompt(
                     todayMeals: mealDetails.isEmpty ? "尚無紀錄" : mealDetails.joined(separator: "\n"),
                     todayCalories: Int(todayCalories),
                     remainingCalories: Int(remaining),
-                    calorieTarget: target
+                    calorieTarget: target,
+                    currentTime: currentTime,
+                    healthData: healthData
                 )
 
                 let request = LLMRequest(
@@ -329,11 +343,62 @@ struct TodayCalorieSummaryView: View {
             isLoadingSuggestion = false
         }
     }
+    // MARK: - Build Health Data
+
+    private func buildHealthData() async -> String? {
+        var parts: [String] = []
+
+        // Apple Health 今日數據
+        if healthKitService.isAuthorized {
+            let calendar = Calendar.current
+            let now = Date()
+            let todayStart = calendar.startOfDay(for: now)
+            let todayRange = DateInterval(start: todayStart, end: now)
+
+            var healthSection = "## 今日 Apple Health 數據"
+            if let steps = try? await healthKitService.fetchSteps(for: todayRange) {
+                let totalSteps = steps.reduce(0) { $0 + $1.value }
+                healthSection += "\n- 步數：\(Int(totalSteps)) 步"
+            }
+            if let hr = try? await healthKitService.fetchHeartRate(for: todayRange), let latest = hr.last {
+                healthSection += "\n- 心率：\(Int(latest.value)) bpm"
+            }
+            if let sleep = try? await healthKitService.fetchSleepAnalysis(for: todayRange), let latest = sleep.last {
+                healthSection += "\n- 睡眠：\(String(format: "%.1f", latest.hours)) 小時"
+            }
+            if let weight = try? await healthKitService.fetchWeight(for: todayRange), let latest = weight.last, latest.value > 0 {
+                healthSection += "\n- 體重：\(String(format: "%.1f", latest.value)) kg"
+            }
+            parts.append(healthSection)
+        }
+
+        // 最新健檢報告
+        let maxReports = AIReportCountSetting.count
+        let reportsToInclude = maxReports == 0 ? reports : Array(reports.prefix(maxReports))
+
+        for report in reportsToInclude {
+            var reportSection = "## 健康檢查報告（\(report.year) 年，\(report.hospitalName)）"
+            for item in report.items {
+                let statusText: String
+                switch item.status {
+                case .normal: statusText = "正常"
+                case .abnormalHigh: statusText = "偏高"
+                case .abnormalLow: statusText = "偏低"
+                case .critical: statusText = "危急"
+                }
+                reportSection += "\n- \(item.itemName)：\(item.valueString) \(item.unit)（\(statusText)）"
+            }
+            parts.append(reportSection)
+        }
+
+        return parts.isEmpty ? nil : parts.joined(separator: "\n\n")
+    }
 }
 
 #Preview {
     TodayCalorieSummaryView()
         .padding()
-        .modelContainer(for: FoodRecord.self, inMemory: true)
+        .modelContainer(for: [FoodRecord.self, HealthReport.self], inMemory: true)
         .environment(LLMServiceManager())
+        .environment(HealthKitService())
 }

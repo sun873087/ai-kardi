@@ -6,6 +6,7 @@ struct AI_KardiApp: App {
     let modelContainer: ModelContainer
     @State private var llmServiceManager = LLMServiceManager()
     @State private var healthKitService = HealthKitService()
+    @State private var weatherService = WeatherService()
 
     init() {
         do {
@@ -31,6 +32,7 @@ struct AI_KardiApp: App {
             ContentView()
                 .environment(llmServiceManager)
                 .environment(healthKitService)
+                .environment(weatherService)
         }
         .modelContainer(modelContainer)
     }
