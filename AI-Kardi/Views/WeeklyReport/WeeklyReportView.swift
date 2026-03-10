@@ -263,10 +263,8 @@ struct WeeklyReportView: View {
             data += "\n"
         }
 
-        // 最近健檢報告的異常項目
-        let maxReports = AIReportCountSetting.count
-        let reportsToInclude = maxReports == 0 ? healthReports : Array(healthReports.prefix(maxReports))
-        let abnormalItems = reportsToInclude.flatMap(\.items).filter { $0.status != .normal }
+        // 最新一份健檢報告的異常項目
+        let abnormalItems = (healthReports.first?.items ?? []).filter { $0.status != .normal }
         if !abnormalItems.isEmpty {
             data += "## 健檢異常項目（供追蹤）\n"
             for item in abnormalItems {

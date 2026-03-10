@@ -45,7 +45,7 @@ enum HealthReportParsingPrompt {
         2. **報告日期**：擷取報告日期，格式為 YYYY-MM-DD。若無法辨識，填入今天的日期。
         3. **檢驗項目**：逐一擷取每個檢驗項目的以下資訊：
            - `itemName`：項目中文名稱
-           - `itemNameEN`：項目英文名稱（若報告中無英文名稱，請根據醫學知識補充）
+           - `itemNameEN`：項目英文名稱或國際通用醫學縮寫（如 WBC, RBC, ALT, AST, HbA1c, TSH 等）。若報告中無英文名稱，請根據醫學知識補充縮寫。
            - `category`：項目分類，必須為以下其中之一：
              - `bloodRoutine`（血液常規）
              - `liverFunction`（肝功能）

@@ -1,6 +1,7 @@
 import SwiftUI
 import SwiftData
 import PhotosUI
+import UniformTypeIdentifiers
 
 struct ReportDetailView: View {
 
@@ -17,12 +18,17 @@ struct ReportDetailView: View {
     @State private var showAddPhotos = false
     @State private var showAddItem = false
     @State private var newItem: HealthItem?
+    @State private var pendingParsedItems: [NormalizedHealthItem] = []
+    @State private var showFileImporter = false
 
     private var groupedItems: [(category: HealthItemCategory, items: [HealthItem])] {
         let dict = Dictionary(grouping: report.items, by: \.category)
         return HealthItemCategory.allCases.compactMap { category in
             guard let items = dict[category], !items.isEmpty else { return nil }
-            return (category: category, items: items.sorted { $0.itemName < $1.itemName })
+            return (category: category, items: items.sorted {
+                if $0.sortOrder != $1.sortOrder { return $0.sortOrder < $1.sortOrder }
+                return $0.itemName < $1.itemName
+            })
         }
     }
 
@@ -32,6 +38,10 @@ struct ReportDetailView: View {
 
             if !pendingImages.isEmpty || isParsing {
                 addPhotosStatusSection
+            }
+
+            if !pendingParsedItems.isEmpty {
+                pendingItemsReviewSection
             }
 
             itemSections
@@ -62,8 +72,14 @@ struct ReportDetailView: View {
                     } label: {
                         Label("拍照", systemImage: "camera.fill")
                     }
+
+                    Button {
+                        showFileImporter = true
+                    } label: {
+                        Label("上傳檔案", systemImage: "doc.fill")
+                    }
                 } label: {
-                    Label("追加照片", systemImage: "plus.circle")
+                    Label("追加資料", systemImage: "plus.circle")
                 }
                 .disabled(isParsing)
             }
@@ -87,6 +103,13 @@ struct ReportDetailView: View {
                         startParsingPendingImages()
                     }
                 }
+        }
+        .fileImporter(
+            isPresented: $showFileImporter,
+            allowedContentTypes: [.pdf, .plainText, .utf8PlainText, .text],
+            allowsMultipleSelection: false
+        ) { result in
+            handleFileImport(result)
         }
         .overlay {
             if isParsing {
@@ -124,13 +147,20 @@ struct ReportDetailView: View {
     }
 
     private var sourceTypeBadge: some View {
-        Text(report.sourceType == .pdf ? "PDF" : "照片")
+        let label: String
+        let color: Color
+        switch report.sourceType {
+        case .pdf: label = "PDF"; color = .blue
+        case .file: label = "檔案"; color = .purple
+        case .photo: label = "照片"; color = .green
+        }
+        return Text(label)
             .font(.caption)
             .fontWeight(.semibold)
             .padding(.horizontal, 10)
             .padding(.vertical, 4)
-            .background(report.sourceType == .pdf ? Color.blue.opacity(0.15) : Color.green.opacity(0.15))
-            .foregroundStyle(report.sourceType == .pdf ? .blue : .green)
+            .background(color.opacity(0.15))
+            .foregroundStyle(color)
             .clipShape(Capsule())
     }
 
@@ -200,6 +230,84 @@ struct ReportDetailView: View {
         }
     }
 
+    // MARK: - Pending Items Review
+
+    private var pendingItemsReviewSection: some View {
+        Section {
+            ForEach(Array(pendingParsedItems.enumerated()), id: \.offset) { index, item in
+                HStack {
+                    VStack(alignment: .leading, spacing: 2) {
+                        Text(item.itemName)
+                            .font(.subheadline)
+                            .fontWeight(.medium)
+                        if !item.itemNameEN.isEmpty {
+                            Text(item.itemNameEN)
+                                .font(.caption2)
+                                .foregroundStyle(.tertiary)
+                        }
+                    }
+                    Spacer()
+                    Text(item.valueString)
+                        .font(.subheadline)
+                        .foregroundStyle(item.status.color)
+                    if !item.unit.isEmpty {
+                        Text(item.unit)
+                            .font(.caption2)
+                            .foregroundStyle(.secondary)
+                    }
+                    Button {
+                        pendingParsedItems.remove(at: index)
+                    } label: {
+                        Image(systemName: "xmark.circle.fill")
+                            .foregroundStyle(.secondary)
+                    }
+                    .buttonStyle(.plain)
+                }
+            }
+
+            HStack(spacing: 16) {
+                Button("全部加入") {
+                    addPendingItemsToReport()
+                }
+                .buttonStyle(.borderedProminent)
+                .controlSize(.small)
+
+                Button("捨棄") {
+                    pendingParsedItems = []
+                }
+                .buttonStyle(.bordered)
+                .controlSize(.small)
+            }
+            .frame(maxWidth: .infinity)
+        } header: {
+            Label("待確認項目（\(pendingParsedItems.count) 項）", systemImage: "checklist")
+                .foregroundStyle(.orange)
+        }
+    }
+
+    private func addPendingItemsToReport() {
+        for normalized in pendingParsedItems {
+            let alreadyExists = report.items.contains { $0.itemName == normalized.itemName }
+            if alreadyExists { continue }
+
+            let healthItem = HealthItem(
+                itemName: normalized.itemName,
+                itemNameEN: normalized.itemNameEN,
+                category: normalized.category,
+                value: normalized.value,
+                valueString: normalized.valueString,
+                unit: normalized.unit,
+                referenceRange: normalized.referenceRange,
+                status: normalized.status,
+                sortOrder: normalized.sortOrder,
+                report: report
+            )
+            report.items.append(healthItem)
+        }
+        pendingParsedItems = []
+        try? modelContext.save()
+    }
+
     // MARK: - Notes
 
     private var notesSection: some View {
@@ -251,8 +359,9 @@ struct ReportDetailView: View {
         pendingImages = []
 
         Task {
-            var newItemCount = 0
             do {
+                var allParsedItems: [ParsedHealthItem] = []
+
                 for (index, imageData) in imagesToParse.enumerated() {
                     parseStatus = "正在解析第 \(index + 1)/\(imagesToParse.count) 張..."
 
@@ -284,32 +393,91 @@ struct ReportDetailView: View {
                         report.hospitalName = parsed.safeHospitalName
                     }
 
-                    for parsedItem in parsed.safeItems {
-                        // 避免重複：檢查項目名稱是否已存在
-                        let alreadyExists = report.items.contains { $0.itemName == parsedItem.safeItemName }
-                        if alreadyExists { continue }
-
-                        let category = HealthItemCategory(rawValue: parsedItem.safeCategory) ?? .other
-                        let status = HealthItemStatus(rawValue: parsedItem.safeStatus) ?? .normal
-
-                        let healthItem = HealthItem(
-                            itemName: parsedItem.safeItemName,
-                            itemNameEN: parsedItem.safeItemNameEN,
-                            category: category,
-                            value: parsedItem.value,
-                            valueString: parsedItem.safeValueString,
-                            unit: parsedItem.safeUnit,
-                            referenceRange: parsedItem.safeReferenceRange,
-                            status: status,
-                            report: report
-                        )
-                        report.items.append(healthItem)
-                        newItemCount += 1
-                    }
+                    allParsedItems.append(contentsOf: parsed.safeItems)
                 }
 
-                try? modelContext.save()
-                parseStatus = "完成！新增 \(newItemCount) 項檢查項目。"
+                // 正規化並過濾已存在的項目
+                let normalizedItems = HealthItemNormalizer.normalize(allParsedItems)
+                let newItems = normalizedItems.filter { normalized in
+                    !report.items.contains { $0.itemName == normalized.itemName }
+                }
+
+                pendingParsedItems = newItems
+                parseStatus = newItems.isEmpty ? "沒有新項目。" : "解析完成，請確認 \(newItems.count) 項新項目。"
+            } catch {
+                parseStatus = "解析失敗：\(error.localizedDescription)"
+            }
+
+            isParsing = false
+        }
+    }
+
+    private func handleFileImport(_ result: Result<[URL], Error>) {
+        switch result {
+        case .success(let urls):
+            guard let url = urls.first else { return }
+            if url.startAccessingSecurityScopedResource() {
+                defer { url.stopAccessingSecurityScopedResource() }
+
+                let ext = url.pathExtension.lowercased()
+                if ext == "pdf" {
+                    if let data = try? Data(contentsOf: url) {
+                        let pages = PDFImportService.renderPages(from: data)
+                        let images = pages.compactMap { $0.jpegData(compressionQuality: 0.8) }
+                        pendingImages.append(contentsOf: images)
+                        startParsingPendingImages()
+                    }
+                } else {
+                    if let text = try? String(contentsOf: url, encoding: .utf8) {
+                        startParsingTextContent(text)
+                    }
+                }
+            }
+        case .failure(let error):
+            parseStatus = "檔案讀取失敗：\(error.localizedDescription)"
+        }
+    }
+
+    private func startParsingTextContent(_ text: String) {
+        guard let service = llmManager.currentService else {
+            parseStatus = "請先至設定頁面配置 LLM API 金鑰。"
+            return
+        }
+
+        isParsing = true
+        parseStatus = "正在解析文字檔..."
+
+        Task {
+            do {
+                let systemMessage = LLMChatMessage(
+                    role: .system,
+                    text: HealthReportParsingPrompt.buildPrompt()
+                )
+                let userMessage = LLMChatMessage(
+                    role: .user,
+                    text: "請解析以下健康檢查報告內容：\n\n\(text)"
+                )
+                let request = LLMRequest(
+                    messages: [systemMessage, userMessage],
+                    model: llmManager.currentModel,
+                    temperature: 0.1,
+                    responseFormat: .json
+                )
+
+                let response = try await service.sendRequest(request)
+                let parsed = try cleanAndDecode(response.content)
+
+                if report.hospitalName == "未知", parsed.safeHospitalName != "未知" {
+                    report.hospitalName = parsed.safeHospitalName
+                }
+
+                let normalizedItems = HealthItemNormalizer.normalize(parsed.safeItems)
+                let newItems = normalizedItems.filter { normalized in
+                    !report.items.contains { $0.itemName == normalized.itemName }
+                }
+
+                pendingParsedItems = newItems
+                parseStatus = newItems.isEmpty ? "沒有新項目。" : "解析完成，請確認 \(newItems.count) 項新項目。"
             } catch {
                 parseStatus = "解析失敗：\(error.localizedDescription)"
             }

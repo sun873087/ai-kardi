@@ -18,8 +18,7 @@ struct SettingsView: View {
 
     @State private var healthKitError: String?
     @State private var timeoutSeconds: Double = LLMTimeoutSetting.interval
-    @State private var reportCount: Int = AIReportCountSetting.count
-    @State private var calorieTarget: Int = DailyCalorieTargetSetting.target
+@State private var calorieTarget: Int = DailyCalorieTargetSetting.target
 
     var body: some View {
         Form {
@@ -151,20 +150,6 @@ struct SettingsView: View {
                     .foregroundStyle(.secondary)
             }
 
-            Picker("AI 分析帶入報告數", selection: $reportCount) {
-                Text("1 份").tag(1)
-                Text("3 份").tag(3)
-                Text("5 份").tag(5)
-                Text("10 份").tag(10)
-                Text("全部").tag(0)
-            }
-            .onChange(of: reportCount) { _, newValue in
-                AIReportCountSetting.set(newValue)
-            }
-
-            Text("健康儀表板 AI 分析時帶入最近幾份健檢報告，報告越多分析越完整但消耗更多 Token")
-                .font(.caption)
-                .foregroundStyle(.secondary)
         }
     }
 

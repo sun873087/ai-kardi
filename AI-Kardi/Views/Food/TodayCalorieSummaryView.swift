@@ -372,11 +372,8 @@ struct TodayCalorieSummaryView: View {
             parts.append(healthSection)
         }
 
-        // 最新健檢報告
-        let maxReports = AIReportCountSetting.count
-        let reportsToInclude = maxReports == 0 ? reports : Array(reports.prefix(maxReports))
-
-        for report in reportsToInclude {
+        // 最新一份健檢報告
+        if let report = reports.first {
             var reportSection = "## 健康檢查報告（\(report.year) 年，\(report.hospitalName)）"
             for item in report.items {
                 let statusText: String

@@ -149,18 +149,3 @@ enum DailyCalorieTargetSetting {
     }
 }
 
-// MARK: - AI Report Count Setting
-
-enum AIReportCountSetting {
-    private static let key = "ai_report_count"
-
-    /// AI 分析時帶入最近幾份報告，預設 3，0 表示全部
-    static var count: Int {
-        let saved = UserDefaults.standard.integer(forKey: key)
-        return saved > 0 ? saved : 3
-    }
-
-    static func set(_ value: Int) {
-        UserDefaults.standard.set(value, forKey: key)
-    }
-}

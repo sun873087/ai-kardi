@@ -38,6 +38,7 @@ struct YearlyComparisonView: View {
                         category: item.category,
                         unit: item.unit,
                         referenceRange: item.referenceRange,
+                        sortOrder: item.sortOrder,
                         yearlyData: []
                     )
                 }
@@ -74,7 +75,10 @@ struct YearlyComparisonView: View {
         let dict = Dictionary(grouping: filtered, by: \.category)
         return HealthItemCategory.allCases.compactMap { category in
             guard let items = dict[category], !items.isEmpty else { return nil }
-            return (category: category, items: items.sorted { $0.name < $1.name })
+            return (category: category, items: items.sorted {
+                if $0.sortOrder != $1.sortOrder { return $0.sortOrder < $1.sortOrder }
+                return $0.name < $1.name
+            })
         }
     }
 
@@ -421,6 +425,7 @@ private struct ComparisonItem {
     let category: HealthItemCategory
     let unit: String
     let referenceRange: String
+    let sortOrder: Int
     var yearlyData: [YearlyValue]
 
     var hasNumericData: Bool {

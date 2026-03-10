@@ -33,7 +33,33 @@ struct AI_KardiApp: App {
                 .environment(llmServiceManager)
                 .environment(healthKitService)
                 .environment(weatherService)
+                .task {
+                    migrateHealthItemSortOrder()
+                }
         }
         .modelContainer(modelContainer)
+    }
+
+    /// 既有 HealthItem 遷移：用 catalog 重新匹配，更新名稱和排序
+    private func migrateHealthItemSortOrder() {
+        let migrationKey = "healthItemSortOrderMigrationV1"
+        guard !UserDefaults.standard.bool(forKey: migrationKey) else { return }
+
+        let context = modelContainer.mainContext
+        let descriptor = FetchDescriptor<HealthItem>(
+            predicate: #Predicate { $0.sortOrder == 9999 }
+        )
+
+        guard let items = try? context.fetch(descriptor), !items.isEmpty else {
+            UserDefaults.standard.set(true, forKey: migrationKey)
+            return
+        }
+
+        for item in items {
+            HealthItemNormalizer.renormalize(item)
+        }
+
+        try? context.save()
+        UserDefaults.standard.set(true, forKey: migrationKey)
     }
 }

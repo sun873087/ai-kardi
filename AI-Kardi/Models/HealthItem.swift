@@ -45,6 +45,7 @@ final class HealthItem {
     var unit: String
     var referenceRange: String
     var status: HealthItemStatus
+    var sortOrder: Int
 
     var report: HealthReport?
 
@@ -58,6 +59,7 @@ final class HealthItem {
         unit: String = "",
         referenceRange: String = "",
         status: HealthItemStatus = .normal,
+        sortOrder: Int = 9999,
         report: HealthReport? = nil
     ) {
         self.id = id
@@ -69,6 +71,7 @@ final class HealthItem {
         self.unit = unit
         self.referenceRange = referenceRange
         self.status = status
+        self.sortOrder = sortOrder
         self.report = report
     }
 }

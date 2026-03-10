@@ -4,6 +4,7 @@ import Foundation
 enum ReportSourceType: String, Codable, CaseIterable {
     case pdf
     case photo
+    case file
 }
 
 @Model

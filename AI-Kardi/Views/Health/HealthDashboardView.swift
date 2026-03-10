@@ -566,11 +566,8 @@ struct HealthDashboardView: View {
                 healthDataString += "\n- 平均體重：\(String(format: "%.1f", weeklyAvgWeight)) kg"
             }
 
-            // 加入最新健檢報告
-            let maxReports = AIReportCountSetting.count
-            let reportsToInclude = maxReports == 0 ? reports : Array(reports.prefix(maxReports))
-
-            for report in reportsToInclude {
+            // 加入最新一份健檢報告
+            if let report = reports.first {
                 healthDataString += "\n\n## 健康檢查報告（\(report.year) 年，\(report.hospitalName)）\n"
                 for item in report.items {
                     let statusText: String

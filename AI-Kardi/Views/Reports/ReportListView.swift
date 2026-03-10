@@ -118,13 +118,13 @@ struct ReportListView: View {
                 Text(report.hospitalName)
                     .font(.headline)
                 Spacer()
-                Text(report.sourceType == .pdf ? "PDF" : "照片")
+                Text(report.sourceType == .pdf ? "PDF" : report.sourceType == .file ? "檔案" : "照片")
                     .font(.caption2)
                     .fontWeight(.medium)
                     .padding(.horizontal, 8)
                     .padding(.vertical, 2)
-                    .background(report.sourceType == .pdf ? Color.blue.opacity(0.15) : Color.green.opacity(0.15))
-                    .foregroundStyle(report.sourceType == .pdf ? .blue : .green)
+                    .background((report.sourceType == .pdf ? Color.blue : report.sourceType == .file ? Color.purple : Color.green).opacity(0.15))
+                    .foregroundStyle(report.sourceType == .pdf ? .blue : report.sourceType == .file ? .purple : .green)
                     .clipShape(Capsule())
             }
 

@@ -1,6 +1,7 @@
 import SwiftUI
 import SwiftData
 import PhotosUI
+import UniformTypeIdentifiers
 
 struct ReportUploadView: View {
 
@@ -10,6 +11,8 @@ struct ReportUploadView: View {
 
     @State private var selectedPhotosItems: [PhotosPickerItem] = []
     @State private var selectedImages: [Data] = []
+    @State private var selectedTextContent: String?
+    @State private var selectedFileName: String?
     @State private var showFileImporter = false
     @State private var showCamera = false
     @State private var cameraImageData: Data?
@@ -20,6 +23,7 @@ struct ReportUploadView: View {
     @State private var showParsedResult = false
 
     @State private var sourceType: ReportSourceType = .photo
+    @State private var editingItem: HealthItem?
 
     var body: some View {
         NavigationStack {
@@ -27,6 +31,7 @@ struct ReportUploadView: View {
                 VStack(spacing: 24) {
                     sourceSelectionSection
                     imagePreviewSection
+                    textFilePreviewSection
 
                     if let parseError {
                         errorSection(parseError)
@@ -49,7 +54,7 @@ struct ReportUploadView: View {
             }
             .fileImporter(
                 isPresented: $showFileImporter,
-                allowedContentTypes: [.pdf],
+                allowedContentTypes: [.pdf, .plainText, .utf8PlainText, .text],
                 allowsMultipleSelection: false
             ) { result in
                 handleFileImport(result)
@@ -57,6 +62,11 @@ struct ReportUploadView: View {
             .overlay {
                 if isParsing {
                     LoadingOverlay(message: "正在解析報告...")
+                }
+            }
+            .sheet(item: $editingItem) { item in
+                NavigationStack {
+                    HealthItemEditView(item: item)
                 }
             }
             .fullScreenCover(isPresented: $showCamera) {
@@ -105,7 +115,7 @@ struct ReportUploadView: View {
                 Button {
                     showFileImporter = true
                 } label: {
-                    sourceButton(title: "PDF", icon: "doc.fill")
+                    sourceButton(title: "檔案", icon: "doc.fill")
                 }
             }
             .buttonStyle(.plain)
@@ -149,6 +159,32 @@ struct ReportUploadView: View {
         }
     }
 
+    // MARK: - Text File Preview
+
+    private var textFilePreviewSection: some View {
+        Group {
+            if let fileName = selectedFileName, selectedTextContent != nil {
+                HStack {
+                    Image(systemName: "doc.text.fill")
+                        .foregroundStyle(.purple)
+                    Text(fileName)
+                        .font(.subheadline)
+                    Spacer()
+                    Button {
+                        selectedTextContent = nil
+                        selectedFileName = nil
+                    } label: {
+                        Image(systemName: "xmark.circle.fill")
+                            .foregroundStyle(.secondary)
+                    }
+                }
+                .padding()
+                .background(Color(.systemGray6))
+                .clipShape(RoundedRectangle(cornerRadius: 10))
+            }
+        }
+    }
+
     // MARK: - Error Section
 
     private func errorSection(_ message: String) -> some View {
@@ -183,8 +219,32 @@ struct ReportUploadView: View {
 
             if !report.items.isEmpty {
                 ForEach(report.items) { item in
-                    HealthItemRow(item: item)
+                    HStack {
+                        HealthItemRow(item: item)
+                        Spacer()
+                        Button {
+                            report.items.removeAll { $0.id == item.id }
+                        } label: {
+                            Image(systemName: "trash")
+                                .font(.caption)
+                                .foregroundStyle(.red)
+                        }
+                        .buttonStyle(.plain)
+                    }
+                    .contentShape(Rectangle())
+                    .onTapGesture {
+                        editingItem = item
+                    }
                 }
+            }
+
+            Button {
+                let item = HealthItem(itemName: "")
+                report.items.append(item)
+                editingItem = item
+            } label: {
+                Label("新增項目", systemImage: "plus.circle")
+                    .font(.subheadline)
             }
 
             HStack(spacing: 16) {
@@ -196,6 +256,8 @@ struct ReportUploadView: View {
                 .buttonStyle(.bordered)
 
                 Button("儲存報告") {
+                    // 移除空名稱項目
+                    report.items.removeAll { $0.itemName.isEmpty }
                     saveReport(report)
                 }
                 .buttonStyle(.borderedProminent)
@@ -208,7 +270,7 @@ struct ReportUploadView: View {
 
     private var actionButtonsSection: some View {
         Group {
-            if !selectedImages.isEmpty && !showParsedResult {
+            if (!selectedImages.isEmpty || selectedTextContent != nil) && !showParsedResult {
                 if llmManager.currentService == nil {
                     Text("請先至設定頁面配置 LLM API 金鑰。")
                         .font(.caption)
@@ -262,17 +324,30 @@ struct ReportUploadView: View {
         switch result {
         case .success(let urls):
             guard let url = urls.first else { return }
-            sourceType = .pdf
             if url.startAccessingSecurityScopedResource() {
                 defer { url.stopAccessingSecurityScopedResource() }
-                if let data = try? Data(contentsOf: url) {
-                    // PDF 轉圖片
-                    let pages = PDFImportService.renderPages(from: data)
-                    selectedImages = pages.compactMap { $0.jpegData(compressionQuality: 0.8) }
-                    showParsedResult = false
-                    parsedReport = nil
-                    parseError = nil
+
+                let ext = url.pathExtension.lowercased()
+                if ext == "pdf" {
+                    sourceType = .pdf
+                    if let data = try? Data(contentsOf: url) {
+                        let pages = PDFImportService.renderPages(from: data)
+                        selectedImages = pages.compactMap { $0.jpegData(compressionQuality: 0.8) }
+                        selectedTextContent = nil
+                        selectedFileName = nil
+                    }
+                } else {
+                    // 文字檔（md, txt, csv 等）
+                    sourceType = .file
+                    if let text = try? String(contentsOf: url, encoding: .utf8) {
+                        selectedTextContent = text
+                        selectedFileName = url.lastPathComponent
+                        selectedImages = []
+                    }
                 }
+                showParsedResult = false
+                parsedReport = nil
+                parseError = nil
             }
         case .failure(let error):
             parseError = error.localizedDescription
@@ -284,7 +359,7 @@ struct ReportUploadView: View {
             parseError = "請先至設定頁面配置 LLM API 金鑰。"
             return
         }
-        guard !selectedImages.isEmpty else { return }
+        guard !selectedImages.isEmpty || selectedTextContent != nil else { return }
 
         isParsing = true
         parseError = nil
@@ -295,11 +370,9 @@ struct ReportUploadView: View {
                 var hospitalName = "未知"
                 var reportDateStr = ""
 
-                // 逐張解析，避免一次傳太多資料 timeout
-                for (index, imageData) in selectedImages.enumerated() {
-                    parseError = "正在解析第 \(index + 1)/\(selectedImages.count) 張..."
-
-                    let processedData = ImageProcessingService.processForLLM(imageData) ?? imageData
+                if let textContent = selectedTextContent {
+                    // 文字檔解析：直接以純文字送出
+                    parseError = "正在解析文字檔..."
 
                     let systemMessage = LLMChatMessage(
                         role: .system,
@@ -307,10 +380,7 @@ struct ReportUploadView: View {
                     )
                     let userMessage = LLMChatMessage(
                         role: .user,
-                        content: [
-                            .text("請解析這張健康檢查報告圖片（第 \(index + 1) 頁，共 \(selectedImages.count) 頁）。"),
-                            .imageData(processedData, mimeType: "image/jpeg"),
-                        ]
+                        text: "請解析以下健康檢查報告內容：\n\n\(textContent)"
                     )
                     let request = LLMRequest(
                         messages: [systemMessage, userMessage],
@@ -319,21 +389,55 @@ struct ReportUploadView: View {
                         responseFormat: .json
                     )
 
-                    let response = try await service.sendVisionRequest(request)
+                    let response = try await service.sendRequest(request)
                     let parsed = try cleanAndDecode(response.content)
 
-                    // 取第一張有辨識到的醫院名稱和日期
-                    if hospitalName == "未知", parsed.safeHospitalName != "未知" {
-                        hospitalName = parsed.safeHospitalName
-                    }
-                    if reportDateStr.isEmpty, !parsed.safeReportDate.isEmpty {
-                        reportDateStr = parsed.safeReportDate
-                    }
-
+                    hospitalName = parsed.safeHospitalName
+                    reportDateStr = parsed.safeReportDate
                     allItems.append(contentsOf: parsed.safeItems)
+                } else {
+                    // 圖片解析：逐張送出
+                    for (index, imageData) in selectedImages.enumerated() {
+                        parseError = "正在解析第 \(index + 1)/\(selectedImages.count) 張..."
+
+                        let processedData = ImageProcessingService.processForLLM(imageData) ?? imageData
+
+                        let systemMessage = LLMChatMessage(
+                            role: .system,
+                            text: HealthReportParsingPrompt.buildPrompt()
+                        )
+                        let userMessage = LLMChatMessage(
+                            role: .user,
+                            content: [
+                                .text("請解析這張健康檢查報告圖片（第 \(index + 1) 頁，共 \(selectedImages.count) 頁）。"),
+                                .imageData(processedData, mimeType: "image/jpeg"),
+                            ]
+                        )
+                        let request = LLMRequest(
+                            messages: [systemMessage, userMessage],
+                            model: llmManager.currentModel,
+                            temperature: 0.1,
+                            responseFormat: .json
+                        )
+
+                        let response = try await service.sendVisionRequest(request)
+                        let parsed = try cleanAndDecode(response.content)
+
+                        if hospitalName == "未知", parsed.safeHospitalName != "未知" {
+                            hospitalName = parsed.safeHospitalName
+                        }
+                        if reportDateStr.isEmpty, !parsed.safeReportDate.isEmpty {
+                            reportDateStr = parsed.safeReportDate
+                        }
+
+                        allItems.append(contentsOf: parsed.safeItems)
+                    }
                 }
 
                 parseError = nil
+
+                // 正規化：匹配目錄 → 統一名稱 → 排序 → 去重
+                let normalizedItems = HealthItemNormalizer.normalize(allItems)
 
                 // 建立 HealthReport
                 let dateFormatter = DateFormatter()
@@ -346,22 +450,20 @@ struct ReportUploadView: View {
                     year: year,
                     hospitalName: hospitalName,
                     sourceType: sourceType,
-                    originalImageData: selectedImages[0]
+                    originalImageData: selectedImages.first
                 )
 
-                for parsedItem in allItems {
-                    let category = HealthItemCategory(rawValue: parsedItem.safeCategory) ?? .other
-                    let status = HealthItemStatus(rawValue: parsedItem.safeStatus) ?? .normal
-
+                for normalized in normalizedItems {
                     let healthItem = HealthItem(
-                        itemName: parsedItem.safeItemName,
-                        itemNameEN: parsedItem.safeItemNameEN,
-                        category: category,
-                        value: parsedItem.value,
-                        valueString: parsedItem.safeValueString,
-                        unit: parsedItem.safeUnit,
-                        referenceRange: parsedItem.safeReferenceRange,
-                        status: status,
+                        itemName: normalized.itemName,
+                        itemNameEN: normalized.itemNameEN,
+                        category: normalized.category,
+                        value: normalized.value,
+                        valueString: normalized.valueString,
+                        unit: normalized.unit,
+                        referenceRange: normalized.referenceRange,
+                        status: normalized.status,
+                        sortOrder: normalized.sortOrder,
                         report: report
                     )
                     report.items.append(healthItem)
