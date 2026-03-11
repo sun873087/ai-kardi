@@ -150,19 +150,28 @@ struct GeminiService: LLMServiceProtocol, Sendable {
         }
 
         guard let candidates = json["candidates"] as? [[String: Any]],
-              let firstCandidate = candidates.first,
-              let content = firstCandidate["content"] as? [String: Any],
-              let parts = content["parts"] as? [[String: Any]]
+              let firstCandidate = candidates.first
         else {
+            // 檢查是否被安全過濾 (promptFeedback)
+            if let feedback = json["promptFeedback"] as? [String: Any],
+               let blockReason = feedback["blockReason"] as? String {
+                throw LLMError.invalidResponse("被安全過濾：\(blockReason)")
+            }
             throw LLMError.invalidResponse("回應格式不正確。")
         }
 
-        let textContent = parts
-            .compactMap { $0["text"] as? String }
-            .joined()
-
-        guard !textContent.isEmpty else {
-            throw LLMError.invalidResponse("回應中無文字內容。")
+        // candidate 可能沒有 content（被安全過濾時 finishReason=SAFETY）
+        let textContent: String
+        if let content = firstCandidate["content"] as? [String: Any],
+           let parts = content["parts"] as? [[String: Any]] {
+            textContent = parts.compactMap { $0["text"] as? String }.joined()
+        } else if let finishReason = firstCandidate["finishReason"] as? String,
+                  finishReason == "STOP" || finishReason == "MAX_TOKENS" {
+            // 有 candidate 但無 content，視為空回應（測試連線仍算成功）
+            textContent = ""
+        } else {
+            let reason = firstCandidate["finishReason"] as? String ?? "unknown"
+            throw LLMError.invalidResponse("回應被過濾：\(reason)")
         }
 
         var usage: LLMUsage?
