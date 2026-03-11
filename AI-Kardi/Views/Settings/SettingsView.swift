@@ -18,7 +18,8 @@ struct SettingsView: View {
 
     @State private var healthKitError: String?
     @State private var timeoutSeconds: Double = LLMTimeoutSetting.interval
-@State private var calorieTarget: Int = DailyCalorieTargetSetting.target
+    @State private var calorieTarget: Int = DailyCalorieTargetSetting.target
+    @State private var metricToggles: [HealthMetric: Bool] = [:]
 
     var body: some View {
         Form {
@@ -26,6 +27,7 @@ struct SettingsView: View {
             advancedSection
             calorieSection
             healthSection
+            healthMetricsSection
             aboutSection
         }
         .scrollDismissesKeyboard(.interactively)
@@ -202,6 +204,39 @@ struct SettingsView: View {
         }
     }
 
+    // MARK: - Health Metrics Section
+
+    private var healthMetricsSection: some View {
+        Section {
+            metricGroup(title: "活動", metrics: HealthMetric.activityMetrics)
+            metricGroup(title: "身體測量", metrics: HealthMetric.bodyMetrics)
+            metricGroup(title: "心肺", metrics: HealthMetric.cardioMetrics)
+            metricGroup(title: "其他", metrics: HealthMetric.otherMetrics)
+
+            Text("啟用的指標會顯示在儀表板並用於 AI 分析")
+                .font(.caption)
+                .foregroundStyle(.secondary)
+        } header: {
+            Text("健康指標顯示")
+        }
+    }
+
+    private func metricGroup(title: String, metrics: [HealthMetric]) -> some View {
+        DisclosureGroup(title) {
+            ForEach(metrics) { metric in
+                Toggle(isOn: Binding(
+                    get: { metricToggles[metric] ?? HealthMetricSettings.isEnabled(metric) },
+                    set: { newValue in
+                        metricToggles[metric] = newValue
+                        HealthMetricSettings.setEnabled(metric, newValue)
+                    }
+                )) {
+                    Label(metric.displayName, systemImage: metric.icon)
+                }
+            }
+        }
+    }
+
     // MARK: - About Section
 
     private var aboutSection: some View {
@@ -227,6 +262,11 @@ struct SettingsView: View {
         selectedProvider = savedProvider
         apiKey = llmManager.getAPIKey(for: savedProvider) ?? ""
         loadModelForProvider(savedProvider)
+
+        // 載入指標開關
+        for metric in HealthMetric.allCases {
+            metricToggles[metric] = HealthMetricSettings.isEnabled(metric)
+        }
     }
 
     private func loadModelForProvider(_ provider: LLMProviderType) {

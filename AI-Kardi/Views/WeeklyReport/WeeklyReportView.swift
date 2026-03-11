@@ -195,54 +195,33 @@ struct WeeklyReportView: View {
         formatter.dateFormat = "M/d (E)"
         formatter.locale = Locale(identifier: "zh_TW")
 
-        // HealthKit 數據
+        // HealthKit 數據 — 動態迭代啟用的指標
         if healthKitService.isAuthorized {
-            // 步數
-            if let steps = try? await healthKitService.fetchSteps(for: dateRange) {
-                data += "## 每日步數\n"
-                for day in steps {
-                    data += "- \(formatter.string(from: day.date))：\(Int(day.value)) 步\n"
+            let metricsData = await healthKitService.fetchEnabledMetrics(for: dateRange)
+            let enabledMetrics = HealthMetricSettings.enabledMetrics
+
+            for metric in enabledMetrics {
+                guard let metricData = metricsData[metric] else { continue }
+                let validData = metric == .steps ? metricData : metricData.filter { $0.value > 0 }
+                guard !validData.isEmpty else { continue }
+
+                data += "## \(metric.displayName)\n"
+                for day in validData {
+                    data += "- \(formatter.string(from: day.date))：\(metric.formatValue(day.value)) \(metric.unit)\n"
                 }
-                let avg = steps.map(\.value).reduce(0, +) / max(Double(steps.count), 1)
-                data += "- 平均：\(Int(avg)) 步/天\n\n"
+                let avg = validData.map(\.value).reduce(0, +) / Double(validData.count)
+                data += "- 平均：\(metric.formatValue(avg)) \(metric.unit)/天\n\n"
             }
 
-            // 心率
-            if let hr = try? await healthKitService.fetchHeartRate(for: dateRange) {
-                let validHR = hr.filter { $0.value > 0 }
-                if !validHR.isEmpty {
-                    data += "## 每日平均心率\n"
-                    for day in validHR {
-                        data += "- \(formatter.string(from: day.date))：\(Int(day.value)) bpm\n"
-                    }
-                    let avg = validHR.map(\.value).reduce(0, +) / Double(validHR.count)
-                    data += "- 平均：\(Int(avg)) bpm\n\n"
+            // 血壓特殊處理：顯示收縮壓/舒張壓格式
+            if HealthMetricSettings.isEnabled(.bloodPressure),
+               let bpData = try? await healthKitService.fetchBloodPressure(for: dateRange),
+               !bpData.isEmpty {
+                data += "## 血壓（收縮壓/舒張壓）\n"
+                for day in bpData {
+                    data += "- \(formatter.string(from: day.date))：\(Int(day.systolic))/\(Int(day.diastolic)) mmHg\n"
                 }
-            }
-
-            // 睡眠
-            if let sleep = try? await healthKitService.fetchSleepAnalysis(for: dateRange) {
-                let validSleep = sleep.filter { $0.hours > 0 }
-                if !validSleep.isEmpty {
-                    data += "## 每日睡眠\n"
-                    for day in validSleep {
-                        data += "- \(formatter.string(from: day.date))：\(String(format: "%.1f", day.hours)) 小時\n"
-                    }
-                    let avg = validSleep.map(\.hours).reduce(0, +) / Double(validSleep.count)
-                    data += "- 平均：\(String(format: "%.1f", avg)) 小時/天\n\n"
-                }
-            }
-
-            // 體重
-            if let weight = try? await healthKitService.fetchWeight(for: dateRange) {
-                let validWeight = weight.filter { $0.value > 0 }
-                if !validWeight.isEmpty {
-                    data += "## 體重\n"
-                    for day in validWeight {
-                        data += "- \(formatter.string(from: day.date))：\(String(format: "%.1f", day.value)) kg\n"
-                    }
-                    data += "\n"
-                }
+                data += "\n"
             }
         }
 

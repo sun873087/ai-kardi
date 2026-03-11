@@ -348,26 +348,37 @@ struct TodayCalorieSummaryView: View {
     private func buildHealthData() async -> String? {
         var parts: [String] = []
 
-        // Apple Health 今日數據
+        // Apple Health 今日數據 — 動態迭代啟用的指標
         if healthKitService.isAuthorized {
             let calendar = Calendar.current
             let now = Date()
             let todayStart = calendar.startOfDay(for: now)
             let todayRange = DateInterval(start: todayStart, end: now)
 
+            let metricsData = await healthKitService.fetchEnabledMetrics(for: todayRange)
             var healthSection = "## 今日 Apple Health 數據"
-            if let steps = try? await healthKitService.fetchSteps(for: todayRange) {
-                let totalSteps = steps.reduce(0) { $0 + $1.value }
-                healthSection += "\n- 步數：\(Int(totalSteps)) 步"
-            }
-            if let hr = try? await healthKitService.fetchHeartRate(for: todayRange), let latest = hr.last {
-                healthSection += "\n- 心率：\(Int(latest.value)) bpm"
-            }
-            if let sleep = try? await healthKitService.fetchSleepAnalysis(for: todayRange), let latest = sleep.last {
-                healthSection += "\n- 睡眠：\(String(format: "%.1f", latest.hours)) 小時"
-            }
-            if let weight = try? await healthKitService.fetchWeight(for: todayRange), let latest = weight.last, latest.value > 0 {
-                healthSection += "\n- 體重：\(String(format: "%.1f", latest.value)) kg"
+
+            for metric in HealthMetricSettings.enabledMetrics {
+                guard let data = metricsData[metric], !data.isEmpty else { continue }
+
+                if metric == .bloodPressure {
+                    // 血壓特殊處理
+                    if let bpData = try? await healthKitService.fetchBloodPressure(for: todayRange),
+                       let latest = bpData.last {
+                        healthSection += "\n- \(metric.displayName)：\(Int(latest.systolic))/\(Int(latest.diastolic)) \(metric.unit)"
+                    }
+                } else {
+                    let value: Double
+                    switch metric.aggregationOption {
+                    case .cumulativeSum:
+                        value = data.reduce(0) { $0 + $1.value }
+                    default:
+                        value = data.last?.value ?? 0
+                    }
+                    if value > 0 {
+                        healthSection += "\n- \(metric.displayName)：\(metric.formatValue(value)) \(metric.unit)"
+                    }
+                }
             }
             parts.append(healthSection)
         }

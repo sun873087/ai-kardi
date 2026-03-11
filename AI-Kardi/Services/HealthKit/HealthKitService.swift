@@ -78,18 +78,86 @@ final class HealthKitService {
 
     // MARK: - Read Types
 
+    /// 一次列出所有指標的 HKObjectType（不只 enabled 的），授權時一次請求完
     private var readTypes: Set<HKObjectType> {
-        let quantityTypes: [HKQuantityType] = [
-            .quantityType(forIdentifier: .stepCount)!,
-            .quantityType(forIdentifier: .heartRate)!,
-            .quantityType(forIdentifier: .bodyMass)!,
-            .quantityType(forIdentifier: .bloodPressureSystolic)!,
-            .quantityType(forIdentifier: .bloodPressureDiastolic)!
-        ]
-        let categoryTypes: [HKCategoryType] = [
-            .categoryType(forIdentifier: .sleepAnalysis)!
-        ]
-        return Set(quantityTypes.map { $0 as HKObjectType } + categoryTypes.map { $0 as HKObjectType })
+        var types = Set<HKObjectType>()
+
+        for metric in HealthMetric.allCases {
+            if let qId = metric.hkQuantityIdentifier,
+               let qType = HKQuantityType.quantityType(forIdentifier: qId) {
+                types.insert(qType)
+            }
+        }
+
+        // 血壓需要 systolic + diastolic
+        if let sys = HKQuantityType.quantityType(forIdentifier: .bloodPressureSystolic) {
+            types.insert(sys)
+        }
+        if let dia = HKQuantityType.quantityType(forIdentifier: .bloodPressureDiastolic) {
+            types.insert(dia)
+        }
+
+        // 睡眠是 categoryType
+        if let sleepType = HKCategoryType.categoryType(forIdentifier: .sleepAnalysis) {
+            types.insert(sleepType)
+        }
+
+        return types
+    }
+
+    // MARK: - Generic Metric Fetch
+
+    /// 通用單一指標 fetch
+    func fetchMetric(_ metric: HealthMetric, for dateRange: DateInterval) async throws -> [(date: Date, value: Double)] {
+        if metric.isSimpleQuantity {
+            guard let qId = metric.hkQuantityIdentifier,
+                  let qType = HKQuantityType.quantityType(forIdentifier: qId),
+                  let unit = metric.hkUnit else {
+                return []
+            }
+            return try await fetchAggregatedData(
+                type: qType,
+                dateRange: dateRange,
+                options: metric.aggregationOption,
+                unit: unit
+            )
+        }
+
+        switch metric {
+        case .sleep:
+            let sleepData = try await fetchSleepAnalysis(for: dateRange)
+            return sleepData.map { (date: $0.date, value: $0.hours) }
+        case .bloodPressure:
+            let bpData = try await fetchBloodPressure(for: dateRange)
+            return bpData.map { (date: $0.date, value: $0.systolic) }
+        default:
+            return []
+        }
+    }
+
+    /// 並行 fetch 所有已啟用的指標，個別失敗靜默 skip
+    func fetchEnabledMetrics(for dateRange: DateInterval) async -> [HealthMetric: [(date: Date, value: Double)]] {
+        let enabled = HealthMetricSettings.enabledMetrics
+
+        return await withTaskGroup(of: (HealthMetric, [(date: Date, value: Double)])?.self) { group in
+            for metric in enabled {
+                group.addTask {
+                    guard let data = try? await self.fetchMetric(metric, for: dateRange),
+                          !data.isEmpty else {
+                        return nil
+                    }
+                    return (metric, data)
+                }
+            }
+
+            var result: [HealthMetric: [(date: Date, value: Double)]] = [:]
+            for await item in group {
+                if let (metric, data) = item {
+                    result[metric] = data
+                }
+            }
+            return result
+        }
     }
 
     // MARK: - Authorization

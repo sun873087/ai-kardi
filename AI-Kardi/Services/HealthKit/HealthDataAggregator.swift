@@ -1,12 +1,11 @@
 import Foundation
+import HealthKit
+import SwiftUI
 
 // MARK: - Weekly Health Summary
 
 struct WeeklyHealthSummary {
-    let averageSteps: Double
-    let averageHeartRate: Double
-    let averageSleepHours: Double
-    let latestWeight: Double?
+    let metricAverages: [HealthMetric: Double]
     let latestBloodPressure: (systolic: Double, diastolic: Double)?
     let dateRange: DateInterval
 
@@ -21,18 +20,18 @@ struct WeeklyHealthSummary {
         var summary = """
         【每週健康摘要】
         期間：\(startStr) ~ \(endStr)
-
-        - 平均每日步數：\(String(format: "%.0f", averageSteps)) 步
-        - 平均心率：\(String(format: "%.0f", averageHeartRate)) bpm
-        - 平均睡眠時數：\(String(format: "%.1f", averageSleepHours)) 小時
         """
 
-        if let weight = latestWeight {
-            summary += "\n- 最新體重：\(String(format: "%.1f", weight)) kg"
-        }
-
-        if let bp = latestBloodPressure {
-            summary += "\n- 最新血壓：\(String(format: "%.0f", bp.systolic))/\(String(format: "%.0f", bp.diastolic)) mmHg"
+        let enabled = HealthMetricSettings.enabledMetrics
+        for metric in enabled {
+            guard let avg = metricAverages[metric], avg > 0 else { continue }
+            if metric == .bloodPressure {
+                if let bp = latestBloodPressure {
+                    summary += "\n- 最新\(metric.displayName)：\(String(format: "%.0f", bp.systolic))/\(String(format: "%.0f", bp.diastolic)) \(metric.unit)"
+                }
+            } else {
+                summary += "\n- 平均\(metric.displayName)：\(metric.formatValue(avg)) \(metric.unit)"
+            }
         }
 
         return summary
@@ -51,32 +50,31 @@ struct HealthDataAggregator {
         }
 
         let dateRange = DateInterval(start: weekAgo, end: now)
+        let weekResults = await healthKitService.fetchEnabledMetrics(for: dateRange)
 
-        async let stepsData = healthKitService.fetchSteps(for: dateRange)
-        async let heartRateData = healthKitService.fetchHeartRate(for: dateRange)
-        async let sleepData = healthKitService.fetchSleepAnalysis(for: dateRange)
-        async let weightData = healthKitService.fetchWeight(for: dateRange)
-        async let bpData = healthKitService.fetchBloodPressure(for: dateRange)
+        var averages: [HealthMetric: Double] = [:]
+        for (metric, data) in weekResults {
+            let values: [Double]
+            if metric == .steps {
+                values = data.map(\.value)
+            } else {
+                values = data.map(\.value).filter { $0 > 0 }
+            }
+            guard !values.isEmpty else { continue }
+            averages[metric] = values.reduce(0, +) / Double(values.count)
+        }
 
-        let steps = try await stepsData
-        let heartRate = try await heartRateData
-        let sleep = try await sleepData
-        let weight = try await weightData
-        let bloodPressure = try await bpData
-
-        let averageSteps = steps.isEmpty ? 0 : steps.map(\.value).reduce(0, +) / Double(steps.count)
-        let averageHeartRate = heartRate.isEmpty ? 0 : heartRate.map(\.value).reduce(0, +) / Double(heartRate.count)
-        let averageSleepHours = sleep.isEmpty ? 0 : sleep.map(\.hours).reduce(0, +) / Double(sleep.count)
-        let latestWeight = weight.last?.value
-        let latestBP: (systolic: Double, diastolic: Double)? = bloodPressure.last.map {
-            (systolic: $0.systolic, diastolic: $0.diastolic)
+        // 血壓特殊處理
+        var latestBP: (systolic: Double, diastolic: Double)?
+        if HealthMetricSettings.isEnabled(.bloodPressure) {
+            if let bpData = try? await healthKitService.fetchBloodPressure(for: dateRange),
+               let last = bpData.last {
+                latestBP = (systolic: last.systolic, diastolic: last.diastolic)
+            }
         }
 
         return WeeklyHealthSummary(
-            averageSteps: averageSteps,
-            averageHeartRate: averageHeartRate,
-            averageSleepHours: averageSleepHours,
-            latestWeight: latestWeight,
+            metricAverages: averages,
             latestBloodPressure: latestBP,
             dateRange: dateRange
         )

@@ -4,22 +4,13 @@ import SwiftData
 
 struct HealthDashboardView: View {
 
-    // 今日數據
-    @State private var todaySteps: Double = 0
-    @State private var todayHeartRate: Double = 0
-    @State private var todaySleepHours: Double = 0
-    @State private var todayWeight: Double = 0
+    // 字典驅動的健康資料
+    @State private var todayData: [HealthMetric: Double] = [:]
+    @State private var weeklyData: [HealthMetric: [(date: Date, value: Double)]] = [:]
+    @State private var weeklyAvg: [HealthMetric: Double] = [:]
 
-    // 本週數據（每日明細 + 平均）
-    @State private var weeklySteps: [(date: Date, value: Double)] = []
-    @State private var weeklyHeartRate: [(date: Date, value: Double)] = []
-    @State private var weeklySleep: [(date: Date, value: Double)] = []
-    @State private var weeklyWeight: [(date: Date, value: Double)] = []
-
-    @State private var weeklyAvgSteps: Double = 0
-    @State private var weeklyAvgHeartRate: Double = 0
-    @State private var weeklyAvgSleep: Double = 0
-    @State private var weeklyAvgWeight: Double = 0
+    // 血壓 diastolic 特殊處理
+    @State private var todayDiastolic: Double = 0
 
     @State private var isLoading = false
     @State private var errorMessage: String?
@@ -36,6 +27,10 @@ struct HealthDashboardView: View {
 
     @Query(sort: \HealthReport.reportDate, order: .reverse) private var reports: [HealthReport]
     @Query(sort: \FoodRecord.createdAt, order: .reverse) private var allFoodRecords: [FoodRecord]
+
+    private var enabledMetrics: [HealthMetric] {
+        HealthMetricSettings.enabledMetrics
+    }
 
     /// 今日飲食紀錄
     private var todayFoodRecords: [FoodRecord] {
@@ -130,10 +125,17 @@ struct HealthDashboardView: View {
                 .foregroundStyle(.primary)
 
             LazyVGrid(columns: [GridItem(.flexible()), GridItem(.flexible())], spacing: 12) {
-                todayCard(title: "步數", value: String(format: "%.0f", todaySteps), unit: "步", icon: "figure.walk", color: .green)
-                todayCard(title: "心率", value: String(format: "%.0f", todayHeartRate), unit: "bpm", icon: "heart.fill", color: .red)
-                todayCard(title: "睡眠", value: String(format: "%.1f", todaySleepHours), unit: "小時", icon: "moon.fill", color: .indigo)
-                todayCard(title: "體重", value: todayWeight > 0 ? String(format: "%.1f", todayWeight) : "--", unit: "kg", icon: "scalemass.fill", color: .orange)
+                ForEach(enabledMetrics) { metric in
+                    if metric == .bloodPressure {
+                        let sys = todayData[.bloodPressure] ?? 0
+                        let dia = todayDiastolic
+                        let displayValue = sys > 0 ? "\(Int(sys))/\(Int(dia))" : "--"
+                        todayCard(title: metric.displayName, value: displayValue, unit: metric.unit, icon: metric.icon, color: metric.color)
+                    } else {
+                        let value = todayData[metric] ?? 0
+                        todayCard(title: metric.displayName, value: metric.formatValue(value), unit: metric.unit, icon: metric.icon, color: metric.color)
+                    }
+                }
             }
         }
     }
@@ -173,42 +175,28 @@ struct HealthDashboardView: View {
                 .font(.headline)
                 .foregroundStyle(.primary)
 
-            weeklyCard(
-                title: "每日步數",
-                avgValue: String(format: "%.0f", weeklyAvgSteps),
-                unit: "步/天",
-                icon: "figure.walk",
-                color: .green,
-                data: weeklySteps
-            )
-
-            weeklyCard(
-                title: "平均心率",
-                avgValue: String(format: "%.0f", weeklyAvgHeartRate),
-                unit: "bpm",
-                icon: "heart.fill",
-                color: .red,
-                data: weeklyHeartRate
-            )
-
-            weeklyCard(
-                title: "睡眠時數",
-                avgValue: String(format: "%.1f", weeklyAvgSleep),
-                unit: "小時/天",
-                icon: "moon.fill",
-                color: .indigo,
-                data: weeklySleep
-            )
-
-            weeklyCard(
-                title: "體重",
-                avgValue: weeklyAvgWeight > 0 ? String(format: "%.1f", weeklyAvgWeight) : "--",
-                unit: "kg",
-                icon: "scalemass.fill",
-                color: .orange,
-                data: weeklyWeight
-            )
+            ForEach(enabledMetrics) { metric in
+                weeklyCardForMetric(metric)
+            }
         }
+    }
+
+    private func weeklyCardForMetric(_ metric: HealthMetric) -> some View {
+        let data = weeklyData[metric] ?? []
+        let avg = weeklyAvg[metric] ?? 0
+        let avgStr = metric == .bloodPressure
+            ? (avg > 0 ? String(format: "%.0f", avg) : "--")
+            : metric.formatValue(avg)
+        let unitStr = metric == .steps ? "步/天" : metric.unit
+
+        return weeklyCard(
+            title: metric.displayName,
+            avgValue: avgStr,
+            unit: unitStr,
+            icon: metric.icon,
+            color: metric.color,
+            data: data
+        )
     }
 
     private func weeklyCard(
@@ -448,35 +436,39 @@ struct HealthDashboardView: View {
         let todayStart = calendar.startOfDay(for: now)
         let todayRange = DateInterval(start: todayStart, end: now)
 
-        do {
-            // 今日
-            let todayStepsData = try await healthKitService.fetchSteps(for: todayRange)
-            todaySteps = todayStepsData.reduce(0) { $0 + $1.value }
+        // 取得今日與週資料
+        let todayResults = await healthKitService.fetchEnabledMetrics(for: todayRange)
+        let weekResults = await healthKitService.fetchEnabledMetrics(for: weekRange)
 
-            let todayHRData = try await healthKitService.fetchHeartRate(for: todayRange)
-            todayHeartRate = todayHRData.last?.value ?? 0
-
-            let todaySleepData = try await healthKitService.fetchSleepAnalysis(for: todayRange)
-            todaySleepHours = todaySleepData.last?.hours ?? 0
-
-            let todayWeightData = try await healthKitService.fetchWeight(for: todayRange)
-            todayWeight = todayWeightData.last?.value ?? 0
-
-            // 本週
-            weeklySteps = try await healthKitService.fetchSteps(for: weekRange)
-            weeklyHeartRate = try await healthKitService.fetchHeartRate(for: weekRange)
-            let weeklySleepData = try await healthKitService.fetchSleepAnalysis(for: weekRange)
-            weeklySleep = weeklySleepData.map { (date: $0.date, value: $0.hours) }
-            weeklyWeight = try await healthKitService.fetchWeight(for: weekRange)
-
-            // 週平均（排除 0 值計算有效平均）
-            weeklyAvgSteps = average(of: weeklySteps)
-            weeklyAvgHeartRate = average(of: weeklyHeartRate, excludeZero: true)
-            weeklyAvgSleep = average(of: weeklySleep, excludeZero: true)
-            weeklyAvgWeight = average(of: weeklyWeight, excludeZero: true)
-        } catch {
-            errorMessage = error.localizedDescription
+        // 今日資料：取最後一筆或加總
+        var newTodayData: [HealthMetric: Double] = [:]
+        for (metric, data) in todayResults {
+            switch metric.aggregationOption {
+            case .cumulativeSum:
+                newTodayData[metric] = data.reduce(0) { $0 + $1.value }
+            default:
+                newTodayData[metric] = data.last?.value ?? 0
+            }
         }
+        todayData = newTodayData
+
+        // 血壓 diastolic 特殊處理
+        if enabledMetrics.contains(.bloodPressure) {
+            if let bpData = try? await healthKitService.fetchBloodPressure(for: todayRange),
+               let latest = bpData.last {
+                todayDiastolic = latest.diastolic
+            }
+        }
+
+        // 週資料
+        weeklyData = weekResults
+
+        // 週平均
+        var newWeeklyAvg: [HealthMetric: Double] = [:]
+        for (metric, data) in weekResults {
+            newWeeklyAvg[metric] = average(of: data, excludeZero: metric != .steps)
+        }
+        weeklyAvg = newWeeklyAvg
     }
 
     private func average(of data: [(date: Date, value: Double)], excludeZero: Bool = false) -> Double {
@@ -520,15 +512,21 @@ struct HealthDashboardView: View {
                 """
             }
 
-            healthDataString += """
-
-            \n## 今日 Apple Health 數據
-            - 步數：\(Int(todaySteps)) 步
-            - 心率：\(Int(todayHeartRate)) bpm
-            - 睡眠：\(String(format: "%.1f", todaySleepHours)) 小時
-            """
-            if todayWeight > 0 {
-                healthDataString += "\n- 體重：\(String(format: "%.1f", todayWeight)) kg"
+            // 動態迭代啟用的指標
+            healthDataString += "\n\n## 今日 Apple Health 數據"
+            for metric in enabledMetrics {
+                if metric == .bloodPressure {
+                    let sys = todayData[.bloodPressure] ?? 0
+                    let dia = todayDiastolic
+                    if sys > 0 {
+                        healthDataString += "\n- \(metric.displayName)：\(Int(sys))/\(Int(dia)) \(metric.unit)"
+                    }
+                } else {
+                    let value = todayData[metric] ?? 0
+                    if value > 0 {
+                        healthDataString += "\n- \(metric.displayName)：\(metric.formatValue(value)) \(metric.unit)"
+                    }
+                }
             }
 
             // 今日飲食紀錄
@@ -555,15 +553,17 @@ struct HealthDashboardView: View {
                 healthDataString += "\n\n## 今日飲食紀錄\n尚無飲食紀錄。"
             }
 
-            healthDataString += """
-
-            \n## 本週平均
-            - 平均每日步數：\(Int(weeklyAvgSteps)) 步
-            - 平均心率：\(Int(weeklyAvgHeartRate)) bpm
-            - 平均睡眠時數：\(String(format: "%.1f", weeklyAvgSleep)) 小時
-            """
-            if weeklyAvgWeight > 0 {
-                healthDataString += "\n- 平均體重：\(String(format: "%.1f", weeklyAvgWeight)) kg"
+            // 本週平均
+            healthDataString += "\n\n## 本週平均"
+            for metric in enabledMetrics {
+                let avg = weeklyAvg[metric] ?? 0
+                if avg > 0 {
+                    if metric == .bloodPressure {
+                        healthDataString += "\n- 平均\(metric.displayName)：\(Int(avg)) \(metric.unit)"
+                    } else {
+                        healthDataString += "\n- 平均\(metric.displayName)：\(metric.formatValue(avg)) \(metric.unit)"
+                    }
+                }
             }
 
             // 加入最新一份健檢報告

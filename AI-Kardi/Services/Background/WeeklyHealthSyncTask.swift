@@ -49,13 +49,10 @@ enum WeeklyHealthSyncTask {
 
                 let summary = try await HealthDataAggregator.aggregateWeekly(from: healthKitService)
 
-                // 儲存摘要至 UserDefaults 以供後續使用
+                // 儲存摘要至 UserDefaults — 動態 key
                 let defaults = UserDefaults.standard
-                defaults.set(summary.averageSteps, forKey: "lastSync_averageSteps")
-                defaults.set(summary.averageHeartRate, forKey: "lastSync_averageHeartRate")
-                defaults.set(summary.averageSleepHours, forKey: "lastSync_averageSleepHours")
-                if let weight = summary.latestWeight {
-                    defaults.set(weight, forKey: "lastSync_latestWeight")
+                for (metric, avg) in summary.metricAverages {
+                    defaults.set(avg, forKey: "lastSync_\(metric.rawValue)")
                 }
                 if let bp = summary.latestBloodPressure {
                     defaults.set(bp.systolic, forKey: "lastSync_systolic")

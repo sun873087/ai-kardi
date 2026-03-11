@@ -50,12 +50,16 @@ final class HealthDashboardViewModel {
         var healthDataString = ""
 
         if let summary = weeklySummary {
-            healthDataString += """
-            ## Apple Health 本週數據
-            - 平均每日步數：\(Int(summary.averageSteps)) 步
-            - 平均心率：\(Int(summary.averageHeartRate)) bpm
-            - 平均睡眠時數：\(String(format: "%.1f", summary.averageSleepHours)) 小時
-            """
+            healthDataString += "## Apple Health 本週數據"
+            for metric in HealthMetricSettings.enabledMetrics {
+                if let avg = summary.metricAverages[metric], avg > 0 {
+                    if metric == .bloodPressure, let bp = summary.latestBloodPressure {
+                        healthDataString += "\n- 最新\(metric.displayName)：\(Int(bp.systolic))/\(Int(bp.diastolic)) \(metric.unit)"
+                    } else {
+                        healthDataString += "\n- 平均\(metric.displayName)：\(metric.formatValue(avg)) \(metric.unit)"
+                    }
+                }
+            }
         }
 
         if let report = latestReport {
