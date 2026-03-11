@@ -6,6 +6,7 @@ struct WeeklyReportView: View {
     @Environment(\.modelContext) private var modelContext
     @Environment(LLMServiceManager.self) private var llmManager
     @Environment(HealthKitService.self) private var healthKitService
+    @Environment(MenstrualCycleService.self) private var cycleService
 
     @Query(sort: \WeeklyReport.weekStartDate, order: .reverse)
     private var weeklyReports: [WeeklyReport]
@@ -255,6 +256,44 @@ struct WeeklyReportView: View {
                 case .critical: statusText = "危急"
                 }
                 data += "- \(item.itemName)：\(item.valueString) \(item.unit)（\(statusText)，參考：\(item.referenceRange)）\n"
+            }
+            data += "\n"
+        }
+
+        // 經期資訊（當功能啟用時）
+        if MenstrualCycleSettings.isEnabled {
+            data += "## 經期追蹤\n"
+
+            if let phase = cycleService.currentPhase {
+                data += "- 目前階段：\(phase.displayName)\n"
+            }
+            if let day = cycleService.dayInCycle, let total = cycleService.averageCycleLength {
+                data += "- 週期第 \(day) 天 / 平均 \(Int(total.rounded())) 天\n"
+            }
+            data += "- 模式：\(MenstrualCycleSettings.fertilityMode.displayName)\n"
+
+            if !cycleService.anomalies.isEmpty {
+                data += "- 異常：\n"
+                for anomaly in cycleService.anomalies {
+                    data += "  - \(anomaly.description)\n"
+                }
+            }
+
+            // 本週症狀
+            let symptomDescriptor = FetchDescriptor<DailySymptomLog>(
+                predicate: #Predicate<DailySymptomLog> { log in
+                    log.date >= start && log.date <= end
+                },
+                sortBy: [SortDescriptor(\.date)]
+            )
+            if let weekSymptoms = try? modelContext.fetch(symptomDescriptor), !weekSymptoms.isEmpty {
+                data += "- 本週症狀記錄：\n"
+                for log in weekSymptoms {
+                    let symptoms = log.symptoms.map(\.displayName).joined(separator: "、")
+                    if !symptoms.isEmpty {
+                        data += "  - \(formatter.string(from: log.date))：\(symptoms)\n"
+                    }
+                }
             }
             data += "\n"
         }

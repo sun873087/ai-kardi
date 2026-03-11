@@ -7,6 +7,7 @@ struct AI_KardiApp: App {
     @State private var llmServiceManager = LLMServiceManager()
     @State private var healthKitService = HealthKitService()
     @State private var weatherService = WeatherService()
+    @State private var menstrualCycleService = MenstrualCycleService()
 
     init() {
         do {
@@ -15,7 +16,10 @@ struct AI_KardiApp: App {
                 HealthItem.self,
                 FoodRecord.self,
                 AIAnalysisRecord.self,
-                WeeklyReport.self
+                WeeklyReport.self,
+                PeriodRecord.self,
+                PeriodDayLog.self,
+                DailySymptomLog.self
             ])
             let config = ModelConfiguration(isStoredInMemoryOnly: false)
             modelContainer = try ModelContainer(for: schema, configurations: [config])
@@ -33,6 +37,7 @@ struct AI_KardiApp: App {
                 .environment(llmServiceManager)
                 .environment(healthKitService)
                 .environment(weatherService)
+                .environment(menstrualCycleService)
                 .task {
                     migrateHealthItemSortOrder()
                 }

@@ -102,7 +102,32 @@ final class HealthKitService {
             types.insert(sleepType)
         }
 
+        // 經期相關類型（當功能啟用時也包含）
+        if MenstrualCycleSettings.isEnabled {
+            types.formUnion(MenstrualCycleService.menstrualReadTypes)
+        }
+
+        // 出生日期（用於年齡計算）
+        if let dobType = HKCharacteristicType.characteristicType(forIdentifier: .dateOfBirth) {
+            types.insert(dobType)
+        }
+
         return types
+    }
+
+    // MARK: - User Age
+
+    /// 從 HealthKit 取得使用者年齡（根據出生日期計算）
+    func fetchUserAge() -> Int? {
+        guard HKHealthStore.isHealthDataAvailable() else { return nil }
+        do {
+            let dobComponents = try healthStore.dateOfBirthComponents()
+            guard let dob = Calendar.current.date(from: dobComponents) else { return nil }
+            let age = Calendar.current.dateComponents([.year], from: dob, to: Date()).year
+            return age
+        } catch {
+            return nil
+        }
     }
 
     // MARK: - Generic Metric Fetch
@@ -190,7 +215,13 @@ final class HealthKitService {
             throw HealthKitError.notAvailable
         }
 
-        try await healthStore.requestAuthorization(toShare: [], read: readTypes)
+        // 經期功能啟用時，增加經期相關寫入權限
+        var shareTypes: Set<HKSampleType> = []
+        if MenstrualCycleSettings.isEnabled {
+            shareTypes.formUnion(MenstrualCycleService.menstrualShareTypes)
+        }
+
+        try await healthStore.requestAuthorization(toShare: shareTypes, read: readTypes)
         isAuthorized = true
     }
 

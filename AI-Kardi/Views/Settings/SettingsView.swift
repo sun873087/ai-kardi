@@ -26,6 +26,7 @@ struct SettingsView: View {
             llmSettingsSection
             advancedSection
             calorieSection
+            MenstrualCycleSettingsSection()
             healthSection
             healthMetricsSection
             aboutSection
@@ -188,12 +189,10 @@ struct SettingsView: View {
                     .foregroundStyle(healthKitService.isAuthorized ? .green : .secondary)
             }
 
-            if !healthKitService.isAuthorized {
-                Button {
-                    requestHealthKitAuth()
-                } label: {
-                    Label("要求授權", systemImage: "heart.fill")
-                }
+            Button {
+                requestHealthKitAuth()
+            } label: {
+                Label(healthKitService.isAuthorized ? "重新授權" : "要求授權", systemImage: "heart.fill")
             }
 
             if let healthKitError {

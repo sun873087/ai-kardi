@@ -2,6 +2,8 @@ import SwiftUI
 
 struct ContentView: View {
 
+    @AppStorage("menstrualCycle_isEnabled") private var isCycleEnabled = false
+
     var body: some View {
         TabView {
             NavigationStack {
@@ -37,6 +39,15 @@ struct ContentView: View {
             }
             .tabItem {
                 Label("年度比較", systemImage: "chart.line.uptrend.xyaxis")
+            }
+
+            if isCycleEnabled {
+                NavigationStack {
+                    MenstrualCycleTabView()
+                }
+                .tabItem {
+                    Label("經期追蹤", systemImage: "calendar.circle")
+                }
             }
         }
     }

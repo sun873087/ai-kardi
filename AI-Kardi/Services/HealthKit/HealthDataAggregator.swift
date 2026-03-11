@@ -8,6 +8,7 @@ struct WeeklyHealthSummary {
     let metricAverages: [HealthMetric: Double]
     let latestBloodPressure: (systolic: Double, diastolic: Double)?
     let dateRange: DateInterval
+    var cyclePhase: CyclePhase?
 
     func formatForLLM() -> String {
         let dateFormatter = DateFormatter()
@@ -32,6 +33,10 @@ struct WeeklyHealthSummary {
             } else {
                 summary += "\n- 平均\(metric.displayName)：\(metric.formatValue(avg)) \(metric.unit)"
             }
+        }
+
+        if let phase = cyclePhase {
+            summary += "\n- 經期週期階段：\(phase.displayName)"
         }
 
         return summary
