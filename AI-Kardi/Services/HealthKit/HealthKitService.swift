@@ -129,35 +129,58 @@ final class HealthKitService {
             return sleepData.map { (date: $0.date, value: $0.hours) }
         case .bloodPressure:
             let bpData = try await fetchBloodPressure(for: dateRange)
-            return bpData.map { (date: $0.date, value: $0.systolic) }
+            // 將 sample-based 血壓資料補齊每日
+            let calendar = Calendar.current
+            var bpByDay: [Date: Double] = [:]
+            for item in bpData {
+                let day = calendar.startOfDay(for: item.date)
+                bpByDay[day] = item.systolic
+            }
+            var results: [(date: Date, value: Double)] = []
+            var current = calendar.startOfDay(for: dateRange.start)
+            while current < dateRange.end {
+                results.append((date: current, value: bpByDay[current] ?? 0))
+                current = calendar.date(byAdding: .day, value: 1, to: current)!
+            }
+            return results
         default:
             return []
         }
     }
 
-    /// 並行 fetch 所有已啟用的指標，個別失敗靜默 skip
+    /// 並行 fetch 所有已啟用的指標，個別失敗填入每日 0 值佔位資料
     func fetchEnabledMetrics(for dateRange: DateInterval) async -> [HealthMetric: [(date: Date, value: Double)]] {
         let enabled = HealthMetricSettings.enabledMetrics
 
-        return await withTaskGroup(of: (HealthMetric, [(date: Date, value: Double)])?.self) { group in
+        return await withTaskGroup(of: (HealthMetric, [(date: Date, value: Double)]).self) { group in
             for metric in enabled {
                 group.addTask {
-                    guard let data = try? await self.fetchMetric(metric, for: dateRange),
-                          !data.isEmpty else {
-                        return nil
+                    if let data = try? await self.fetchMetric(metric, for: dateRange), !data.isEmpty {
+                        return (metric, data)
                     }
-                    return (metric, data)
+                    // fetch 失敗或無資料 → 產生每日 0 值佔位資料
+                    return (metric, Self.placeholderData(for: dateRange))
                 }
             }
 
             var result: [HealthMetric: [(date: Date, value: Double)]] = [:]
-            for await item in group {
-                if let (metric, data) = item {
-                    result[metric] = data
-                }
+            for await (metric, data) in group {
+                result[metric] = data
             }
             return result
         }
+    }
+
+    /// 產生日期範圍內每天一筆 0 值的佔位資料
+    private static func placeholderData(for dateRange: DateInterval) -> [(date: Date, value: Double)] {
+        let calendar = Calendar.current
+        var results: [(date: Date, value: Double)] = []
+        var current = calendar.startOfDay(for: dateRange.start)
+        while current < dateRange.end {
+            results.append((date: current, value: 0))
+            current = calendar.date(byAdding: .day, value: 1, to: current)!
+        }
+        return results
     }
 
     // MARK: - Authorization
@@ -339,7 +362,8 @@ final class HealthKitService {
                     return
                 }
 
-                var results: [(date: Date, value: Double)] = []
+                // 先收集 enumerateStatistics 的結果
+                var statsByDay: [Date: Double] = [:]
                 collection.enumerateStatistics(from: dateRange.start, to: dateRange.end) { statistics, _ in
                     let quantity: HKQuantity?
                     switch options {
@@ -352,7 +376,17 @@ final class HealthKitService {
                     }
 
                     let value = quantity?.doubleValue(for: unit) ?? 0
-                    results.append((date: statistics.startDate, value: value))
+                    let day = calendar.startOfDay(for: statistics.startDate)
+                    statsByDay[day] = value
+                }
+
+                // 補齊範圍內每天的資料（確保即使無資料也有完整天數）
+                var results: [(date: Date, value: Double)] = []
+                var current = calendar.startOfDay(for: dateRange.start)
+                let end = dateRange.end
+                while current < end {
+                    results.append((date: current, value: statsByDay[current] ?? 0))
+                    current = calendar.date(byAdding: .day, value: 1, to: current)!
                 }
 
                 continuation.resume(returning: results)

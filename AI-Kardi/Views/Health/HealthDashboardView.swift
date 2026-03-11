@@ -76,6 +76,12 @@ struct HealthDashboardView: View {
             }
             await weatherTask
         }
+        .onAppear {
+            // 從設定回來時，enabledMetrics 可能已變更，需重新載入
+            if healthKitService.isAuthorized {
+                Task { await loadHealthData() }
+            }
+        }
         .sheet(isPresented: $showSuggestionSheet) {
             suggestionSheetView
         }
