@@ -12,6 +12,7 @@ struct PeriodLoggingSheet: View {
     @Environment(\.dismiss) private var dismiss
     @Environment(\.modelContext) private var modelContext
     @Environment(MenstrualCycleService.self) private var cycleService
+    @Environment(LLMServiceManager.self) private var llmManager
 
     @Query(sort: \PeriodRecord.startDate) private var periods: [PeriodRecord]
 
@@ -517,6 +518,26 @@ struct PeriodLoggingSheet: View {
     private func recalculate() {
         let descriptor = FetchDescriptor<PeriodRecord>(sortBy: [SortDescriptor(\.startDate)])
         guard let allPeriods = try? modelContext.fetch(descriptor) else { return }
+
+        // 清除舊快取，先用演算法即時更新
+        cycleService.llmPrediction = nil
+        cycleService.predictionSource = "演算法"
         cycleService.recalculatePredictions(from: allPeriods)
+
+        print("📊 [儲存經期] 演算法即時更新完成，背景呼叫 LLM...")
+
+        // 背景觸發 LLM 預測
+        if MenstrualCycleSettings.useLLMPrediction, llmManager.currentService != nil {
+            let symptomDescriptor = FetchDescriptor<DailySymptomLog>(sortBy: [SortDescriptor(\.date, order: .reverse)])
+            let symptoms = (try? modelContext.fetch(symptomDescriptor)) ?? []
+
+            Task { @MainActor in
+                await cycleService.requestLLMPrediction(
+                    periods: allPeriods,
+                    symptoms: symptoms,
+                    llmManager: llmManager
+                )
+            }
+        }
     }
 }

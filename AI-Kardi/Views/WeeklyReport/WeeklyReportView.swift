@@ -261,23 +261,8 @@ struct WeeklyReportView: View {
         }
 
         // 經期資訊（當功能啟用時）
-        if MenstrualCycleSettings.isEnabled {
-            data += "## 經期追蹤\n"
-
-            if let phase = cycleService.currentPhase {
-                data += "- 目前階段：\(phase.displayName)\n"
-            }
-            if let day = cycleService.dayInCycle, let total = cycleService.averageCycleLength {
-                data += "- 週期第 \(day) 天 / 平均 \(Int(total.rounded())) 天\n"
-            }
-            data += "- 模式：\(MenstrualCycleSettings.fertilityMode.displayName)\n"
-
-            if !cycleService.anomalies.isEmpty {
-                data += "- 異常：\n"
-                for anomaly in cycleService.anomalies {
-                    data += "  - \(anomaly.description)\n"
-                }
-            }
+        if let cycleSection = CycleAwarePrompt.buildCycleDataSummary(cycleService: cycleService) {
+            data += cycleSection
 
             // 本週症狀
             let symptomDescriptor = FetchDescriptor<DailySymptomLog>(

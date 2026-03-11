@@ -116,11 +116,11 @@ final class MenstrualCycleViewModel {
 
     // MARK: - Helpers
 
-    func recalculate(context: ModelContext, cycleService: MenstrualCycleService, llmManager: LLMServiceManager? = nil) {
+    /// 重新計算預測（讀快取，不呼叫 LLM）
+    func recalculate(context: ModelContext, cycleService: MenstrualCycleService) {
         let descriptor = FetchDescriptor<PeriodRecord>(sortBy: [SortDescriptor(\.startDate)])
         guard let periods = try? context.fetch(descriptor) else { return }
 
-        // 先讀取快取的 LLM 預測（若啟用且存在且未過期）
         if MenstrualCycleSettings.useLLMPrediction {
             cycleService.loadCachedLLMPrediction()
         } else {
@@ -128,11 +128,23 @@ final class MenstrualCycleViewModel {
             cycleService.predictionSource = "演算法"
         }
 
-        // 用演算法（或快取的 LLM 參數）即時更新月曆
+        cycleService.recalculatePredictions(from: periods)
+    }
+
+    /// 重新計算預測 + 背景觸發 LLM（儲存經期後呼叫）
+    func recalculateWithLLM(context: ModelContext, cycleService: MenstrualCycleService, llmManager: LLMServiceManager) {
+        let descriptor = FetchDescriptor<PeriodRecord>(sortBy: [SortDescriptor(\.startDate)])
+        guard let periods = try? context.fetch(descriptor) else { return }
+
+        // 清除舊快取，強制先用演算法
+        cycleService.llmPrediction = nil
+        cycleService.predictionSource = "演算法"
         cycleService.recalculatePredictions(from: periods)
 
-        // 背景觸發 LLM 預測（僅在開關開啟時）
-        if MenstrualCycleSettings.useLLMPrediction, let llmManager, llmManager.currentService != nil {
+        print("📊 [儲存經期] 演算法即時更新完成，背景呼叫 LLM...")
+
+        // 背景觸發 LLM 預測
+        if MenstrualCycleSettings.useLLMPrediction, llmManager.currentService != nil {
             let symptomDescriptor = FetchDescriptor<DailySymptomLog>(sortBy: [SortDescriptor(\.date, order: .reverse)])
             let symptoms = (try? context.fetch(symptomDescriptor)) ?? []
 

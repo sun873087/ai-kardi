@@ -83,6 +83,10 @@ struct MenstrualCycleTabView: View {
                                         selectedDate: $viewModel.selectedDate,
                                         onDateTap: { date in
                                             viewModel.selectedDate = date
+                                        },
+                                        onPeriodDayTap: { date in
+                                            viewModel.selectedDate = date
+                                            viewModel.showSymptomSheet = true
                                         }
                                     )
                                 }
@@ -130,7 +134,7 @@ struct MenstrualCycleTabView: View {
         }
         .onChange(of: viewModel.showPeriodLoggingSheet) { _, isShowing in
             if !isShowing {
-                viewModel.recalculate(context: modelContext, cycleService: cycleService, llmManager: llmManager)
+                viewModel.recalculateWithLLM(context: modelContext, cycleService: cycleService, llmManager: llmManager)
                 DispatchQueue.main.asyncAfter(deadline: .now() + 0.2) {
                     let todayID = CycleCalendarMonthView.dayID(Date())
                     scrollProxy?.scrollTo(todayID, anchor: .center)
@@ -144,7 +148,7 @@ struct MenstrualCycleTabView: View {
             CycleAIAnalysisSheet()
         }
         .onAppear {
-            viewModel.recalculate(context: modelContext, cycleService: cycleService, llmManager: llmManager)
+            viewModel.recalculate(context: modelContext, cycleService: cycleService)
         }
     }
 
@@ -349,6 +353,7 @@ struct MenstrualCycleTabView: View {
     private var algorithmInfo: some View {
         let engine = CyclePredictionEngine()
         let cycleLen = cycleService.averageCycleLength
+        let periodLen = cycleService.averagePeriodLength
         let lutealDays: Int? = if let llm = cycleService.llmPrediction, !llm.isExpired {
             llm.predictedLutealPhase
         } else {
@@ -356,18 +361,31 @@ struct MenstrualCycleTabView: View {
         }
         let ageText = cycleService.userAge.map { "\($0)歲" } ?? "--"
         let cycleText = cycleLen.map { "\(Int($0.rounded()))天" } ?? "--"
+        let periodText = periodLen.map { "\(Int($0.rounded()))天" } ?? "--"
         let lutealText = lutealDays.map { "\($0)天" } ?? "--"
         let sourceText = cycleService.predictionSource
+        let isAI = sourceText == "AI 預測"
 
-        return HStack(spacing: 8) {
-            Text("週期 \(cycleText)")
-            Text("|")
-            Text("黃體期 \(lutealText)")
-            Text("|")
-            Text("年齡 \(ageText)")
-            Text("|")
-            Text(sourceText)
-                .foregroundStyle(sourceText == "AI 預測" ? .purple : .secondary)
+        return VStack(spacing: 2) {
+            HStack(spacing: 8) {
+                Text("週期 \(cycleText)")
+                Text("|")
+                Text("經期 \(periodText)")
+                Text("|")
+                Text("黃體期 \(lutealText)")
+                Text("|")
+                Text("年齡 \(ageText)")
+            }
+
+            HStack(spacing: 4) {
+                Image(systemName: isAI ? "brain" : "function")
+                    .font(.system(size: 8))
+                Text(sourceText)
+                if isAI, let confidence = cycleService.llmPrediction?.confidence {
+                    Text("(\(String(format: "%.0f%%", confidence * 100)))")
+                }
+            }
+            .foregroundStyle(isAI ? .purple : .secondary)
         }
         .font(.system(size: 10))
         .foregroundStyle(.secondary)
@@ -406,18 +424,6 @@ struct MenstrualCycleTabView: View {
                     .padding(.horizontal, 20)
                     .padding(.vertical, 12)
                     .background(Capsule().fill(.pink))
-            }
-
-            Button {
-                viewModel.selectedDate = Date()
-                viewModel.showSymptomSheet = true
-            } label: {
-                Image(systemName: "list.clipboard")
-                    .font(.subheadline)
-                    .fontWeight(.semibold)
-                    .foregroundStyle(.pink)
-                    .padding(12)
-                    .background(Circle().fill(Color(.systemGray6)))
             }
 
             // AI 分析

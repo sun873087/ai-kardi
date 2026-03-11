@@ -590,19 +590,8 @@ struct HealthDashboardView: View {
             }
 
             // 經期資料（當功能啟用時）
-            if MenstrualCycleSettings.isEnabled {
-                let recentSymptomList = symptomLogs.prefix(3).flatMap(\.symptoms)
-                let latestBBT = symptomLogs.first?.basalBodyTemperature
-
-                let cycleSection = CycleAwarePrompt.buildCycleDataSection(
-                    phase: cycleService.currentPhase,
-                    fertilityMode: MenstrualCycleSettings.fertilityMode,
-                    recentSymptoms: Array(Set(recentSymptomList)),
-                    bbt: latestBBT,
-                    predictedOvulation: cycleService.ovulationWindow,
-                    anomalies: cycleService.anomalies
-                )
-                healthDataString += cycleSection
+            if let cycleSection = CycleAwarePrompt.buildCycleDataSummary(cycleService: cycleService) {
+                healthDataString += "\n\n\(cycleSection)"
             }
 
             let prompt = HealthSuggestionPrompt.buildPrompt(healthData: healthDataString)

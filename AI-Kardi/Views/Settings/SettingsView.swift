@@ -7,7 +7,7 @@ struct SettingsView: View {
 
     @State private var viewModel: SettingsViewModel?
     @State private var selectedProvider: LLMProviderType = .openAI
-    @State private var apiKey: String = ""
+    @State private var apiKeys: [LLMProviderType: String] = [:]
     @State private var selectedModel: String = ""
     @State private var customModelText: String = ""
     @State private var useCustomModel: Bool = false
@@ -52,18 +52,21 @@ struct SettingsView: View {
             }
             .onChange(of: selectedProvider) { _, newProvider in
                 llmManager.setProvider(newProvider)
-                apiKey = llmManager.getAPIKey(for: newProvider) ?? ""
                 loadModelForProvider(newProvider)
+                connectionTestResult = nil
             }
 
-            SecureField("API 金鑰", text: $apiKey)
-                .textContentType(.password)
-                .autocorrectionDisabled()
-                .onChange(of: apiKey) { _, newKey in
+            SecureField("API 金鑰", text: Binding(
+                get: { apiKeys[selectedProvider] ?? "" },
+                set: { newKey in
+                    apiKeys[selectedProvider] = newKey
                     if !newKey.isEmpty {
                         try? llmManager.setAPIKey(newKey, for: selectedProvider)
                     }
                 }
+            ))
+                .textContentType(.password)
+                .autocorrectionDisabled()
 
             // 模型選擇
             Toggle("自訂模型名稱", isOn: $useCustomModel)
@@ -100,7 +103,7 @@ struct SettingsView: View {
                         }
                     }
                 }
-                .disabled(apiKey.isEmpty || viewModel?.isFetchingModels == true)
+                .disabled((apiKeys[selectedProvider] ?? "").isEmpty || viewModel?.isFetchingModels == true)
             }
 
             if let fetchError = viewModel?.fetchModelsError {
@@ -123,7 +126,7 @@ struct SettingsView: View {
                     }
                 }
             }
-            .disabled(apiKey.isEmpty || isTestingConnection)
+            .disabled((apiKeys[selectedProvider] ?? "").isEmpty || isTestingConnection)
 
             if let connectionTestResult {
                 Text(connectionTestResult)
@@ -256,10 +259,14 @@ struct SettingsView: View {
     // MARK: - Actions
 
     private func loadSettings() {
+        // 載入所有 provider 的 API key
+        for provider in LLMProviderType.allCases {
+            apiKeys[provider] = llmManager.getAPIKey(for: provider) ?? ""
+        }
+
         // 先載入 provider（不觸發 onChange，因為是初始設定）
         let savedProvider = llmManager.currentProvider
         selectedProvider = savedProvider
-        apiKey = llmManager.getAPIKey(for: savedProvider) ?? ""
         loadModelForProvider(savedProvider)
 
         // 載入指標開關
@@ -290,7 +297,7 @@ struct SettingsView: View {
 
     private func fetchModels() {
         Task {
-            await viewModel?.fetchModels(for: selectedProvider, apiKey: apiKey)
+            await viewModel?.fetchModels(for: selectedProvider, apiKey: apiKeys[selectedProvider])
         }
     }
 

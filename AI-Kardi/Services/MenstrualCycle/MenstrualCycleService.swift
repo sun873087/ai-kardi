@@ -180,11 +180,15 @@ final class MenstrualCycleService {
             llmPrediction = prediction
             predictionSource = "AI 預測"
 
+            print("✅ [LLM 週期預測成功]")
+            print("   週期: \(raw.predictedCycleLength)天, 經期: \(raw.predictedPeriodDays)天, 黃體期: \(raw.predictedLutealPhase)天")
+            print("   信心度: \(raw.confidence.map { String(format: "%.0f%%", $0 * 100) } ?? "--")")
+            print("   理由: \(raw.reasoning ?? "--")")
+
             // 用 LLM 參數重新展開月曆
             recalculatePredictions(from: periods)
         } catch {
-            // LLM 失敗 → 靜默 fallback，維持演算法結果
-            print("LLM cycle prediction failed: \(error)")
+            print("❌ [LLM 週期預測失敗] \(error)")
         }
     }
 
@@ -207,6 +211,7 @@ final class MenstrualCycleService {
             averageCycleLength = llm.predictedCycleLength
             averagePeriodLength = llm.predictedPeriodDays
             predictionSource = "AI 預測"
+            print("📊 [週期計算] 使用 AI 預測 → 週期:\(llm.predictedCycleLength)天 經期:\(llm.predictedPeriodDays)天 黃體期:\(llm.predictedLutealPhase)天")
         } else {
             averageCycleLength = algorithmCycleLength
             averagePeriodLength = algorithmPeriodLength
@@ -214,6 +219,7 @@ final class MenstrualCycleService {
                 llmPrediction = nil
                 predictionSource = "演算法"
             }
+            print("📊 [週期計算] 使用演算法 → 週期:\(algorithmCycleLength.map { "\($0)天" } ?? "--") 經期:\(algorithmPeriodLength.map { "\($0)天" } ?? "--")")
         }
 
         // 用 LLM 或演算法的 averageCycleLength 計算 nextPeriod

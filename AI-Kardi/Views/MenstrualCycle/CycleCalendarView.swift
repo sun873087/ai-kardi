@@ -7,6 +7,7 @@ struct CycleCalendarMonthView: View {
     let month: Date
     @Binding var selectedDate: Date
     let onDateTap: (Date) -> Void
+    var onPeriodDayTap: ((Date) -> Void)?
 
     @Query(sort: \PeriodRecord.startDate) private var periods: [PeriodRecord]
     @Query(sort: \DailySymptomLog.date) private var symptomLogs: [DailySymptomLog]
@@ -67,7 +68,11 @@ struct CycleCalendarMonthView: View {
 
         return Button {
             selectedDate = date
-            onDateTap(date)
+            if isPeriodDay && !isFuturePeriod {
+                onPeriodDayTap?(date)
+            } else {
+                onDateTap(date)
+            }
         } label: {
             VStack(spacing: 1) {
                 // 今天標籤

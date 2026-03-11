@@ -6,6 +6,7 @@ struct TodayCalorieSummaryView: View {
     @Environment(\.modelContext) private var modelContext
     @Environment(LLMServiceManager.self) private var llmManager
     @Environment(HealthKitService.self) private var healthKitService
+    @Environment(MenstrualCycleService.self) private var cycleService
 
     @Query(sort: \HealthReport.reportDate, order: .reverse) private var reports: [HealthReport]
 
@@ -397,6 +398,11 @@ struct TodayCalorieSummaryView: View {
                 reportSection += "\n- \(item.itemName)：\(item.valueString) \(item.unit)（\(statusText)）"
             }
             parts.append(reportSection)
+        }
+
+        // 經期追蹤資料
+        if let cycleSection = CycleAwarePrompt.buildCycleDataSummary(cycleService: cycleService) {
+            parts.append(cycleSection)
         }
 
         return parts.isEmpty ? nil : parts.joined(separator: "\n\n")

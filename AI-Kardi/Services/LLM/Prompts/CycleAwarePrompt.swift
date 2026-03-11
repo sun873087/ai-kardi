@@ -286,6 +286,53 @@ enum CycleAwarePrompt {
         return prompt
     }
 
+    // MARK: - Shared Cycle Data Section for Other Prompts
+
+    /// 產出經期追蹤摘要字串，供健康建議、餐點推薦、週報等 prompt 嵌入
+    static func buildCycleDataSummary(cycleService: MenstrualCycleService) -> String? {
+        guard MenstrualCycleSettings.isEnabled else { return nil }
+
+        let df = DateFormatter()
+        df.dateFormat = "M/d"
+        df.locale = Locale(identifier: "zh_TW")
+
+        var section = "## 經期追蹤資料\n"
+
+        if let phase = cycleService.currentPhase {
+            section += "- 目前週期階段：\(phase.displayName)\n"
+        }
+        if let day = cycleService.dayInCycle {
+            section += "- 週期第 \(day) 天\n"
+        }
+        if let avgCycle = cycleService.averageCycleLength {
+            section += "- 平均週期長度：\(Int(avgCycle.rounded())) 天\n"
+        }
+        if let avgPeriod = cycleService.averagePeriodLength {
+            section += "- 平均經期天數：\(Int(avgPeriod.rounded())) 天\n"
+        }
+        if let nextPeriod = cycleService.predictedNextPeriod {
+            section += "- 預測下次經期：\(df.string(from: nextPeriod))\n"
+        }
+        if let window = cycleService.ovulationWindow {
+            section += "- 預測排卵窗口：\(df.string(from: window.start)) ~ \(df.string(from: window.end))\n"
+        }
+        if let age = cycleService.userAge {
+            section += "- 年齡：\(age) 歲\n"
+        }
+
+        section += "- 模式：\(MenstrualCycleSettings.fertilityMode.displayName)\n"
+        section += "- 預測來源：\(cycleService.predictionSource)\n"
+
+        if !cycleService.anomalies.isEmpty {
+            section += "- 異常警示：\n"
+            for anomaly in cycleService.anomalies {
+                section += "  - \(anomaly.description)\n"
+            }
+        }
+
+        return section
+    }
+
     /// 經期歷史條目
     struct CycleHistoryEntry {
         let startDate: Date
