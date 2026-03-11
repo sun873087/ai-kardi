@@ -116,10 +116,34 @@ final class MenstrualCycleViewModel {
 
     // MARK: - Helpers
 
-    func recalculate(context: ModelContext, cycleService: MenstrualCycleService) {
+    func recalculate(context: ModelContext, cycleService: MenstrualCycleService, llmManager: LLMServiceManager? = nil) {
         let descriptor = FetchDescriptor<PeriodRecord>(sortBy: [SortDescriptor(\.startDate)])
         guard let periods = try? context.fetch(descriptor) else { return }
+
+        // 先讀取快取的 LLM 預測（若啟用且存在且未過期）
+        if MenstrualCycleSettings.useLLMPrediction {
+            cycleService.loadCachedLLMPrediction()
+        } else {
+            cycleService.llmPrediction = nil
+            cycleService.predictionSource = "演算法"
+        }
+
+        // 用演算法（或快取的 LLM 參數）即時更新月曆
         cycleService.recalculatePredictions(from: periods)
+
+        // 背景觸發 LLM 預測（僅在開關開啟時）
+        if MenstrualCycleSettings.useLLMPrediction, let llmManager, llmManager.currentService != nil {
+            let symptomDescriptor = FetchDescriptor<DailySymptomLog>(sortBy: [SortDescriptor(\.date, order: .reverse)])
+            let symptoms = (try? context.fetch(symptomDescriptor)) ?? []
+
+            Task { @MainActor in
+                await cycleService.requestLLMPrediction(
+                    periods: periods,
+                    symptoms: symptoms,
+                    llmManager: llmManager
+                )
+            }
+        }
     }
 
     /// 找到進行中的經期記錄

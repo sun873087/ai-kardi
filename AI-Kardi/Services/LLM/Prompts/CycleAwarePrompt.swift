@@ -208,6 +208,84 @@ enum CycleAwarePrompt {
         return prompt
     }
 
+    // MARK: - LLM Prediction Prompt
+
+    /// 產出要求 LLM 回傳週期預測 JSON 的 prompt
+    static func buildPredictionPrompt(
+        age: Int?,
+        cycleHistory: [CycleHistoryEntry],
+        recentSymptoms: [(date: Date, symptoms: [CycleSymptom], bbt: Double?, mucus: CervicalMucusType?)]
+    ) -> String {
+        let df = DateFormatter()
+        df.dateFormat = "yyyy/M/d"
+        df.locale = Locale(identifier: "zh_TW")
+
+        let shortDf = DateFormatter()
+        shortDf.dateFormat = "M/d"
+        shortDf.locale = Locale(identifier: "zh_TW")
+
+        var prompt = """
+        你是經期週期預測專家。根據以下歷史數據，預測使用者的週期參數。
+
+        ## 使用者資料
+        - 年齡：\(age.map { "\($0)歲" } ?? "未提供")
+
+        ## 經期歷史
+        """
+
+        if cycleHistory.isEmpty {
+            prompt += "\n尚無經期記錄。\n"
+        } else {
+            for entry in cycleHistory {
+                let startStr = df.string(from: entry.startDate)
+                let endStr = entry.endDate.map { df.string(from: $0) } ?? "進行中"
+                let daysStr = entry.periodDays.map { "\($0)天" } ?? "--"
+                let cycleStr = entry.cycleLength.map { "\($0)天" } ?? "--"
+                prompt += "\n- \(startStr) ~ \(endStr)（經期 \(daysStr)，週期 \(cycleStr)）"
+            }
+            prompt += "\n"
+        }
+
+        // 近期症狀
+        if !recentSymptoms.isEmpty {
+            prompt += "\n## 近期症狀\n"
+            for entry in recentSymptoms {
+                let dateStr = shortDf.string(from: entry.date)
+                let symptomsStr = entry.symptoms.map(\.displayName).joined(separator: "、")
+                var line = "- \(dateStr)：\(symptomsStr.isEmpty ? "無症狀" : symptomsStr)"
+                if let bbt = entry.bbt {
+                    line += "（BBT: \(String(format: "%.2f", bbt))°C）"
+                }
+                if let mucus = entry.mucus {
+                    line += "（黏液: \(mucus.displayName)）"
+                }
+                prompt += line + "\n"
+            }
+        }
+
+        prompt += """
+
+        ## 回傳要求
+        只回傳以下 JSON 格式，不要包含其他文字：
+        {
+          "predictedCycleLength": <預測平均週期長度，數字，單位天>,
+          "predictedPeriodDays": <預測平均經期天數，數字，單位天>,
+          "predictedLutealPhase": <預測黃體期天數，整數，單位天>,
+          "confidence": <信心度 0.0-1.0>,
+          "reasoning": "<簡短說明預測依據>"
+        }
+
+        注意：
+        - predictedCycleLength 通常在 21-35 天之間
+        - predictedPeriodDays 通常在 3-7 天之間
+        - predictedLutealPhase 通常在 12-16 天之間
+        - 根據歷史趨勢、年齡、症狀綜合判斷
+        - 如果數據不足，使用合理的預設值並降低 confidence
+        """
+
+        return prompt
+    }
+
     /// 經期歷史條目
     struct CycleHistoryEntry {
         let startDate: Date

@@ -5,6 +5,7 @@ struct MenstrualCycleSettingsSection: View {
     @State private var isEnabled = MenstrualCycleSettings.isEnabled
     @State private var fertilityMode = MenstrualCycleSettings.fertilityMode
     @State private var writeToHealthKit = MenstrualCycleSettings.writeToHealthKit
+    @State private var useLLMPrediction = MenstrualCycleSettings.useLLMPrediction
     @State private var showPrivacyAlert = false
     @State private var birthYear: String = {
         let y = MenstrualCycleSettings.userBirthYear
@@ -56,6 +57,11 @@ struct MenstrualCycleSettingsSection: View {
                             .foregroundStyle(.secondary)
                     }
                 }
+
+                Toggle("使用 AI 預測週期", isOn: $useLLMPrediction)
+                    .onChange(of: useLLMPrediction) { _, newValue in
+                        MenstrualCycleSettings.useLLMPrediction = newValue
+                    }
 
                 Toggle("寫入 Apple Health", isOn: $writeToHealthKit)
                     .onChange(of: writeToHealthKit) { _, newValue in

@@ -2,6 +2,41 @@ import Foundation
 import HealthKit
 import Observation
 
+// MARK: - LLM Cycle Prediction
+
+struct LLMCyclePrediction: Codable {
+    let predictedCycleLength: Double
+    let predictedPeriodDays: Double
+    let predictedLutealPhase: Int
+    let confidence: Double?
+    let reasoning: String?
+    let updatedAt: Date
+
+    /// 是否已過期（超過 30 天）
+    var isExpired: Bool {
+        Date().timeIntervalSince(updatedAt) > 30 * 24 * 3600
+    }
+
+    private static let userDefaultsKey = "llm_cycle_prediction"
+
+    func save() {
+        if let data = try? JSONEncoder().encode(self) {
+            UserDefaults.standard.set(data, forKey: Self.userDefaultsKey)
+        }
+    }
+
+    static func loadFromCache() -> LLMCyclePrediction? {
+        guard let data = UserDefaults.standard.data(forKey: userDefaultsKey),
+              let prediction = try? JSONDecoder().decode(LLMCyclePrediction.self, from: data)
+        else { return nil }
+        return prediction.isExpired ? nil : prediction
+    }
+
+    static func clearCache() {
+        UserDefaults.standard.removeObject(forKey: userDefaultsKey)
+    }
+}
+
 @Observable
 final class MenstrualCycleService {
 
@@ -18,6 +53,11 @@ final class MenstrualCycleService {
     var averagePeriodLength: Double?
     var dayInCycle: Int?
     var userAge: Int?
+
+    // MARK: - LLM Prediction
+
+    var llmPrediction: LLMCyclePrediction?
+    var predictionSource: String = "演算法"
 
     // MARK: - Private
 
@@ -44,6 +84,110 @@ final class MenstrualCycleService {
         userAge = MenstrualCycleSettings.userAge
     }
 
+    // MARK: - LLM Prediction Cache
+
+    /// 從 UserDefaults 讀取快取的 LLM 預測（未過期時使用）
+    func loadCachedLLMPrediction() {
+        if let cached = LLMCyclePrediction.loadFromCache() {
+            llmPrediction = cached
+            predictionSource = "AI 預測"
+        } else {
+            llmPrediction = nil
+            predictionSource = "演算法"
+        }
+    }
+
+    /// 背景呼叫 LLM 取得週期預測參數
+    func requestLLMPrediction(
+        periods: [PeriodRecord],
+        symptoms: [DailySymptomLog],
+        llmManager: LLMServiceManager
+    ) async {
+        guard let service = llmManager.currentService else { return }
+
+        let sorted = periods.sorted { $0.startDate < $1.startDate }
+        guard !sorted.isEmpty else { return }
+
+        // 建構歷史條目
+        let cycleHistory: [CycleAwarePrompt.CycleHistoryEntry] = sorted.enumerated().map { index, record in
+            let cycleLen: Int? = if index + 1 < sorted.count {
+                Calendar.current.dateComponents([.day], from: record.startDate, to: sorted[index + 1].startDate).day
+            } else {
+                nil
+            }
+            let periodDays: Int? = record.endDate.map {
+                max(Calendar.current.dateComponents([.day], from: record.startDate, to: $0).day ?? 1, 1)
+            }
+            return CycleAwarePrompt.CycleHistoryEntry(
+                startDate: record.startDate,
+                endDate: record.endDate,
+                periodDays: periodDays,
+                cycleLength: cycleLen
+            )
+        }
+
+        // 近期症狀（最近 30 天）
+        let thirtyDaysAgo = Calendar.current.date(byAdding: .day, value: -30, to: Date())!
+        let recentSymptoms: [(date: Date, symptoms: [CycleSymptom], bbt: Double?, mucus: CervicalMucusType?)] = symptoms
+            .filter { $0.date >= thirtyDaysAgo }
+            .map { ($0.date, $0.symptoms, $0.basalBodyTemperature, $0.cervicalMucus) }
+
+        let promptText = CycleAwarePrompt.buildPredictionPrompt(
+            age: userAge,
+            cycleHistory: cycleHistory,
+            recentSymptoms: recentSymptoms
+        )
+
+        let request = LLMRequest(
+            messages: [LLMChatMessage(role: .user, text: promptText)],
+            model: llmManager.currentModel,
+            temperature: 0.3,
+            maxTokens: 500,
+            responseFormat: .json
+        )
+
+        do {
+            let response = try await service.sendRequest(request)
+            guard let data = response.content.data(using: .utf8) else { return }
+
+            // 解析 JSON
+            struct RawPrediction: Decodable {
+                let predictedCycleLength: Double
+                let predictedPeriodDays: Double
+                let predictedLutealPhase: Int
+                let confidence: Double?
+                let reasoning: String?
+            }
+
+            let raw = try JSONDecoder().decode(RawPrediction.self, from: data)
+
+            // 驗證合理性
+            guard raw.predictedCycleLength >= 15 && raw.predictedCycleLength <= 60,
+                  raw.predictedPeriodDays >= 1 && raw.predictedPeriodDays <= 15,
+                  raw.predictedLutealPhase >= 8 && raw.predictedLutealPhase <= 20
+            else { return }
+
+            let prediction = LLMCyclePrediction(
+                predictedCycleLength: raw.predictedCycleLength,
+                predictedPeriodDays: raw.predictedPeriodDays,
+                predictedLutealPhase: raw.predictedLutealPhase,
+                confidence: raw.confidence,
+                reasoning: raw.reasoning,
+                updatedAt: Date()
+            )
+
+            prediction.save()
+            llmPrediction = prediction
+            predictionSource = "AI 預測"
+
+            // 用 LLM 參數重新展開月曆
+            recalculatePredictions(from: periods)
+        } catch {
+            // LLM 失敗 → 靜默 fallback，維持演算法結果
+            print("LLM cycle prediction failed: \(error)")
+        }
+    }
+
     // MARK: - Recalculate
 
     func recalculatePredictions(from periods: [PeriodRecord]) {
@@ -54,9 +198,34 @@ final class MenstrualCycleService {
         let defaultCycle = CyclePredictionEngine.defaultCycleLength(age: userAge)
         let defaultPeriod = CyclePredictionEngine.defaultPeriodLength(age: userAge)
 
-        averageCycleLength = engine.averageCycleLength(from: sorted) ?? (sorted.isEmpty ? nil : defaultCycle)
-        averagePeriodLength = engine.averagePeriodLength(from: sorted) ?? (sorted.isEmpty ? nil : defaultPeriod)
-        predictedNextPeriod = engine.predictNextPeriod(from: sorted, age: userAge)
+        // 演算法計算基礎值
+        let algorithmCycleLength = engine.averageCycleLength(from: sorted) ?? (sorted.isEmpty ? nil : defaultCycle)
+        let algorithmPeriodLength = engine.averagePeriodLength(from: sorted) ?? (sorted.isEmpty ? nil : defaultPeriod)
+
+        // 若 LLM 預測存在且未過期 → 覆蓋演算法值
+        if let llm = llmPrediction, !llm.isExpired {
+            averageCycleLength = llm.predictedCycleLength
+            averagePeriodLength = llm.predictedPeriodDays
+            predictionSource = "AI 預測"
+        } else {
+            averageCycleLength = algorithmCycleLength
+            averagePeriodLength = algorithmPeriodLength
+            if llmPrediction != nil {
+                llmPrediction = nil
+                predictionSource = "演算法"
+            }
+        }
+
+        // 用 LLM 或演算法的 averageCycleLength 計算 nextPeriod
+        if let lastPeriod = sorted.last, let avgCycle = averageCycleLength {
+            predictedNextPeriod = Calendar.current.date(
+                byAdding: .day,
+                value: Int(avgCycle.rounded()),
+                to: lastPeriod.startDate
+            )
+        } else {
+            predictedNextPeriod = engine.predictNextPeriod(from: sorted, age: userAge)
+        }
 
         // 計算未來一年的預測經期
         if let firstPredicted = predictedNextPeriod,
@@ -78,17 +247,24 @@ final class MenstrualCycleService {
             predictedPeriods = []
         }
 
-        // 排卵窗口：有預測經期就計算（使用動態黃體期）
+        // 排卵窗口：使用 LLM 黃體期或動態黃體期
         let avgCycle = averageCycleLength ?? defaultCycle
+        let lutealDays: Int
+        if let llm = llmPrediction, !llm.isExpired {
+            lutealDays = llm.predictedLutealPhase
+        } else {
+            lutealDays = engine.lutealPhaseLength(cycleLength: avgCycle)
+        }
+
         if !predictedPeriods.isEmpty {
-            ovulationWindow = predictedNextPeriod.map {
-                engine.predictOvulationWindow(nextPeriodDate: $0, cycleLength: avgCycle)
+            ovulationWindow = predictedNextPeriod.map { nextPeriod in
+                Self.ovulationWindow(nextPeriodDate: nextPeriod, lutealDays: lutealDays)
             }
             ovulationWindows = predictedPeriods.map { interval in
-                engine.predictOvulationWindow(nextPeriodDate: interval.start, cycleLength: avgCycle)
+                Self.ovulationWindow(nextPeriodDate: interval.start, lutealDays: lutealDays)
             }
             ovulationPeakDates = predictedPeriods.map { interval in
-                engine.ovulationPeakDate(nextPeriodDate: interval.start, cycleLength: avgCycle)
+                Calendar.current.date(byAdding: .day, value: -lutealDays, to: interval.start)!
             }
         } else {
             ovulationWindow = nil
@@ -112,6 +288,16 @@ final class MenstrualCycleService {
         }
 
         anomalies = engine.detectAnomalies(periods: sorted, predictedNextPeriod: predictedNextPeriod)
+    }
+
+    // MARK: - Ovulation Helpers
+
+    private static func ovulationWindow(nextPeriodDate: Date, lutealDays: Int) -> DateInterval {
+        let cal = Calendar.current
+        let ovulationDate = cal.date(byAdding: .day, value: -lutealDays, to: nextPeriodDate)!
+        let windowStart = cal.date(byAdding: .day, value: -4, to: ovulationDate)!
+        let windowEnd = cal.date(byAdding: .day, value: 1, to: ovulationDate)!
+        return DateInterval(start: windowStart, end: windowEnd)
     }
 
     // MARK: - HealthKit Integration

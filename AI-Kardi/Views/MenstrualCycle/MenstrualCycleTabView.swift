@@ -130,7 +130,7 @@ struct MenstrualCycleTabView: View {
         }
         .onChange(of: viewModel.showPeriodLoggingSheet) { _, isShowing in
             if !isShowing {
-                viewModel.recalculate(context: modelContext, cycleService: cycleService)
+                viewModel.recalculate(context: modelContext, cycleService: cycleService, llmManager: llmManager)
                 DispatchQueue.main.asyncAfter(deadline: .now() + 0.2) {
                     let todayID = CycleCalendarMonthView.dayID(Date())
                     scrollProxy?.scrollTo(todayID, anchor: .center)
@@ -144,7 +144,7 @@ struct MenstrualCycleTabView: View {
             CycleAIAnalysisSheet()
         }
         .onAppear {
-            viewModel.recalculate(context: modelContext, cycleService: cycleService)
+            viewModel.recalculate(context: modelContext, cycleService: cycleService, llmManager: llmManager)
         }
     }
 
@@ -349,10 +349,15 @@ struct MenstrualCycleTabView: View {
     private var algorithmInfo: some View {
         let engine = CyclePredictionEngine()
         let cycleLen = cycleService.averageCycleLength
-        let lutealDays = cycleLen.map { engine.lutealPhaseLength(cycleLength: $0) }
+        let lutealDays: Int? = if let llm = cycleService.llmPrediction, !llm.isExpired {
+            llm.predictedLutealPhase
+        } else {
+            cycleLen.map { engine.lutealPhaseLength(cycleLength: $0) }
+        }
         let ageText = cycleService.userAge.map { "\($0)歲" } ?? "--"
         let cycleText = cycleLen.map { "\(Int($0.rounded()))天" } ?? "--"
         let lutealText = lutealDays.map { "\($0)天" } ?? "--"
+        let sourceText = cycleService.predictionSource
 
         return HStack(spacing: 8) {
             Text("週期 \(cycleText)")
@@ -360,6 +365,9 @@ struct MenstrualCycleTabView: View {
             Text("黃體期 \(lutealText)")
             Text("|")
             Text("年齡 \(ageText)")
+            Text("|")
+            Text(sourceText)
+                .foregroundStyle(sourceText == "AI 預測" ? .purple : .secondary)
         }
         .font(.system(size: 10))
         .foregroundStyle(.secondary)

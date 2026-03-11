@@ -15,6 +15,7 @@ struct CycleAIAnalysisSheet: View {
     @State private var analysisResult = ""
     @State private var isAnalyzing = false
     @State private var errorMessage: String?
+    @State private var analysisDate: Date?
 
     var body: some View {
         NavigationStack {
@@ -50,9 +51,18 @@ struct CycleAIAnalysisSheet: View {
                         // 分析前的摘要
                         dataSummary
                     } else {
-                        // 分析結果
-                        Text(LocalizedStringKey(analysisResult))
-                            .font(.subheadline)
+                        // 分析時間標記
+                        if let date = analysisDate {
+                            HStack {
+                                Text("分析時間：\(date.formatted(.dateTime.month().day().hour().minute()))")
+                                    .font(.caption)
+                                    .foregroundStyle(.secondary)
+                                Spacer()
+                            }
+                        }
+
+                        // 分析結果（Markdown 渲染）
+                        markdownContent(analysisResult)
                             .textSelection(.enabled)
                     }
                 }
@@ -65,14 +75,15 @@ struct CycleAIAnalysisSheet: View {
                     Button("關閉") { dismiss() }
                         .foregroundStyle(.pink)
                 }
-                if analysisResult.isEmpty && !isAnalyzing {
+                if !isAnalyzing {
                     ToolbarItem(placement: .topBarTrailing) {
-                        Button("開始分析") { startAnalysis() }
+                        Button(analysisResult.isEmpty ? "開始分析" : "重新分析") { startAnalysis() }
                             .foregroundStyle(.pink)
                             .fontWeight(.semibold)
                     }
                 }
             }
+            .onAppear { loadLastAnalysis() }
         }
     }
 
@@ -125,6 +136,59 @@ struct CycleAIAnalysisSheet: View {
         }
     }
 
+    // MARK: - Markdown Rendering
+
+    @ViewBuilder
+    private func markdownContent(_ text: String) -> some View {
+        let lines = text.components(separatedBy: "\n")
+        VStack(alignment: .leading, spacing: 6) {
+            ForEach(Array(lines.enumerated()), id: \.offset) { _, line in
+                if line.hasPrefix("### ") {
+                    Text(inlineMarkdown(String(line.dropFirst(4))))
+                        .font(.subheadline)
+                        .fontWeight(.semibold)
+                        .padding(.top, 8)
+                } else if line.hasPrefix("## ") {
+                    Text(inlineMarkdown(String(line.dropFirst(3))))
+                        .font(.headline)
+                        .foregroundStyle(.pink)
+                        .padding(.top, 12)
+                } else if line.hasPrefix("# ") {
+                    Text(inlineMarkdown(String(line.dropFirst(2))))
+                        .font(.title3)
+                        .fontWeight(.bold)
+                        .padding(.top, 14)
+                } else if line.hasPrefix("---") || line.hasPrefix("***") {
+                    Divider().padding(.vertical, 4)
+                } else if line.trimmingCharacters(in: .whitespaces).isEmpty {
+                    Spacer().frame(height: 4)
+                } else {
+                    Text(inlineMarkdown(line))
+                        .font(.subheadline)
+                }
+            }
+        }
+    }
+
+    private func inlineMarkdown(_ text: String) -> AttributedString {
+        (try? AttributedString(markdown: text, options: .init(interpretedSyntax: .inlineOnlyPreservingWhitespace))) ?? AttributedString(text)
+    }
+
+    // MARK: - Load Previous Analysis
+
+    private func loadLastAnalysis() {
+        let descriptor = FetchDescriptor<AIAnalysisRecord>(
+            sortBy: [SortDescriptor(\.createdAt, order: .reverse)]
+        )
+        guard let records = try? modelContext.fetch(descriptor),
+              let last = records.first(where: { $0.analysisType == .cycleAnalysis }),
+              !last.response.isEmpty
+        else { return }
+
+        analysisResult = last.response
+        analysisDate = last.createdAt
+    }
+
     // MARK: - Analysis
 
     private func startAnalysis() {
@@ -163,6 +227,7 @@ struct CycleAIAnalysisSheet: View {
 
                 await MainActor.run {
                     analysisResult = response.content
+                    analysisDate = Date()
                     isAnalyzing = false
                 }
             } catch {

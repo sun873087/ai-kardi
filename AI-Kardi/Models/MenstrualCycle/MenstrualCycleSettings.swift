@@ -12,6 +12,7 @@ enum MenstrualCycleSettings {
         static let writeToHealthKit = "menstrualCycle_writeToHealthKit"
         static let hasSeenPrivacyNotice = "menstrualCycle_hasSeenPrivacyNotice"
         static let userBirthYear = "menstrualCycle_userBirthYear"
+        static let useLLMPrediction = "menstrualCycle_useLLMPrediction"
     }
 
     // MARK: - Properties
@@ -52,6 +53,17 @@ enum MenstrualCycleSettings {
     static var userBirthYear: Int {
         get { defaults.integer(forKey: Key.userBirthYear) }
         set { defaults.set(newValue, forKey: Key.userBirthYear) }
+    }
+
+    /// 使用 AI 預測週期（預設開啟）
+    static var useLLMPrediction: Bool {
+        get {
+            if defaults.object(forKey: Key.useLLMPrediction) == nil {
+                return true
+            }
+            return defaults.bool(forKey: Key.useLLMPrediction)
+        }
+        set { defaults.set(newValue, forKey: Key.useLLMPrediction) }
     }
 
     /// 根據出生年份計算年齡
