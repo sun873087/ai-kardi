@@ -34,13 +34,6 @@ struct ContentView: View {
                 Label("健檢報告", systemImage: "doc.text.magnifyingglass")
             }
 
-            NavigationStack {
-                YearlyComparisonView()
-            }
-            .tabItem {
-                Label("年度比較", systemImage: "chart.line.uptrend.xyaxis")
-            }
-
             if isCycleEnabled {
                 NavigationStack {
                     MenstrualCycleTabView()

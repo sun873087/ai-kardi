@@ -98,9 +98,14 @@ struct CycleCalendarMonthView: View {
                                 .strokeBorder(Color.pink.opacity(0.5), style: StrokeStyle(lineWidth: 1.5, dash: [3, 2]))
                                 .frame(width: 40, height: 40)
                         } else if isOvulationPeak {
-                            // 排卵高峰日：青綠虛線圈
+                            // 排卵高峰日：紫色實線圈
                             Circle()
-                                .strokeBorder(Color.teal, style: StrokeStyle(lineWidth: 1.5, dash: [3, 2]))
+                                .strokeBorder(Color.purple, lineWidth: 2)
+                                .frame(width: 40, height: 40)
+                        } else if isOvulationWindow {
+                            // 受孕窗口：紫色虛線圈
+                            Circle()
+                                .strokeBorder(Color.purple.opacity(0.5), style: StrokeStyle(lineWidth: 1.5, dash: [3, 2]))
                                 .frame(width: 40, height: 40)
                         } else {
                             Color.clear.frame(width: 40, height: 40)
@@ -110,7 +115,7 @@ struct CycleCalendarMonthView: View {
                         // 日期數字
                         Text("\(calendar.component(.day, from: date))")
                             .font(.system(size: 18, weight: isPeriodDay && !isFuturePeriod ? .bold : .regular))
-                            .foregroundStyle(isPeriodDay && !isFuturePeriod ? .white : (isPeriodDay || isPredicted ? .pink : (isOvulationWindow || isOvulationPeak ? .teal : (isToday ? .pink : .primary))))
+                            .foregroundStyle(isPeriodDay && !isFuturePeriod ? .white : (isPeriodDay || isPredicted ? .pink : (isOvulationPeak || isOvulationWindow ? .purple : (isToday ? .pink : .primary))))
                     }
                     .overlay(alignment: .top) {
                         // 天數 badge（圓圈上方突出）— 只顯示在過去/今天
@@ -120,6 +125,15 @@ struct CycleCalendarMonthView: View {
                                 .foregroundStyle(.white)
                                 .frame(width: 18, height: 18)
                                 .background(Circle().fill(Color.pink))
+                                .overlay(Circle().stroke(Color(.systemBackground), lineWidth: 1.5))
+                                .offset(y: -8)
+                        } else if isOvulationPeak {
+                            // 排卵高峰日 badge
+                            Image(systemName: "star.fill")
+                                .font(.system(size: 10))
+                                .foregroundStyle(.white)
+                                .frame(width: 18, height: 18)
+                                .background(Circle().fill(Color.purple))
                                 .overlay(Circle().stroke(Color(.systemBackground), lineWidth: 1.5))
                                 .offset(y: -8)
                         }

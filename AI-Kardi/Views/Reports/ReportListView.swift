@@ -1,6 +1,11 @@
 import SwiftUI
 import SwiftData
 
+enum ReportViewMode: String, CaseIterable {
+    case list = "報告列表"
+    case comparison = "年度比較"
+}
+
 struct ReportListView: View {
 
     @Query(sort: \HealthReport.reportDate, order: .reverse)
@@ -10,12 +15,68 @@ struct ReportListView: View {
 
     @State private var viewModel = ReportListViewModel()
     @State private var showingUploadSheet = false
+    @State private var viewMode: ReportViewMode = .list
 
     private var availableYears: [Int] {
         Array(Set(reports.map(\.year))).sorted(by: >)
     }
 
     var body: some View {
+        VStack(spacing: 0) {
+            Picker("檢視模式", selection: $viewMode) {
+                ForEach(ReportViewMode.allCases, id: \.self) { mode in
+                    Text(mode.rawValue).tag(mode)
+                }
+            }
+            .pickerStyle(.segmented)
+            .padding(.horizontal)
+            .padding(.vertical, 8)
+
+            switch viewMode {
+            case .list:
+                reportListContent
+            case .comparison:
+                YearlyComparisonView()
+            }
+        }
+        .navigationTitle("健檢報告")
+        .navigationDestination(for: HealthReport.self) { report in
+            ReportDetailView(report: report)
+        }
+        .toolbar {
+            if viewMode == .list {
+                ToolbarItem(placement: .topBarTrailing) {
+                    Button {
+                        showingUploadSheet = true
+                    } label: {
+                        Image(systemName: "plus")
+                    }
+                }
+                ToolbarItem(placement: .topBarTrailing) {
+                    Menu {
+                        ForEach(ReportSortOrder.allCases, id: \.self) { order in
+                            Button {
+                                viewModel.sortOrder = order
+                            } label: {
+                                if viewModel.sortOrder == order {
+                                    Label(order.displayName, systemImage: "checkmark")
+                                } else {
+                                    Text(order.displayName)
+                                }
+                            }
+                        }
+                    } label: {
+                        Image(systemName: "arrow.up.arrow.down.circle")
+                    }
+                }
+            }
+        }
+        .sheet(isPresented: $showingUploadSheet) {
+            ReportUploadView()
+        }
+    }
+
+    private var reportListContent: some View {
         List {
             if !availableYears.isEmpty {
                 yearFilterSection
@@ -43,39 +104,6 @@ struct ReportListView: View {
             }
         }
         .searchable(text: $viewModel.searchText, prompt: "搜尋醫院名稱")
-        .navigationTitle("健檢報告")
-        .navigationDestination(for: HealthReport.self) { report in
-            ReportDetailView(report: report)
-        }
-        .toolbar {
-            ToolbarItem(placement: .topBarTrailing) {
-                Button {
-                    showingUploadSheet = true
-                } label: {
-                    Image(systemName: "plus")
-                }
-            }
-            ToolbarItem(placement: .topBarTrailing) {
-                Menu {
-                    ForEach(ReportSortOrder.allCases, id: \.self) { order in
-                        Button {
-                            viewModel.sortOrder = order
-                        } label: {
-                            if viewModel.sortOrder == order {
-                                Label(order.displayName, systemImage: "checkmark")
-                            } else {
-                                Text(order.displayName)
-                            }
-                        }
-                    }
-                } label: {
-                    Image(systemName: "arrow.up.arrow.down.circle")
-                }
-            }
-        }
-        .sheet(isPresented: $showingUploadSheet) {
-            ReportUploadView()
-        }
     }
 
     // MARK: - Year Filter

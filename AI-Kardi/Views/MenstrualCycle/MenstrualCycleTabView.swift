@@ -28,19 +28,26 @@ struct MenstrualCycleTabView: View {
             VStack(spacing: 0) {
                 // 固定：狀態列 + 分段選擇器 + 今天
                 HStack {
-                    // 左：階段
-                    if let phase = cycleService.currentPhase {
-                        HStack(spacing: 4) {
-                            Image(systemName: phase.icon)
-                                .foregroundStyle(phase.color)
-                            Text(phase.displayName)
-                                .fontWeight(.semibold)
-                                .foregroundStyle(phase.color)
+                    // 左：階段 + 受孕
+                    HStack(spacing: 10) {
+                        if let phase = cycleService.currentPhase {
+                            HStack(spacing: 4) {
+                                Image(systemName: phase.icon)
+                                    .foregroundStyle(phase.color)
+                                Text(phase.displayName)
+                                    .fontWeight(.semibold)
+                                    .foregroundStyle(phase.color)
+                            }
                         }
-                        .font(.subheadline)
-                    } else {
-                        Color.clear.frame(width: 44)
+                        HStack(spacing: 4) {
+                            Image(systemName: "heart.circle.fill")
+                                .foregroundStyle(.purple)
+                            Text("受孕")
+                                .fontWeight(.semibold)
+                                .foregroundStyle(.purple)
+                        }
                     }
+                    .font(.subheadline)
 
                     Spacer()
 
@@ -266,7 +273,11 @@ struct MenstrualCycleTabView: View {
                     .frame(width: 14, height: 14)
             } else if isOvulPeak {
                 Circle()
-                    .strokeBorder(Color.teal, style: StrokeStyle(lineWidth: 0.8, dash: [2, 1]))
+                    .strokeBorder(Color.purple, lineWidth: 1)
+                    .frame(width: 14, height: 14)
+            } else if isOvulWindow {
+                Circle()
+                    .strokeBorder(Color.purple.opacity(0.5), style: StrokeStyle(lineWidth: 0.8, dash: [2, 1]))
                     .frame(width: 14, height: 14)
             } else if isToday {
                 Circle().fill(Color.pink.opacity(0.2)).frame(width: 14, height: 14)
@@ -274,7 +285,7 @@ struct MenstrualCycleTabView: View {
 
             Text("\(calendar.component(.day, from: date))")
                 .font(.system(size: 8))
-                .foregroundStyle(isPeriod && !isFuture ? .white : (isOvulPeak || isOvulWindow ? .teal : (isToday ? .pink : .primary)))
+                .foregroundStyle(isPeriod && !isFuture ? .white : (isOvulPeak || isOvulWindow ? .purple : (isToday ? .pink : .primary)))
         }
         .frame(height: 14)
     }

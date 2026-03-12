@@ -102,7 +102,6 @@ struct YearlyComparisonView: View {
             }
         }
         .searchable(text: $searchText, prompt: "搜尋檢查項目")
-        .navigationTitle("年度比較")
         .toolbar {
             ToolbarItem(placement: .primaryAction) {
                 Button {
