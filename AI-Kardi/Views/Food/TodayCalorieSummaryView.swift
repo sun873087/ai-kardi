@@ -15,6 +15,7 @@ struct TodayCalorieSummaryView: View {
     @State private var showMealSuggestion = false
     @State private var mealSuggestionText: String = ""
     @State private var isLoadingSuggestion = false
+    @State private var showNearbyRestaurants = false
 
     private var target: Int { DailyCalorieTargetSetting.target }
 
@@ -227,8 +228,20 @@ struct TodayCalorieSummaryView: View {
         .sheet(isPresented: $showMealSuggestion) {
             NavigationStack {
                 ScrollView {
-                    SimpleMarkdownView(text: mealSuggestionText)
+                    SimpleMarkdownView(text: displaySuggestionText)
                         .padding()
+                }
+                .safeAreaInset(edge: .bottom) {
+                    Button {
+                        showNearbyRestaurants = true
+                    } label: {
+                        Label("查找附近餐廳", systemImage: "mappin.and.ellipse")
+                            .frame(maxWidth: .infinity)
+                    }
+                    .buttonStyle(.borderedProminent)
+                    .tint(.orange)
+                    .padding()
+                    .background(.ultraThinMaterial)
                 }
                 .navigationTitle("AI 餐點建議")
                 .navigationBarTitleDisplayMode(.inline)
@@ -237,8 +250,25 @@ struct TodayCalorieSummaryView: View {
                         Button("完成") { showMealSuggestion = false }
                     }
                 }
+                .sheet(isPresented: $showNearbyRestaurants) {
+                    NearbyRestaurantView(keywords: extractedKeywords)
+                }
             }
         }
+    }
+
+    // MARK: - Keyword Extraction
+
+    private var extractedKeywords: [String] {
+        NearbyRestaurantService.extractSearchKeywords(from: mealSuggestionText)
+    }
+
+    private var displaySuggestionText: String {
+        mealSuggestionText.replacingOccurrences(
+            of: #"<!--\s*SEARCH:.*?-->"#,
+            with: "",
+            options: .regularExpression
+        ).trimmingCharacters(in: .whitespacesAndNewlines)
     }
 
     // MARK: - Subviews
