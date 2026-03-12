@@ -27,6 +27,7 @@ struct SettingsView: View {
             advancedSection
             calorieSection
             MenstrualCycleSettingsSection()
+            promptSection
             healthSection
             healthMetricsSection
             aboutSection
@@ -178,6 +179,18 @@ struct SettingsView: View {
             Text("設定每日熱量攝取目標，食物分析頁面將顯示今日攝取進度")
                 .font(.caption)
                 .foregroundStyle(.secondary)
+        }
+    }
+
+    // MARK: - Prompt Section
+
+    private var promptSection: some View {
+        Section("AI 提示詞") {
+            NavigationLink {
+                PromptManagementView()
+            } label: {
+                Label("提示詞管理", systemImage: "text.quote")
+            }
         }
     }
 

@@ -78,10 +78,8 @@ enum CycleAwarePrompt {
         shortDf.dateFormat = "M/d"
         shortDf.locale = Locale(identifier: "zh_TW")
 
-        // 基本資料
-        var prompt = """
-        你是一位專業的婦科健康 AI 顧問，擅長分析經期數據並提供個人化建議。請根據以下完整數據進行深度分析。
-
+        // 組裝資料段（contextData）
+        var contextData = """
         ## 使用者基本資料
         - 年齡：\(age.map { "\($0)歲" } ?? "未提供")
         - 模式：\(fertilityMode.displayName)
@@ -89,22 +87,20 @@ enum CycleAwarePrompt {
         ## 經期歷史數據
         """
 
-        // 經期歷史
         if cycleHistory.isEmpty {
-            prompt += "\n尚無足夠的經期記錄。\n"
+            contextData += "\n尚無足夠的經期記錄。\n"
         } else {
             for entry in cycleHistory {
                 let startStr = df.string(from: entry.startDate)
                 let endStr = entry.endDate.map { df.string(from: $0) } ?? "進行中"
                 let daysStr = entry.periodDays.map { "\($0)天" } ?? "--"
                 let cycleStr = entry.cycleLength.map { "\($0)天" } ?? "--"
-                prompt += "\n- \(startStr) ~ \(endStr)（經期 \(daysStr)，週期 \(cycleStr)）"
+                contextData += "\n- \(startStr) ~ \(endStr)（經期 \(daysStr)，週期 \(cycleStr)）"
             }
-            prompt += "\n"
+            contextData += "\n"
         }
 
-        // 演算法預測結果
-        prompt += """
+        contextData += """
 
         ## 演算法預測結果
         - 平均週期長度：\(avgCycleLength.map { "\(String(format: "%.1f", $0))天" } ?? "--")
@@ -118,10 +114,9 @@ enum CycleAwarePrompt {
         - 排卵高峰日：\(peakDate.map { shortDf.string(from: $0) } ?? "--")
         """
 
-        // 近期症狀
-        prompt += "\n\n## 近期症狀記錄\n"
+        contextData += "\n\n## 近期症狀記錄\n"
         if recentSymptoms.isEmpty {
-            prompt += "無近期症狀記錄。\n"
+            contextData += "無近期症狀記錄。\n"
         } else {
             for entry in recentSymptoms {
                 let dateStr = shortDf.string(from: entry.date)
@@ -133,79 +128,25 @@ enum CycleAwarePrompt {
                 if let mucus = entry.mucus {
                     line += "（黏液: \(mucus.displayName)）"
                 }
-                prompt += line + "\n"
+                contextData += line + "\n"
             }
         }
 
-        // 相關健康數據
-        prompt += "\n## 相關健康數據\n"
-        prompt += "- 近7天平均睡眠：\(sleepAvgHours.map { "\(String(format: "%.1f", $0))小時" } ?? "無資料")\n"
-        prompt += "- 近7天平均運動：\(exerciseAvgMinutes.map { "\(String(format: "%.0f", $0))分鐘" } ?? "無資料")\n"
+        contextData += "\n## 相關健康數據\n"
+        contextData += "- 近7天平均睡眠：\(sleepAvgHours.map { "\(String(format: "%.1f", $0))小時" } ?? "無資料")\n"
+        contextData += "- 近7天平均運動：\(exerciseAvgMinutes.map { "\(String(format: "%.0f", $0))分鐘" } ?? "無資料")\n"
 
-        // 異常
-        prompt += "\n## 異常偵測\n"
+        contextData += "\n## 異常偵測\n"
         if anomalies.isEmpty {
-            prompt += "未偵測到異常。\n"
+            contextData += "未偵測到異常。\n"
         } else {
             for anomaly in anomalies {
-                prompt += "- ⚠️ \(anomaly.description)\n"
+                contextData += "- ⚠️ \(anomaly.description)\n"
             }
         }
 
-        // 分析要求
-        prompt += """
-
-        ## 請進行以下分析
-
-        ### 1. 預測校正
-        根據以上所有數據，你認為演算法的預測是否合理？如果有調整建議，請說明：
-        - 下次經期可能提前/延後幾天？原因？
-        - 排卵窗口是否需要調整？
-        - 週期長度趨勢是變長還是變短？
-
-        ### 2. 週期健康評估
-        - 週期規律性評分（1-10）
-        - 目前週期階段的身體變化解讀
-        - 與同齡女性的比較參考
-
-        ### 3. 當前階段個人化建議
-        根據目前所處的階段：
-        - 🍎 飲食建議（該吃什麼、避免什麼）
-        - 🏃 運動建議（適合的運動強度和類型）
-        - 😴 睡眠與壓力管理
-        - 💊 營養補充建議
-
-        ### 4. 症狀分析
-        - 症狀是否與週期階段一致？
-        - 緩解方法
-        - 需要注意的警訊
-        """
-
-        if fertilityMode == .tryingToConceive {
-            prompt += """
-
-            ### 5. 備孕指導
-            - 最佳受孕時機與建議行房頻率
-            - 營養準備（葉酸、鐵質、維他命D等）
-            - 生活習慣調整建議
-            """
-        }
-
-        prompt += """
-
-        ### \(fertilityMode == .tryingToConceive ? "6" : "5"). 下個月展望
-        - 預計的重要日期提醒
-        - 提前準備建議
-
-        ## 輸出要求
-        - 必須以**繁體中文**回覆
-        - 使用 Markdown 格式，分段清晰
-        - 語氣溫暖、專業、不造成恐慌
-        - 建議要具體可執行
-        - 末尾加上免責聲明：此分析僅供參考，如有健康疑慮請諮詢專業醫師
-        """
-
-        return prompt
+        let template = PromptManager.shared.template(for: .cycleAnalysis)
+        return PromptManager.shared.render(template, with: ["contextData": contextData])
     }
 
     // MARK: - LLM Prediction Prompt
@@ -224,9 +165,7 @@ enum CycleAwarePrompt {
         shortDf.dateFormat = "M/d"
         shortDf.locale = Locale(identifier: "zh_TW")
 
-        var prompt = """
-        你是經期週期預測專家。根據以下歷史數據，預測使用者的週期參數。
-
+        var contextData = """
         ## 使用者資料
         - 年齡：\(age.map { "\($0)歲" } ?? "未提供")
 
@@ -234,21 +173,20 @@ enum CycleAwarePrompt {
         """
 
         if cycleHistory.isEmpty {
-            prompt += "\n尚無經期記錄。\n"
+            contextData += "\n尚無經期記錄。\n"
         } else {
             for entry in cycleHistory {
                 let startStr = df.string(from: entry.startDate)
                 let endStr = entry.endDate.map { df.string(from: $0) } ?? "進行中"
                 let daysStr = entry.periodDays.map { "\($0)天" } ?? "--"
                 let cycleStr = entry.cycleLength.map { "\($0)天" } ?? "--"
-                prompt += "\n- \(startStr) ~ \(endStr)（經期 \(daysStr)，週期 \(cycleStr)）"
+                contextData += "\n- \(startStr) ~ \(endStr)（經期 \(daysStr)，週期 \(cycleStr)）"
             }
-            prompt += "\n"
+            contextData += "\n"
         }
 
-        // 近期症狀
         if !recentSymptoms.isEmpty {
-            prompt += "\n## 近期症狀\n"
+            contextData += "\n## 近期症狀\n"
             for entry in recentSymptoms {
                 let dateStr = shortDf.string(from: entry.date)
                 let symptomsStr = entry.symptoms.map(\.displayName).joined(separator: "、")
@@ -259,31 +197,12 @@ enum CycleAwarePrompt {
                 if let mucus = entry.mucus {
                     line += "（黏液: \(mucus.displayName)）"
                 }
-                prompt += line + "\n"
+                contextData += line + "\n"
             }
         }
 
-        prompt += """
-
-        ## 回傳要求
-        只回傳以下 JSON 格式，不要包含其他文字：
-        {
-          "predictedCycleLength": <預測平均週期長度，數字，單位天>,
-          "predictedPeriodDays": <預測平均經期天數，數字，單位天>,
-          "predictedLutealPhase": <預測黃體期天數，整數，單位天>,
-          "confidence": <信心度 0.0-1.0>,
-          "reasoning": "<簡短說明預測依據>"
-        }
-
-        注意：
-        - predictedCycleLength 通常在 21-35 天之間
-        - predictedPeriodDays 通常在 3-7 天之間
-        - predictedLutealPhase 通常在 12-16 天之間
-        - 根據歷史趨勢、年齡、症狀綜合判斷
-        - 如果數據不足，使用合理的預設值並降低 confidence
-        """
-
-        return prompt
+        let template = PromptManager.shared.template(for: .cyclePrediction)
+        return PromptManager.shared.render(template, with: ["contextData": contextData])
     }
 
     // MARK: - Shared Cycle Data Section for Other Prompts
@@ -332,6 +251,80 @@ enum CycleAwarePrompt {
 
         return section
     }
+
+    // MARK: - Hardcoded Fallbacks
+
+    /// Hardcoded fallback for cycleAnalysis
+    static let fallbackAnalysisPrompt = """
+        你是一位專業的婦科健康 AI 顧問，擅長分析經期數據並提供個人化建議。請根據以下完整數據進行深度分析。
+
+        {{contextData}}
+
+        ## 請進行以下分析
+
+        ### 1. 預測校正
+        根據以上所有數據，你認為演算法的預測是否合理？如果有調整建議，請說明：
+        - 下次經期可能提前/延後幾天？原因？
+        - 排卵窗口是否需要調整？
+        - 週期長度趨勢是變長還是變短？
+
+        ### 2. 週期健康評估
+        - 週期規律性評分（1-10）
+        - 目前週期階段的身體變化解讀
+        - 與同齡女性的比較參考
+
+        ### 3. 當前階段個人化建議
+        根據目前所處的階段：
+        - 飲食建議（該吃什麼、避免什麼）
+        - 運動建議（適合的運動強度和類型）
+        - 睡眠與壓力管理
+        - 營養補充建議
+
+        ### 4. 症狀分析
+        - 症狀是否與週期階段一致？
+        - 緩解方法
+        - 需要注意的警訊
+
+        ### 5. 備孕指導（若為備孕模式）
+        - 最佳受孕時機與建議行房頻率
+        - 營養準備（葉酸、鐵質、維他命D等）
+        - 生活習慣調整建議
+
+        ### 6. 下個月展望
+        - 預計的重要日期提醒
+        - 提前準備建議
+
+        ## 輸出要求
+        - 必須以**繁體中文**回覆
+        - 使用 Markdown 格式，分段清晰
+        - 語氣溫暖、專業、不造成恐慌
+        - 建議要具體可執行
+        - 末尾加上免責聲明：此分析僅供參考，如有健康疑慮請諮詢專業醫師
+        """
+
+    /// Hardcoded fallback for cyclePrediction
+    static let fallbackPredictionPrompt = """
+        你是經期週期預測專家。根據以下歷史數據，預測使用者的週期參數。
+
+        {{contextData}}
+
+        ## 回傳要求
+        只回傳以下 JSON 格式，不要包含其他文字：
+        {
+          "predictedCycleLength": <預測平均週期長度，數字，單位天>,
+          "predictedPeriodDays": <預測平均經期天數，數字，單位天>,
+          "predictedLutealPhase": <預測黃體期天數，整數，單位天>,
+          "confidence": <信心度 0.0-1.0>,
+          "reasoning": "<簡短說明預測依據>"
+        }
+
+        注意：
+        - predictedCycleLength 通常在 21-35 天之間
+        - predictedPeriodDays 通常在 3-7 天之間
+        - predictedLutealPhase 通常在 12-16 天之間
+        - 根據歷史趨勢、年齡、症狀綜合判斷
+        - 如果數據不足，使用合理的預設值並降低 confidence
+        """
 
     /// 經期歷史條目
     struct CycleHistoryEntry {

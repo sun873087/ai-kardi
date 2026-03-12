@@ -5,12 +5,17 @@ import Foundation
 enum HealthSuggestionPrompt {
 
     static func buildPrompt(healthData: String) -> String {
-        """
+        let template = PromptManager.shared.template(for: .healthSuggestion)
+        return PromptManager.shared.render(template, with: ["healthData": healthData])
+    }
+
+    /// Hardcoded fallback（當 Bundle .txt 也不可用時）
+    static let fallbackPrompt = """
         你是一位溫暖且專業的個人健康管理顧問。請根據以下使用者的健康數據，提供全面且個人化的健康建議。
 
         ## 使用者健康數據
 
-        \(healthData)
+        {{healthData}}
 
         ## 分析要求
 
@@ -38,5 +43,4 @@ enum HealthSuggestionPrompt {
         - 請直接用清楚易讀的文字回覆，不要使用 JSON 格式。
         - 可以用分段標題和條列式讓內容好讀。
         """
-    }
 }

@@ -36,7 +36,11 @@ struct ParsedHealthItem: Codable {
 enum HealthReportParsingPrompt {
 
     static func buildPrompt() -> String {
-        """
+        PromptManager.shared.template(for: .healthReportParsing)
+    }
+
+    /// Hardcoded fallback（當 Bundle .txt 也不可用時）
+    static let fallbackPrompt = """
         你是一位專業的醫療健康報告解析助手。請仔細分析使用者提供的健康檢查報告圖片，並將所有檢驗項目擷取為結構化的 JSON 資料。
 
         ## 解析規則
@@ -95,5 +99,4 @@ enum HealthReportParsingPrompt {
           ]
         }
         """
-    }
 }

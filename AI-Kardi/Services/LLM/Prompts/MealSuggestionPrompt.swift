@@ -11,9 +11,8 @@ enum MealSuggestionPrompt {
         healthData: String? = nil,
         healthNotes: String? = nil
     ) -> String {
-        var prompt = """
-        你是一位專業的營養師。請根據使用者今日的飲食狀況、當前時間與健康數據，推薦適合的下一餐。
-
+        // 組裝 contextData（資料段）
+        var contextData = """
         ## 現在時間
 
         \(currentTime)
@@ -30,11 +29,11 @@ enum MealSuggestionPrompt {
         """
 
         if let healthData, !healthData.isEmpty {
-            prompt += "\n\n\(healthData)"
+            contextData += "\n\n\(healthData)"
         }
 
         if let healthNotes, !healthNotes.isEmpty {
-            prompt += """
+            contextData += """
 
             ## 健康注意事項
 
@@ -42,7 +41,15 @@ enum MealSuggestionPrompt {
             """
         }
 
-        prompt += """
+        let template = PromptManager.shared.template(for: .mealSuggestion)
+        return PromptManager.shared.render(template, with: ["contextData": contextData])
+    }
+
+    /// Hardcoded fallback（當 Bundle .txt 也不可用時）
+    static let fallbackPrompt = """
+        你是一位專業的營養師。請根據使用者今日的飲食狀況、當前時間與健康數據，推薦適合的下一餐。
+
+        {{contextData}}
 
         ## 推薦要求
 
@@ -65,7 +72,4 @@ enum MealSuggestionPrompt {
         - 語氣親切專業。
         - 如果今日已超標，不要責備，而是溫和地建議較輕食的選項。
         """
-
-        return prompt
-    }
 }

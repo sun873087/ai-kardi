@@ -51,11 +51,16 @@ enum YearlyComparisonPrompt {
             }
         }
 
-        return """
+        let template = PromptManager.shared.template(for: .yearlyComparison)
+        return PromptManager.shared.render(template, with: ["dataSection": dataSection])
+    }
+
+    /// Hardcoded fallback（當 Bundle .txt 也不可用時）
+    static let fallbackPrompt = """
         你是一位專業的健康數據分析師。請根據以下多年度的健康檢查數據，進行跨年度比較分析。
 
         ## 歷年健康檢查數據
-        \(dataSection)
+        {{dataSection}}
 
         ## 分析要求
 
@@ -101,5 +106,4 @@ enum YearlyComparisonPrompt {
           ]
         }
         """
-    }
 }

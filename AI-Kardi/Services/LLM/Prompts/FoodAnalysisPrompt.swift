@@ -43,7 +43,11 @@ struct NutritionSummary: Codable {
 enum FoodAnalysisPrompt {
 
     static func buildPrompt() -> String {
-        """
+        PromptManager.shared.template(for: .foodAnalysis)
+    }
+
+    /// Hardcoded fallback（當 Bundle .txt 也不可用時）
+    static let fallbackPrompt = """
         你是一位專業的營養師與食物辨識專家。請仔細分析使用者提供的照片。
 
         ## 第一步：判斷是否為可食用/可飲用的東西
@@ -123,5 +127,4 @@ enum FoodAnalysisPrompt {
           "mealAssessment": "整體評價"
         }
         """
-    }
 }
