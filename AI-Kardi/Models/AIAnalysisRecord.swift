@@ -12,17 +12,17 @@ enum AIAnalysisType: String, Codable, CaseIterable {
     var displayName: String {
         switch self {
         case .reportParsing:
-            return "報告解析"
+            return String(localized: "報告解析")
         case .yearlyComparison:
-            return "年度比較"
+            return String(localized: "年度比較")
         case .healthSuggestion:
-            return "健康建議"
+            return String(localized: "健康建議")
         case .foodAnalysis:
-            return "飲食分析"
+            return String(localized: "飲食分析")
         case .mealSuggestion:
-            return "餐點建議"
+            return String(localized: "餐點建議")
         case .cycleAnalysis:
-            return "經期分析"
+            return String(localized: "經期分析")
         }
     }
 }

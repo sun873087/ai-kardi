@@ -15,25 +15,25 @@ enum HealthItemCategory: String, Codable, CaseIterable {
     var displayName: String {
         switch self {
         case .bloodRoutine:
-            return "血液常規"
+            return String(localized: "血液常規")
         case .liverFunction:
-            return "肝功能"
+            return String(localized: "肝功能")
         case .kidneyFunction:
-            return "腎功能"
+            return String(localized: "腎功能")
         case .bloodSugar:
-            return "血糖"
+            return String(localized: "血糖")
         case .bloodLipid:
-            return "血脂"
+            return String(localized: "血脂")
         case .thyroid:
-            return "甲狀腺"
+            return String(localized: "甲狀腺")
         case .urinalysis:
-            return "尿液檢查"
+            return String(localized: "尿液檢查")
         case .metabolic:
-            return "代謝"
+            return String(localized: "代謝")
         case .tumor:
-            return "腫瘤標記"
+            return String(localized: "腫瘤標記")
         case .other:
-            return "其他"
+            return String(localized: "其他")
         }
     }
 

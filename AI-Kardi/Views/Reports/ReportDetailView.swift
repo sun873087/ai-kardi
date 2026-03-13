@@ -113,7 +113,7 @@ struct ReportDetailView: View {
         }
         .overlay {
             if isParsing {
-                LoadingOverlay(message: parseStatus ?? "正在解析...")
+                LoadingOverlay(message: parseStatus ?? String(localized: "正在解析..."))
             }
         }
     }
@@ -347,7 +347,7 @@ struct ReportDetailView: View {
 
     private func startParsingPendingImages() {
         guard let service = llmManager.currentService else {
-            parseStatus = "請先至設定頁面配置 LLM API 金鑰。"
+            parseStatus = String(localized: "請先至設定頁面配置 LLM API 金鑰。")
             return
         }
         guard !pendingImages.isEmpty else { return }
@@ -363,7 +363,7 @@ struct ReportDetailView: View {
                 var allParsedItems: [ParsedHealthItem] = []
 
                 for (index, imageData) in imagesToParse.enumerated() {
-                    parseStatus = "正在解析第 \(index + 1)/\(imagesToParse.count) 張..."
+                    parseStatus = String(localized: "正在解析第 \(index + 1)/\(imagesToParse.count) 張...")
 
                     let processedData = ImageProcessingService.processForLLM(imageData) ?? imageData
 
@@ -374,7 +374,7 @@ struct ReportDetailView: View {
                     let userMessage = LLMChatMessage(
                         role: .user,
                         content: [
-                            .text("請解析這張健康檢查報告圖片（第 \(index + 1) 頁，共 \(imagesToParse.count) 頁）。"),
+                            .text(String(localized: "請解析這張健康檢查報告圖片（第 \(index + 1) 頁，共 \(imagesToParse.count) 頁）。")),
                             .imageData(processedData, mimeType: "image/jpeg"),
                         ]
                     )
@@ -403,9 +403,9 @@ struct ReportDetailView: View {
                 }
 
                 pendingParsedItems = newItems
-                parseStatus = newItems.isEmpty ? "沒有新項目。" : "解析完成，請確認 \(newItems.count) 項新項目。"
+                parseStatus = newItems.isEmpty ? String(localized: "沒有新項目。") : String(localized: "解析完成，請確認 \(newItems.count) 項新項目。")
             } catch {
-                parseStatus = "解析失敗：\(error.localizedDescription)"
+                parseStatus = String(localized: "解析失敗：\(error.localizedDescription)")
             }
 
             isParsing = false
@@ -434,18 +434,18 @@ struct ReportDetailView: View {
                 }
             }
         case .failure(let error):
-            parseStatus = "檔案讀取失敗：\(error.localizedDescription)"
+            parseStatus = String(localized: "檔案讀取失敗：\(error.localizedDescription)")
         }
     }
 
     private func startParsingTextContent(_ text: String) {
         guard let service = llmManager.currentService else {
-            parseStatus = "請先至設定頁面配置 LLM API 金鑰。"
+            parseStatus = String(localized: "請先至設定頁面配置 LLM API 金鑰。")
             return
         }
 
         isParsing = true
-        parseStatus = "正在解析文字檔..."
+        parseStatus = String(localized: "正在解析文字檔...")
 
         Task {
             do {
@@ -455,7 +455,7 @@ struct ReportDetailView: View {
                 )
                 let userMessage = LLMChatMessage(
                     role: .user,
-                    text: "請解析以下健康檢查報告內容：\n\n\(text)"
+                    text: String(localized: "請解析以下健康檢查報告內容：") + "\n\n\(text)"
                 )
                 let request = LLMRequest(
                     messages: [systemMessage, userMessage],
@@ -477,9 +477,9 @@ struct ReportDetailView: View {
                 }
 
                 pendingParsedItems = newItems
-                parseStatus = newItems.isEmpty ? "沒有新項目。" : "解析完成，請確認 \(newItems.count) 項新項目。"
+                parseStatus = newItems.isEmpty ? String(localized: "沒有新項目。") : String(localized: "解析完成，請確認 \(newItems.count) 項新項目。")
             } catch {
-                parseStatus = "解析失敗：\(error.localizedDescription)"
+                parseStatus = String(localized: "解析失敗：\(error.localizedDescription)")
             }
 
             isParsing = false

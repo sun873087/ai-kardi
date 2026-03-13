@@ -46,7 +46,9 @@ enum MealSuggestionPrompt {
     }
 
     /// Hardcoded fallback
-    static let fallbackPrompt = """
+    static var fallbackPrompt: String {
+        let lang = PromptManager.responseLanguage
+        return """
         You are a professional nutritionist. Based on the user's dietary intake today, current time, and health data, recommend a suitable next meal.
 
         {{contextData}}
@@ -61,15 +63,16 @@ enum MealSuggestionPrompt {
            - Meal name and content description
            - Estimated calories
            - Why this option is recommended (with reference to health data)
-        6. **Practicality**: Suggestions should be common and easily accessible meals in Taiwan.
+        6. **Practicality**: Suggestions should be common and easily accessible meals.
         7. **Time-of-Day Consideration**: Based on current time and remaining budget, determine whether to recommend a full meal or a snack. If past 9 PM, remind that late eating is detrimental — suggest not eating or only very light options. If dinner time (6-9 PM), suggest easily digestible foods.
         8. **Search Tags**: At the very end, append `<!-- SEARCH: keyword1, keyword2, keyword3 -->` with core food type keywords for searching nearby restaurants.
 
         ## Important Notes
 
-        - You MUST respond in **Traditional Chinese (zh-TW)**.
+        - You MUST respond in **\(lang)**.
         - Use Markdown formatting for readability.
         - Maintain a friendly and professional tone.
         - If the daily calorie target has been exceeded, do not scold — gently suggest lighter options.
         """
+    }
 }

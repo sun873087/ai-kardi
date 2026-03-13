@@ -411,7 +411,7 @@ struct FoodAnalysisView: View {
                 )
                 foodResult = result
             } catch {
-                errorMessage = "分析失敗：\(error.localizedDescription)"
+                errorMessage = String(localized: "分析失敗：\(error.localizedDescription)")
             }
             isAnalyzing = false
         }

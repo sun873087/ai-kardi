@@ -16,22 +16,22 @@ struct WeatherData {
     /// WMO 天氣代碼轉中文描述
     var conditionText: String {
         switch weatherCode {
-        case 0: return "晴天"
-        case 1: return "大致晴朗"
-        case 2: return "局部多雲"
-        case 3: return "陰天"
-        case 45, 48: return "霧"
-        case 51, 53, 55: return "毛毛雨"
-        case 56, 57: return "凍毛毛雨"
-        case 61, 63, 65: return "雨"
-        case 66, 67: return "凍雨"
-        case 71, 73, 75: return "雪"
-        case 77: return "雪粒"
-        case 80, 81, 82: return "陣雨"
-        case 85, 86: return "陣雪"
-        case 95: return "雷暴"
-        case 96, 99: return "雷暴伴冰雹"
-        default: return "未知"
+        case 0: return String(localized: "晴天")
+        case 1: return String(localized: "大致晴朗")
+        case 2: return String(localized: "局部多雲")
+        case 3: return String(localized: "陰天")
+        case 45, 48: return String(localized: "霧")
+        case 51, 53, 55: return String(localized: "毛毛雨")
+        case 56, 57: return String(localized: "凍毛毛雨")
+        case 61, 63, 65: return String(localized: "雨")
+        case 66, 67: return String(localized: "凍雨")
+        case 71, 73, 75: return String(localized: "雪")
+        case 77: return String(localized: "雪粒")
+        case 80, 81, 82: return String(localized: "陣雨")
+        case 85, 86: return String(localized: "陣雪")
+        case 95: return String(localized: "雷暴")
+        case 96, 99: return String(localized: "雷暴伴冰雹")
+        default: return String(localized: "未知")
         }
     }
 
@@ -119,7 +119,7 @@ final class WeatherService: NSObject, CLLocationManagerDelegate {
                 return placemark.locality ?? placemark.administrativeArea ?? "未知地點"
             }
         } catch {}
-        return "未知地點"
+        return String(localized: "未知地點")
     }
 
     // MARK: - Open-Meteo API

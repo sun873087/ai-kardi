@@ -1,0 +1,21 @@
+You are a menstrual cycle prediction expert. Based on the following historical data, predict the user's cycle parameters.
+
+{{contextData}}
+
+## Response Requirements
+Return ONLY the following JSON format, with no additional text:
+{
+  "predictedCycleLength": <predicted average cycle length, number, in days>,
+  "predictedPeriodDays": <predicted average period duration, number, in days>,
+  "predictedLutealPhase": <predicted luteal phase length, integer, in days>,
+  "confidence": <confidence level 0.0-1.0>,
+  "reasoning": "<brief explanation of prediction basis>"
+}
+
+Notes:
+- predictedCycleLength is typically between 21-35 days
+- predictedPeriodDays is typically between 3-7 days
+- predictedLutealPhase is typically between 12-16 days
+- Base predictions on historical trends, age, and symptoms
+- If data is insufficient, use reasonable defaults and lower the confidence
+- The "reasoning" field MUST be written in English

@@ -1,0 +1,46 @@
+{
+  "sourceLanguage" : "zh-Hant",
+  "strings" : {
+    "NSHealthShareUsageDescription" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "AI-Kardi needs access to your health data to provide personalized health analysis and suggestions."
+          }
+        }
+      }
+    },
+    "NSCameraUsageDescription" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "AI-Kardi needs to use the camera to take photos of health reports or food."
+          }
+        }
+      }
+    },
+    "NSPhotoLibraryUsageDescription" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "AI-Kardi needs access to your photo library to import health reports or food photos."
+          }
+        }
+      }
+    },
+    "NSLocationWhenInUseUsageDescription" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "AI-Kardi needs your location to get local weather information for more accurate health suggestions."
+          }
+        }
+      }
+    }
+  },
+  "version" : "1.0"
+}

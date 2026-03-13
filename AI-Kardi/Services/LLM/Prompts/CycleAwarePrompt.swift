@@ -255,7 +255,7 @@ enum CycleAwarePrompt {
     // MARK: - Hardcoded Fallbacks
 
     /// Hardcoded fallback for cycleAnalysis
-    static let fallbackAnalysisPrompt = """
+    static var fallbackAnalysisPrompt: String { """
         You are a professional gynecological health AI consultant, specializing in analyzing menstrual cycle data and providing personalized advice. Perform an in-depth analysis based on the following data.
 
         {{contextData}}
@@ -295,15 +295,15 @@ enum CycleAwarePrompt {
         - Advance preparation suggestions
 
         ## Output Requirements
-        - You MUST respond in **Traditional Chinese (zh-TW)**
+        - You MUST respond in **\(PromptManager.responseLanguage)**
         - Use Markdown formatting with clear sections
         - Tone should be warm, professional, and non-alarming
         - Recommendations should be specific and actionable
         - End with a disclaimer: This analysis is for reference only. Please consult a medical professional if you have health concerns.
-        """
+        """ }
 
     /// Hardcoded fallback for cyclePrediction
-    static let fallbackPredictionPrompt = """
+    static var fallbackPredictionPrompt: String { """
         You are a menstrual cycle prediction expert. Based on the following historical data, predict the user's cycle parameters.
 
         {{contextData}}
@@ -324,8 +324,8 @@ enum CycleAwarePrompt {
         - predictedLutealPhase is typically between 12-16 days
         - Base predictions on historical trends, age, and symptoms
         - If data is insufficient, use reasonable defaults and lower the confidence
-        - The "reasoning" field MUST be written in Traditional Chinese (zh-TW)
-        """
+        - The "reasoning" field MUST be written in \(PromptManager.responseLanguage)
+        """ }
 
     /// 經期歷史條目
     struct CycleHistoryEntry {

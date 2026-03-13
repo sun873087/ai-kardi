@@ -5,8 +5,10 @@ options:
     iOS: "17.0"
   xcodeVersion: "15.0"
   createIntermediateGroups: true
+  developmentLanguage: zh-Hant
 settings:
   SWIFT_VERSION: "5.9"
+  SWIFT_EMIT_LOC_STRINGS: "YES"
 targets:
   AI-Kardi:
     type: application

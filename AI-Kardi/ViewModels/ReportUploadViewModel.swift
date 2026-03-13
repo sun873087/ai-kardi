@@ -57,7 +57,7 @@ final class ReportUploadViewModel {
                 let userMessage = LLMChatMessage(
                     role: .user,
                     content: [
-                        .text("請解析這張健康檢查報告圖片。"),
+                        .text(String(localized: "請解析這張健康檢查報告圖片。")),
                         .imageData(imageData, mimeType: "image/jpeg"),
                     ]
                 )

@@ -19,8 +19,8 @@ struct WeeklyHealthSummary {
         let endStr = dateFormatter.string(from: dateRange.end)
 
         var summary = """
-        【每週健康摘要】
-        期間：\(startStr) ~ \(endStr)
+        【\(String(localized: "每週健康摘要"))】
+        \(String(localized: "期間"))：\(startStr) ~ \(endStr)
         """
 
         let enabled = HealthMetricSettings.enabledMetrics
@@ -28,15 +28,15 @@ struct WeeklyHealthSummary {
             guard let avg = metricAverages[metric], avg > 0 else { continue }
             if metric == .bloodPressure {
                 if let bp = latestBloodPressure {
-                    summary += "\n- 最新\(metric.displayName)：\(String(format: "%.0f", bp.systolic))/\(String(format: "%.0f", bp.diastolic)) \(metric.unit)"
+                    summary += "\n- \(String(localized: "最新"))\(metric.displayName)：\(String(format: "%.0f", bp.systolic))/\(String(format: "%.0f", bp.diastolic)) \(metric.unit)"
                 }
             } else {
-                summary += "\n- 平均\(metric.displayName)：\(metric.formatValue(avg)) \(metric.unit)"
+                summary += "\n- \(String(localized: "平均"))\(metric.displayName)：\(metric.formatValue(avg)) \(metric.unit)"
             }
         }
 
         if let phase = cyclePhase {
-            summary += "\n- 經期週期階段：\(phase.displayName)"
+            summary += "\n- \(String(localized: "經期週期階段"))：\(phase.displayName)"
         }
 
         return summary

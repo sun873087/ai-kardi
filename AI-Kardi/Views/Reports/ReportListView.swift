@@ -25,7 +25,7 @@ struct ReportListView: View {
         VStack(spacing: 0) {
             Picker("檢視模式", selection: $viewMode) {
                 ForEach(ReportViewMode.allCases, id: \.self) { mode in
-                    Text(mode.rawValue).tag(mode)
+                    Text(LocalizedStringKey(mode.rawValue)).tag(mode)
                 }
             }
             .pickerStyle(.segmented)

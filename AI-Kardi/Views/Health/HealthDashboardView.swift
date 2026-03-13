@@ -487,7 +487,7 @@ struct HealthDashboardView: View {
 
     private func generateAISuggestion() {
         guard let service = llmManager.currentService else {
-            errorMessage = "請先至設定頁面配置 LLM API 金鑰。"
+            errorMessage = String(localized: "請先至設定頁面配置 LLM API 金鑰。")
             return
         }
 
@@ -503,7 +503,7 @@ struct HealthDashboardView: View {
 
             // 組合健康數據摘要
             var healthDataString = """
-            ## 現在時間
+            ## \(String(localized: "現在時間"))
             \(timeFormatter.string(from: now))
             """
 
@@ -511,17 +511,17 @@ struct HealthDashboardView: View {
             if let weather = weatherService.currentWeather {
                 healthDataString += """
 
-                \n## 當前天氣（\(weather.locationName)）
-                - 天氣：\(weather.conditionText)
-                - 氣溫：\(String(format: "%.0f", weather.temperature))°C（體感 \(String(format: "%.0f", weather.apparentTemperature))°C）
-                - 濕度：\(weather.humidity)%
-                - 風速：\(String(format: "%.1f", weather.windSpeed)) km/h
-                - UV 指數：\(String(format: "%.0f", weather.uvIndex))
+                \n## \(String(localized: "當前天氣"))（\(weather.locationName)）
+                - \(String(localized: "天氣"))：\(weather.conditionText)
+                - \(String(localized: "氣溫"))：\(String(format: "%.0f", weather.temperature))°C（\(String(localized: "體感")) \(String(format: "%.0f", weather.apparentTemperature))°C）
+                - \(String(localized: "濕度"))：\(weather.humidity)%
+                - \(String(localized: "風速"))：\(String(format: "%.1f", weather.windSpeed)) km/h
+                - UV \(String(localized: "指數"))：\(String(format: "%.0f", weather.uvIndex))
                 """
             }
 
             // 動態迭代啟用的指標
-            healthDataString += "\n\n## 今日 Apple Health 數據"
+            healthDataString += "\n\n## \(String(localized: "今日 Apple Health 數據"))"
             for metric in enabledMetrics {
                 if metric == .bloodPressure {
                     let sys = todayData[.bloodPressure] ?? 0
@@ -539,7 +539,7 @@ struct HealthDashboardView: View {
 
             // 今日飲食紀錄
             if !todayFoodRecords.isEmpty {
-                healthDataString += "\n\n## 今日飲食紀錄"
+                healthDataString += "\n\n## \(String(localized: "今日飲食紀錄"))"
                 var totalCalories = 0.0
                 for record in todayFoodRecords {
                     let time = record.createdAt.formatted(date: .omitted, time: .shortened)
@@ -549,41 +549,41 @@ struct HealthDashboardView: View {
                         totalCalories += Double(cal)
                         healthDataString += "\n- \(time)：\(foodNames)（\(cal) kcal）"
                         if let nutrition = result.nutritionSummary {
-                            healthDataString += "｜蛋白質 \(String(format: "%.1f", nutrition.totalProtein))g、碳水 \(String(format: "%.1f", nutrition.totalCarbohydrates))g、脂肪 \(String(format: "%.1f", nutrition.totalFat))g"
+                            healthDataString += "｜\(String(localized: "蛋白質")) \(String(format: "%.1f", nutrition.totalProtein))g、\(String(localized: "碳水")) \(String(format: "%.1f", nutrition.totalCarbohydrates))g、\(String(localized: "脂肪")) \(String(format: "%.1f", nutrition.totalFat))g"
                         }
                     } else if let cal = record.estimatedCalories, cal > 0 {
                         totalCalories += cal
                         healthDataString += "\n- \(time)：\(Int(cal)) kcal"
                     }
                 }
-                healthDataString += "\n- **今日累計熱量：約 \(Int(totalCalories)) kcal**"
+                healthDataString += "\n- **\(String(localized: "今日累計熱量"))：\(String(localized: "約")) \(Int(totalCalories)) kcal**"
             } else {
-                healthDataString += "\n\n## 今日飲食紀錄\n尚無飲食紀錄。"
+                healthDataString += "\n\n## \(String(localized: "今日飲食紀錄"))\n\(String(localized: "尚無飲食紀錄。"))"
             }
 
             // 本週平均
-            healthDataString += "\n\n## 本週平均"
+            healthDataString += "\n\n## \(String(localized: "本週平均"))"
             for metric in enabledMetrics {
                 let avg = weeklyAvg[metric] ?? 0
                 if avg > 0 {
                     if metric == .bloodPressure {
-                        healthDataString += "\n- 平均\(metric.displayName)：\(Int(avg)) \(metric.unit)"
+                        healthDataString += "\n- \(String(localized: "平均"))\(metric.displayName)：\(Int(avg)) \(metric.unit)"
                     } else {
-                        healthDataString += "\n- 平均\(metric.displayName)：\(metric.formatValue(avg)) \(metric.unit)"
+                        healthDataString += "\n- \(String(localized: "平均"))\(metric.displayName)：\(metric.formatValue(avg)) \(metric.unit)"
                     }
                 }
             }
 
             // 加入最新一份健檢報告
             if let report = reports.first {
-                healthDataString += "\n\n## 健康檢查報告（\(report.year) 年，\(report.hospitalName)）\n"
+                healthDataString += "\n\n## \(String(localized: "健康檢查報告"))（\(report.year)\(String(localized: "年"))，\(report.hospitalName)）\n"
                 for item in report.items {
                     let statusText: String
                     switch item.status {
-                    case .normal: statusText = "正常"
-                    case .abnormalHigh: statusText = "偏高"
-                    case .abnormalLow: statusText = "偏低"
-                    case .critical: statusText = "危急"
+                    case .normal: statusText = String(localized: "正常")
+                    case .abnormalHigh: statusText = String(localized: "偏高")
+                    case .abnormalLow: statusText = String(localized: "偏低")
+                    case .critical: statusText = String(localized: "危急")
                     }
                     healthDataString += "- \(item.itemName)：\(item.valueString) \(item.unit)（\(statusText)）\n"
                 }
@@ -596,7 +596,7 @@ struct HealthDashboardView: View {
 
             let prompt = HealthSuggestionPrompt.buildPrompt(healthData: healthDataString)
             let systemMessage = LLMChatMessage(role: .system, text: prompt)
-            let userMessage = LLMChatMessage(role: .user, text: "請根據我的健康數據提供個人化建議。")
+            let userMessage = LLMChatMessage(role: .user, text: String(localized: "請根據我的健康數據提供個人化建議。"))
             let request = LLMRequest(messages: [systemMessage, userMessage], model: llmManager.currentModel, temperature: 0.5)
 
             do {
@@ -614,7 +614,7 @@ struct HealthDashboardView: View {
                 modelContext.insert(record)
                 try? modelContext.save()
             } catch {
-                errorMessage = "AI 建議產生失敗：\(error.localizedDescription)"
+                errorMessage = String(localized: "AI 建議產生失敗：\(error.localizedDescription)")
             }
 
             isGeneratingSuggestion = false

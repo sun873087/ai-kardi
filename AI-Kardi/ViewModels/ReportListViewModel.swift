@@ -9,9 +9,9 @@ enum ReportSortOrder: String, CaseIterable {
 
     var displayName: String {
         switch self {
-        case .dateDescending: "日期（新到舊）"
-        case .dateAscending: "日期（舊到新）"
-        case .hospitalName: "醫院名稱"
+        case .dateDescending: String(localized: "日期（新到舊）")
+        case .dateAscending: String(localized: "日期（舊到新）")
+        case .hospitalName: String(localized: "醫院名稱")
         }
     }
 }

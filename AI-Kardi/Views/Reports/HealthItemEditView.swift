@@ -95,10 +95,10 @@ struct HealthItemEditView: View {
 
     private func statusDisplayName(_ status: HealthItemStatus) -> String {
         switch status {
-        case .normal: "正常"
-        case .abnormalHigh: "偏高"
-        case .abnormalLow: "偏低"
-        case .critical: "危急"
+        case .normal: String(localized: "正常")
+        case .abnormalHigh: String(localized: "偏高")
+        case .abnormalLow: String(localized: "偏低")
+        case .critical: String(localized: "危急")
         }
     }
 }

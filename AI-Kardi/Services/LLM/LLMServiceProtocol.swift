@@ -22,21 +22,21 @@ enum LLMError: LocalizedError {
     var errorDescription: String? {
         switch self {
         case .invalidAPIKey:
-            "API 金鑰無效或未設定。"
+            String(localized: "API 金鑰無效或未設定。")
         case .networkError(let error):
-            "網路錯誤：\(error.localizedDescription)"
+            String(localized: "網路錯誤：\(error.localizedDescription)")
         case .rateLimited(let retryAfter):
             if let seconds = retryAfter {
-                "已達到速率限制，請在 \(seconds) 秒後重試。"
+                String(localized: "已達到速率限制，請在 \(seconds) 秒後重試。")
             } else {
-                "已達到速率限制，請稍後重試。"
+                String(localized: "已達到速率限制，請稍後重試。")
             }
         case .invalidResponse(let detail):
-            "無效的回應：\(detail)"
+            String(localized: "無效的回應：\(detail)")
         case .modelNotAvailable(let model):
-            "模型不可用：\(model)"
+            String(localized: "模型不可用：\(model)")
         case .unknown(let message):
-            "未知錯誤：\(message)"
+            String(localized: "未知錯誤：\(message)")
         }
     }
 }

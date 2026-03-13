@@ -318,10 +318,10 @@ struct TodayCalorieSummaryView: View {
                 var mealDetails: [String] = []
                 for record in todayRecords {
                     if let result = record.decodedResult {
-                        let foods = result.safeFoods.map { "\($0.name) (\($0.calories) 大卡)" }.joined(separator: "、")
-                        mealDetails.append("- \(foods)，共 \(result.safeTotalCalories) 大卡")
+                        let foods = result.safeFoods.map { "\($0.name) (\($0.calories) \(String(localized: "大卡")))" }.joined(separator: "、")
+                        mealDetails.append("- \(foods)，\(String(localized: "共")) \(result.safeTotalCalories) \(String(localized: "大卡"))")
                     } else if let cal = record.estimatedCalories {
-                        mealDetails.append("- \(Int(cal)) 大卡")
+                        mealDetails.append("- \(Int(cal)) \(String(localized: "大卡"))")
                     }
                 }
 
@@ -335,7 +335,7 @@ struct TodayCalorieSummaryView: View {
                 let healthData = await buildHealthData()
 
                 let prompt = MealSuggestionPrompt.buildPrompt(
-                    todayMeals: mealDetails.isEmpty ? "尚無紀錄" : mealDetails.joined(separator: "\n"),
+                    todayMeals: mealDetails.isEmpty ? String(localized: "尚無紀錄") : mealDetails.joined(separator: "\n"),
                     todayCalories: Int(todayCalories),
                     remainingCalories: Int(remaining),
                     calorieTarget: target,
@@ -346,7 +346,7 @@ struct TodayCalorieSummaryView: View {
                 let request = LLMRequest(
                     messages: [
                         LLMChatMessage(role: .system, text: prompt),
-                        LLMChatMessage(role: .user, text: "請根據我今日的飲食狀況，推薦適合的下一餐。")
+                        LLMChatMessage(role: .user, text: String(localized: "請根據我今日的飲食狀況，推薦適合的下一餐。"))
                     ],
                     model: llmManager.currentModel,
                     temperature: 0.7
@@ -367,7 +367,7 @@ struct TodayCalorieSummaryView: View {
 
                 showMealSuggestion = true
             } catch {
-                mealSuggestionText = "建議生成失敗：\(error.localizedDescription)"
+                mealSuggestionText = String(localized: "建議生成失敗：\(error.localizedDescription)")
                 showMealSuggestion = true
             }
 
@@ -387,7 +387,7 @@ struct TodayCalorieSummaryView: View {
             let todayRange = DateInterval(start: todayStart, end: now)
 
             let metricsData = await healthKitService.fetchEnabledMetrics(for: todayRange)
-            var healthSection = "## 今日 Apple Health 數據"
+            var healthSection = "## \(String(localized: "今日 Apple Health 數據"))"
 
             for metric in HealthMetricSettings.enabledMetrics {
                 guard let data = metricsData[metric], !data.isEmpty else { continue }
@@ -416,14 +416,14 @@ struct TodayCalorieSummaryView: View {
 
         // 最新一份健檢報告
         if let report = reports.first {
-            var reportSection = "## 健康檢查報告（\(report.year) 年，\(report.hospitalName)）"
+            var reportSection = "## \(String(localized: "健康檢查報告"))（\(report.year)\(String(localized: "年"))，\(report.hospitalName)）"
             for item in report.items {
                 let statusText: String
                 switch item.status {
-                case .normal: statusText = "正常"
-                case .abnormalHigh: statusText = "偏高"
-                case .abnormalLow: statusText = "偏低"
-                case .critical: statusText = "危急"
+                case .normal: statusText = String(localized: "正常")
+                case .abnormalHigh: statusText = String(localized: "偏高")
+                case .abnormalLow: statusText = String(localized: "偏低")
+                case .critical: statusText = String(localized: "危急")
                 }
                 reportSection += "\n- \(item.itemName)：\(item.valueString) \(item.unit)（\(statusText)）"
             }

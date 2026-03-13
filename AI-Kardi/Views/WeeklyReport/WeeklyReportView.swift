@@ -161,7 +161,7 @@ struct WeeklyReportView: View {
 
                 let prompt = WeeklyReportPrompt.buildPrompt(weekData: weekData)
                 let systemMessage = LLMChatMessage(role: .system, text: prompt)
-                let userMessage = LLMChatMessage(role: .user, text: "請根據我本週的健康數據撰寫週報。")
+                let userMessage = LLMChatMessage(role: .user, text: String(localized: "請根據我本週的健康數據撰寫週報。"))
 
                 let request = LLMRequest(
                     messages: [systemMessage, userMessage],
@@ -180,7 +180,7 @@ struct WeeklyReportView: View {
                 modelContext.insert(report)
                 try? modelContext.save()
             } catch {
-                generateError = "生成失敗：\(error.localizedDescription)"
+                generateError = String(localized: "生成失敗：\(error.localizedDescription)")
             }
 
             isGenerating = false
@@ -211,14 +211,14 @@ struct WeeklyReportView: View {
                     data += "- \(formatter.string(from: day.date))：\(metric.formatValue(day.value)) \(metric.unit)\n"
                 }
                 let avg = validData.map(\.value).reduce(0, +) / Double(validData.count)
-                data += "- 平均：\(metric.formatValue(avg)) \(metric.unit)/天\n\n"
+                data += "- \(String(localized: "平均"))：\(metric.formatValue(avg)) \(metric.unit)/\(String(localized: "天"))\n\n"
             }
 
             // 血壓特殊處理：顯示收縮壓/舒張壓格式
             if HealthMetricSettings.isEnabled(.bloodPressure),
                let bpData = try? await healthKitService.fetchBloodPressure(for: dateRange),
                !bpData.isEmpty {
-                data += "## 血壓（收縮壓/舒張壓）\n"
+                data += "## \(String(localized: "血壓"))（\(String(localized: "收縮壓"))/\(String(localized: "舒張壓"))）\n"
                 for day in bpData {
                     data += "- \(formatter.string(from: day.date))：\(Int(day.systolic))/\(Int(day.diastolic)) mmHg\n"
                 }
@@ -234,10 +234,10 @@ struct WeeklyReportView: View {
             sortBy: [SortDescriptor(\.createdAt)]
         )
         if let foods = try? modelContext.fetch(foodDescriptor), !foods.isEmpty {
-            data += "## 本週飲食紀錄（\(foods.count) 筆）\n"
+            data += "## \(String(localized: "本週飲食紀錄"))（\(foods.count) \(String(localized: "筆"))）\n"
             for food in foods {
                 let dateStr = formatter.string(from: food.createdAt)
-                let cal = food.estimatedCalories.map { "\(Int($0)) kcal" } ?? "未知熱量"
+                let cal = food.estimatedCalories.map { "\(Int($0)) kcal" } ?? String(localized: "未知熱量")
                 data += "- \(dateStr)：\(cal) — \(food.analysisResult.prefix(80))\n"
             }
             data += "\n"
@@ -246,16 +246,16 @@ struct WeeklyReportView: View {
         // 最新一份健檢報告的異常項目
         let abnormalItems = (healthReports.first?.items ?? []).filter { $0.status != .normal }
         if !abnormalItems.isEmpty {
-            data += "## 健檢異常項目（供追蹤）\n"
+            data += "## \(String(localized: "健檢異常項目"))（\(String(localized: "供追蹤"))）\n"
             for item in abnormalItems {
                 let statusText: String
                 switch item.status {
-                case .normal: statusText = "正常"
-                case .abnormalHigh: statusText = "偏高"
-                case .abnormalLow: statusText = "偏低"
-                case .critical: statusText = "危急"
+                case .normal: statusText = String(localized: "正常")
+                case .abnormalHigh: statusText = String(localized: "偏高")
+                case .abnormalLow: statusText = String(localized: "偏低")
+                case .critical: statusText = String(localized: "危急")
                 }
-                data += "- \(item.itemName)：\(item.valueString) \(item.unit)（\(statusText)，參考：\(item.referenceRange)）\n"
+                data += "- \(item.itemName)：\(item.valueString) \(item.unit)（\(statusText)，\(String(localized: "參考"))：\(item.referenceRange)）\n"
             }
             data += "\n"
         }
@@ -272,7 +272,7 @@ struct WeeklyReportView: View {
                 sortBy: [SortDescriptor(\.date)]
             )
             if let weekSymptoms = try? modelContext.fetch(symptomDescriptor), !weekSymptoms.isEmpty {
-                data += "- 本週症狀記錄：\n"
+                data += "- \(String(localized: "本週症狀記錄"))：\n"
                 for log in weekSymptoms {
                     let symptoms = log.symptoms.map(\.displayName).joined(separator: "、")
                     if !symptoms.isEmpty {
@@ -284,7 +284,7 @@ struct WeeklyReportView: View {
         }
 
         if data.isEmpty {
-            data = "（本週無健康數據）"
+            data = String(localized: "（本週無健康數據）")
         }
 
         return data

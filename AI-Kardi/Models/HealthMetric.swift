@@ -37,48 +37,48 @@ enum HealthMetric: String, CaseIterable, Identifiable {
 
     var displayName: String {
         switch self {
-        case .steps:              return "步數"
-        case .heartRate:          return "心率"
-        case .sleep:              return "睡眠"
-        case .weight:             return "體重"
-        case .bloodPressure:      return "血壓"
-        case .activeEnergy:       return "活動能量"
-        case .basalEnergy:        return "基礎代謝"
-        case .exerciseTime:       return "運動時間"
-        case .standTime:          return "站立時數"
-        case .walkingDistance:    return "步行距離"
-        case .bodyFatPercentage:  return "體脂率"
-        case .bmi:                return "BMI"
-        case .waistCircumference: return "腰圍"
-        case .bodyTemperature:    return "體溫"
-        case .restingHeartRate:   return "靜息心率"
-        case .hrv:                return "心率變異"
-        case .oxygenSaturation:   return "血氧"
-        case .respiratoryRate:    return "呼吸速率"
-        case .bloodGlucose:       return "血糖"
+        case .steps:              return String(localized: "步數")
+        case .heartRate:          return String(localized: "心率")
+        case .sleep:              return String(localized: "睡眠")
+        case .weight:             return String(localized: "體重")
+        case .bloodPressure:      return String(localized: "血壓")
+        case .activeEnergy:       return String(localized: "活動能量")
+        case .basalEnergy:        return String(localized: "基礎代謝")
+        case .exerciseTime:       return String(localized: "運動時間")
+        case .standTime:          return String(localized: "站立時數")
+        case .walkingDistance:    return String(localized: "步行距離")
+        case .bodyFatPercentage:  return String(localized: "體脂率")
+        case .bmi:                return String(localized: "BMI")
+        case .waistCircumference: return String(localized: "腰圍")
+        case .bodyTemperature:    return String(localized: "體溫")
+        case .restingHeartRate:   return String(localized: "靜息心率")
+        case .hrv:                return String(localized: "心率變異")
+        case .oxygenSaturation:   return String(localized: "血氧")
+        case .respiratoryRate:    return String(localized: "呼吸速率")
+        case .bloodGlucose:       return String(localized: "血糖")
         }
     }
 
     var unit: String {
         switch self {
-        case .steps:              return "步"
+        case .steps:              return String(localized: "步")
         case .heartRate:          return "bpm"
-        case .sleep:              return "小時"
+        case .sleep:              return String(localized: "小時")
         case .weight:             return "kg"
         case .bloodPressure:      return "mmHg"
-        case .activeEnergy:       return "大卡"
-        case .basalEnergy:        return "大卡"
-        case .exerciseTime:       return "分鐘"
-        case .standTime:          return "分鐘"
-        case .walkingDistance:    return "公里"
+        case .activeEnergy:       return String(localized: "大卡")
+        case .basalEnergy:        return String(localized: "大卡")
+        case .exerciseTime:       return String(localized: "分鐘")
+        case .standTime:          return String(localized: "分鐘")
+        case .walkingDistance:    return String(localized: "公里")
         case .bodyFatPercentage:  return "%"
         case .bmi:                return ""
-        case .waistCircumference: return "公分"
+        case .waistCircumference: return String(localized: "公分")
         case .bodyTemperature:    return "°C"
         case .restingHeartRate:   return "bpm"
         case .hrv:                return "ms"
         case .oxygenSaturation:   return "%"
-        case .respiratoryRate:    return "次/分"
+        case .respiratoryRate:    return String(localized: "次/分")
         case .bloodGlucose:       return "mg/dL"
         }
     }

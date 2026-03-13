@@ -193,7 +193,7 @@ struct CycleAIAnalysisSheet: View {
 
     private func startAnalysis() {
         guard let service = llmManager.currentService else {
-            errorMessage = "請先在設定中配置 LLM 服務"
+            errorMessage = String(localized: "請先在設定中配置 LLM 服務")
             return
         }
 
@@ -207,7 +207,7 @@ struct CycleAIAnalysisSheet: View {
                 let request = LLMRequest(
                     messages: [
                         LLMChatMessage(role: .system, content: [.text(prompt)]),
-                        LLMChatMessage(role: .user, content: [.text("請根據我的經期數據進行完整分析。")])
+                        LLMChatMessage(role: .user, content: [.text(String(localized: "請根據我的經期數據進行完整分析。"))])
                     ],
                     model: llmManager.currentModel,
                     temperature: 0.5
@@ -232,7 +232,7 @@ struct CycleAIAnalysisSheet: View {
                 }
             } catch {
                 await MainActor.run {
-                    errorMessage = "分析失敗：\(error.localizedDescription)"
+                    errorMessage = String(localized: "分析失敗：\(error.localizedDescription)")
                     isAnalyzing = false
                 }
             }

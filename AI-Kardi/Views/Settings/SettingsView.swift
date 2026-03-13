@@ -201,14 +201,14 @@ struct SettingsView: View {
             HStack {
                 Text("授權狀態")
                 Spacer()
-                Text(healthKitService.isAuthorized ? "已授權" : "未授權")
+                Text(healthKitService.isAuthorized ? String(localized: "已授權") : String(localized: "未授權"))
                     .foregroundStyle(healthKitService.isAuthorized ? .green : .secondary)
             }
 
             Button {
                 requestHealthKitAuth()
             } label: {
-                Label(healthKitService.isAuthorized ? "重新授權" : "要求授權", systemImage: "heart.fill")
+                Label(healthKitService.isAuthorized ? String(localized: "重新授權") : String(localized: "要求授權"), systemImage: "heart.fill")
             }
 
             if let healthKitError {
@@ -236,7 +236,7 @@ struct SettingsView: View {
         }
     }
 
-    private func metricGroup(title: String, metrics: [HealthMetric]) -> some View {
+    private func metricGroup(title: LocalizedStringKey, metrics: [HealthMetric]) -> some View {
         DisclosureGroup(title) {
             ForEach(metrics) { metric in
                 Toggle(isOn: Binding(
@@ -331,10 +331,10 @@ struct SettingsView: View {
                 )
                 _ = try await service.sendRequest(request)
 
-                connectionTestResult = "連線成功"
+                connectionTestResult = String(localized: "連線成功")
                 connectionTestSuccess = true
             } catch {
-                connectionTestResult = "連線失敗：\(error.localizedDescription)"
+                connectionTestResult = String(localized: "連線失敗：\(error.localizedDescription)")
                 connectionTestSuccess = false
             }
 

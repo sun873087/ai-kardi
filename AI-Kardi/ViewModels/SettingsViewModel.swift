@@ -84,7 +84,7 @@ final class SettingsViewModel {
     func fetchModels(for provider: LLMProviderType, apiKey: String? = nil) async {
         let key = apiKey ?? serviceManager.getAPIKey(for: provider) ?? apiKeys[provider]
         guard let key, !key.isEmpty else {
-            fetchModelsError = "請先輸入 API 金鑰。"
+            fetchModelsError = String(localized: "請先輸入 API 金鑰。")
             return
         }
 
@@ -97,7 +97,7 @@ final class SettingsViewModel {
             let models = try await service.listModels()
             fetchedModels[provider] = models
         } catch {
-            fetchModelsError = "取得模型列表失敗：\(error.localizedDescription)"
+            fetchModelsError = String(localized: "取得模型列表失敗：\(error.localizedDescription)")
             // 失敗時使用 fallback 清單
             fetchedModels[provider] = fallbackModels(for: provider)
         }

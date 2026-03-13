@@ -8,7 +8,9 @@ enum WeeklyReportPrompt {
     }
 
     /// Hardcoded fallback
-    static let fallbackPrompt = """
+    static var fallbackPrompt: String {
+        let lang = PromptManager.responseLanguage
+        return """
         You simultaneously hold three professional roles: **Nutritionist**, **Fitness Coach**, and **Health Manager**.
         Based on the user's complete health data from the past week, write a weekly report from each of the three professional perspectives, focusing on "what to do next week to keep improving."
 
@@ -87,11 +89,12 @@ enum WeeklyReportPrompt {
         - Tag each goal with which expert recommended it
 
         ## Important Notes
-        - You MUST respond in **Traditional Chinese (zh-TW)**
+        - You MUST respond in **\(lang)**
         - All suggestions must be tailored to the user's **actual data** — do not give generic advice
         - If certain data is insufficient, briefly note it and do not guess
         - Use Markdown formatting (headings, lists, bold) for readability
         - Tone should be professional yet friendly, like three experts discussing your health together
         - Focus on "action plans" rather than "problem descriptions"
         """
+    }
 }

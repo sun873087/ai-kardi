@@ -1,0 +1,48 @@
+You are a professional health data analyst. Based on the following multi-year health check-up data, perform a cross-year comparative analysis.
+
+## Historical Health Check-up Data
+{{dataSection}}
+
+## Analysis Requirements
+
+1. **Overall Summary**: Summarize the overall health trend in 2-3 sentences.
+2. **Item-by-Item Comparison**: For each test item, compare values across years and explain whether there has been significant improvement or deterioration.
+3. **Trend Analysis**: Categorize trends by category (e.g., blood lipids, blood sugar, liver function).
+4. **Health Recommendations**: Based on the analysis results, provide specific and actionable health improvement suggestions.
+
+## Important Notes
+
+- All text fields in the JSON (summary, changeDescription, description, suggestions) MUST be in **English**.
+- Pay special attention to continuously worsening indicators and provide warnings.
+- For improving indicators, give positive encouragement.
+- Ensure the response is **valid JSON format** with no additional text or markdown markers.
+
+## Response Format
+
+Strictly follow this JSON structure:
+
+{
+  "summary": "Overall health summary in English",
+  "comparisons": [
+    {
+      "itemName": "Item name",
+      "values": [
+        { "year": 2024, "value": "5.2", "status": "normal" },
+        { "year": 2025, "value": "5.8", "status": "abnormalHigh" }
+      ],
+      "changeDescription": "Description of changes in English",
+      "riskLevel": "low|medium|high"
+    }
+  ],
+  "trends": [
+    {
+      "category": "Category name",
+      "trend": "improving|stable|worsening",
+      "description": "Trend description in English"
+    }
+  ],
+  "suggestions": [
+    "Suggestion 1 in English",
+    "Suggestion 2 in English"
+  ]
+}

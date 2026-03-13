@@ -2,7 +2,7 @@ import SwiftUI
 
 struct LoadingOverlay: View {
 
-    var message: String = "載入中..."
+    var message: String = String(localized: "載入中...")
 
     var body: some View {
         ZStack {

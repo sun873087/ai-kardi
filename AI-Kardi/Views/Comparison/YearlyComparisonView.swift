@@ -210,7 +210,7 @@ struct YearlyComparisonView: View {
             if expandedItem == item.name {
                 VStack(alignment: .leading, spacing: 8) {
                     if !item.unit.isEmpty {
-                        Text("單位：\(item.unit)  參考：\(item.referenceRange)")
+                        Text("\(String(localized: "單位"))：\(item.unit)  \(String(localized: "參考"))：\(item.referenceRange)")
                             .font(.caption)
                             .foregroundStyle(.secondary)
                     }
@@ -349,7 +349,7 @@ struct YearlyComparisonView: View {
 
     private func performAIAnalysis() {
         guard let service = llmManager.currentService else {
-            aiAnalysis = "請先至設定頁面配置 LLM API 金鑰。"
+            aiAnalysis = String(localized: "請先至設定頁面配置 LLM API 金鑰。")
             return
         }
 
@@ -358,24 +358,25 @@ struct YearlyComparisonView: View {
         Task {
             do {
                 // 組裝所有比較數據
-                var dataText = "以下是使用者的健康檢查年度比較數據：\n\n"
+                var dataText = ""
                 for group in groupedComparisonData {
                     dataText += "## \(group.category.displayName)\n"
                     for item in group.items {
                         let values = item.yearlyData.map { "\($0.year): \($0.displayValue) (\($0.status.rawValue))" }.joined(separator: ", ")
-                        dataText += "- \(item.name)（\(item.unit)，參考：\(item.referenceRange)）：\(values)\n"
+                        dataText += "- \(item.name)（\(item.unit)，\(String(localized: "參考"))：\(item.referenceRange)）：\(values)\n"
                     }
                     dataText += "\n"
                 }
 
+                let lang = PromptManager.responseLanguage
                 let systemMessage = LLMChatMessage(
                     role: .system,
                     text: """
-                    你是一位專業的健康管理顧問。請根據使用者提供的多年健檢比較數據，以繁體中文進行分析：
-                    1. 總結各項指標的整體趨勢（改善、惡化、穩定）
-                    2. 特別標注異常項目和需要注意的變化
-                    3. 提供具體的健康建議和改善方向
-                    4. 使用 Markdown 格式，包含標題和列表，讓內容易讀
+                    You are a professional health management consultant. Based on the user's multi-year health check-up comparison data, perform an analysis in **\(lang)**:
+                    1. Summarize overall trends for each indicator (improving, worsening, stable)
+                    2. Highlight abnormal items and notable changes
+                    3. Provide specific health advice and improvement directions
+                    4. Use Markdown format with headings and lists for readability
                     """
                 )
                 let userMessage = LLMChatMessage(role: .user, text: dataText)
@@ -399,7 +400,7 @@ struct YearlyComparisonView: View {
                 modelContext.insert(record)
                 try? modelContext.save()
             } catch {
-                aiAnalysis = "分析失敗：\(error.localizedDescription)"
+                aiAnalysis = String(localized: "分析失敗：\(error.localizedDescription)")
             }
 
             isAnalyzing = false

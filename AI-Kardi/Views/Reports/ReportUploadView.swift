@@ -356,7 +356,7 @@ struct ReportUploadView: View {
 
     private func startParsing() {
         guard let service = llmManager.currentService else {
-            parseError = "請先至設定頁面配置 LLM API 金鑰。"
+            parseError = String(localized: "請先至設定頁面配置 LLM API 金鑰。")
             return
         }
         guard !selectedImages.isEmpty || selectedTextContent != nil else { return }
@@ -372,7 +372,7 @@ struct ReportUploadView: View {
 
                 if let textContent = selectedTextContent {
                     // 文字檔解析：直接以純文字送出
-                    parseError = "正在解析文字檔..."
+                    parseError = String(localized: "正在解析文字檔...")
 
                     let systemMessage = LLMChatMessage(
                         role: .system,
@@ -380,7 +380,7 @@ struct ReportUploadView: View {
                     )
                     let userMessage = LLMChatMessage(
                         role: .user,
-                        text: "請解析以下健康檢查報告內容：\n\n\(textContent)"
+                        text: String(localized: "請解析以下健康檢查報告內容：") + "\n\n\(textContent)"
                     )
                     let request = LLMRequest(
                         messages: [systemMessage, userMessage],
@@ -398,7 +398,7 @@ struct ReportUploadView: View {
                 } else {
                     // 圖片解析：逐張送出
                     for (index, imageData) in selectedImages.enumerated() {
-                        parseError = "正在解析第 \(index + 1)/\(selectedImages.count) 張..."
+                        parseError = String(localized: "正在解析第 \(index + 1)/\(selectedImages.count) 張...")
 
                         let processedData = ImageProcessingService.processForLLM(imageData) ?? imageData
 
@@ -409,7 +409,7 @@ struct ReportUploadView: View {
                         let userMessage = LLMChatMessage(
                             role: .user,
                             content: [
-                                .text("請解析這張健康檢查報告圖片（第 \(index + 1) 頁，共 \(selectedImages.count) 頁）。"),
+                                .text(String(localized: "請解析這張健康檢查報告圖片（第 \(index + 1) 頁，共 \(selectedImages.count) 頁）。")),
                                 .imageData(processedData, mimeType: "image/jpeg"),
                             ]
                         )
@@ -472,7 +472,7 @@ struct ReportUploadView: View {
                 parsedReport = report
                 showParsedResult = true
             } catch {
-                parseError = "解析失敗：\(error.localizedDescription)"
+                parseError = String(localized: "解析失敗：\(error.localizedDescription)")
             }
 
             isParsing = false

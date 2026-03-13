@@ -16,35 +16,35 @@ enum PromptIdentifier: String, CaseIterable, Identifiable {
 
     var displayName: String {
         switch self {
-        case .foodAnalysis: "食物照片分析"
-        case .healthReportParsing: "健檢報告解析"
-        case .healthSuggestion: "每日健康建議"
-        case .mealSuggestion: "AI 推薦下一餐"
-        case .weeklyReport: "每週健康週報"
-        case .yearlyComparison: "年度健檢比較"
-        case .cycleAnalysis: "經期深度分析"
-        case .cyclePrediction: "經期週期預測"
+        case .foodAnalysis: String(localized: "食物照片分析")
+        case .healthReportParsing: String(localized: "健檢報告解析")
+        case .healthSuggestion: String(localized: "每日健康建議")
+        case .mealSuggestion: String(localized: "AI 推薦下一餐")
+        case .weeklyReport: String(localized: "每週健康週報")
+        case .yearlyComparison: String(localized: "年度健檢比較")
+        case .cycleAnalysis: String(localized: "經期深度分析")
+        case .cyclePrediction: String(localized: "經期週期預測")
         }
     }
 
     var description: String {
         switch self {
         case .foodAnalysis:
-            "拍照後 AI 辨識食物種類、估算熱量與營養素"
+            String(localized: "拍照後 AI 辨識食物種類、估算熱量與營養素")
         case .healthReportParsing:
-            "上傳健檢報告照片後，AI 擷取檢驗項目與數值"
+            String(localized: "上傳健檢報告照片後，AI 擷取檢驗項目與數值")
         case .healthSuggestion:
-            "首頁的 AI 健康建議，綜合 Apple Health、飲食、天氣、健檢數據"
+            String(localized: "首頁的 AI 健康建議，綜合 Apple Health、飲食、天氣、健檢數據")
         case .mealSuggestion:
-            "根據今日已吃的食物和剩餘熱量，推薦適合的下一餐"
+            String(localized: "根據今日已吃的食物和剩餘熱量，推薦適合的下一餐")
         case .weeklyReport:
-            "每週一份的健康總結，從營養師、健身教練、健康管理師三個角度分析"
+            String(localized: "每週一份的健康總結，從營養師、健身教練、健康管理師三個角度分析")
         case .yearlyComparison:
-            "比較多年度健檢報告的數值變化趨勢"
+            String(localized: "比較多年度健檢報告的數值變化趨勢")
         case .cycleAnalysis:
-            "AI 分析經期歷史、預測校正、個人化飲食運動建議"
+            String(localized: "AI 分析經期歷史、預測校正、個人化飲食運動建議")
         case .cyclePrediction:
-            "AI 根據歷史數據預測週期長度、經期天數、排卵時機"
+            String(localized: "AI 根據歷史數據預測週期長度、經期天數、排卵時機")
         }
     }
 
@@ -67,17 +67,17 @@ enum PromptIdentifier: String, CaseIterable, Identifiable {
         case .foodAnalysis, .healthReportParsing:
             []
         case .healthSuggestion:
-            [("healthData", "系統自動組裝的健康數據（Apple Health 週間平均、健檢報告異常、經期資訊、天氣）")]
+            [("healthData", String(localized: "系統自動組裝的健康數據（Apple Health 週間平均、健檢報告異常、經期資訊、天氣）"))]
         case .mealSuggestion:
-            [("contextData", "系統自動組裝的情境資料（今日飲食紀錄、熱量預算、當前時間、Apple Health 數據、健檢報告、經期資訊）")]
+            [("contextData", String(localized: "系統自動組裝的情境資料（今日飲食紀錄、熱量預算、當前時間、Apple Health 數據、健檢報告、經期資訊）"))]
         case .weeklyReport:
-            [("weekData", "系統自動組裝的本週數據（Apple Health 每日指標、飲食紀錄、健檢異常、經期資訊）")]
+            [("weekData", String(localized: "系統自動組裝的本週數據（Apple Health 每日指標、飲食紀錄、健檢異常、經期資訊）"))]
         case .yearlyComparison:
-            [("dataSection", "系統自動組裝的歷年健檢數據（各年度檢驗項目名稱、數值、狀態）")]
+            [("dataSection", String(localized: "系統自動組裝的歷年健檢數據（各年度檢驗項目名稱、數值、狀態）"))]
         case .cycleAnalysis:
-            [("contextData", "系統自動組裝的經期數據（年齡、歷史週期、演算法預測、症狀、睡眠運動）")]
+            [("contextData", String(localized: "系統自動組裝的經期數據（年齡、歷史週期、演算法預測、症狀、睡眠運動）"))]
         case .cyclePrediction:
-            [("contextData", "系統自動組裝的經期歷史與症狀記錄")]
+            [("contextData", String(localized: "系統自動組裝的經期歷史與症狀記錄"))]
         }
     }
 
@@ -107,7 +107,13 @@ final class PromptManager {
     static let shared = PromptManager()
     private init() {}
 
-    /// 取得模板：UserDefaults 自訂 → Bundle .txt → hardcoded fallback
+    /// 當前語系的 prompt 檔名後綴（非中文時回傳 "_en" 等）
+    private var localeSuffix: String? {
+        let lang = Bundle.main.preferredLocalizations.first ?? "zh-Hant"
+        return lang.hasPrefix("zh") ? nil : "_en"
+    }
+
+    /// 取得模板：UserDefaults 自訂 → 語系化 Bundle .txt → 預設 Bundle .txt → hardcoded fallback
     func template(for identifier: PromptIdentifier) -> String {
         // 1. UserDefaults 自訂版本
         if let custom = UserDefaults.standard.string(forKey: identifier.userDefaultsKey),
@@ -115,14 +121,24 @@ final class PromptManager {
             return custom
         }
 
-        // 2. Bundle .txt
+        // 2. 語系化 Bundle .txt（如 prompt_food_analysis_en.txt）
+        if let suffix = localeSuffix {
+            let localizedName = identifier.bundleFileName + suffix
+            if let url = Bundle.main.url(forResource: localizedName, withExtension: "txt"),
+               let content = try? String(contentsOf: url, encoding: .utf8),
+               !content.isEmpty {
+                return content
+            }
+        }
+
+        // 3. 預設 Bundle .txt（中文版）
         if let url = Bundle.main.url(forResource: identifier.bundleFileName, withExtension: "txt"),
            let content = try? String(contentsOf: url, encoding: .utf8),
            !content.isEmpty {
             return content
         }
 
-        // 3. Hardcoded fallback
+        // 4. Hardcoded fallback
         return hardcodedFallback(for: identifier)
     }
 
@@ -153,14 +169,28 @@ final class PromptManager {
         return !custom.isEmpty
     }
 
-    /// 取得預設模板（Bundle → hardcoded fallback），用於編輯器的「重設」功能
+    /// 取得預設模板（語系化 Bundle → 預設 Bundle → hardcoded fallback），用於編輯器的「重設」功能
     func defaultTemplate(for identifier: PromptIdentifier) -> String {
+        if let suffix = localeSuffix {
+            let localizedName = identifier.bundleFileName + suffix
+            if let url = Bundle.main.url(forResource: localizedName, withExtension: "txt"),
+               let content = try? String(contentsOf: url, encoding: .utf8),
+               !content.isEmpty {
+                return content
+            }
+        }
         if let url = Bundle.main.url(forResource: identifier.bundleFileName, withExtension: "txt"),
            let content = try? String(contentsOf: url, encoding: .utf8),
            !content.isEmpty {
             return content
         }
         return hardcodedFallback(for: identifier)
+    }
+
+    /// 根據語系回傳 LLM 應回覆的語言名稱
+    static var responseLanguage: String {
+        let lang = Bundle.main.preferredLocalizations.first ?? "zh-Hant"
+        return lang.hasPrefix("zh") ? "Traditional Chinese (zh-TW)" : "English"
     }
 
     // MARK: - Hardcoded Fallbacks

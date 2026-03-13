@@ -4,7 +4,7 @@ struct StatusBadge: View {
 
     let status: HealthItemStatus
 
-    private var text: String {
+    private var text: LocalizedStringKey {
         switch status {
         case .normal:
             "正常"

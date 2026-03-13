@@ -13,13 +13,13 @@ enum HealthKitError: LocalizedError {
     var errorDescription: String? {
         switch self {
         case .notAvailable:
-            "此裝置不支援 HealthKit。"
+            String(localized: "此裝置不支援 HealthKit。")
         case .authorizationDenied:
-            "未取得 HealthKit 存取權限。"
+            String(localized: "未取得 HealthKit 存取權限。")
         case .noData:
-            "查無資料。"
+            String(localized: "查無資料。")
         case .queryFailed(let detail):
-            "查詢失敗：\(detail)"
+            String(localized: "查詢失敗：\(detail)")
         }
     }
 }

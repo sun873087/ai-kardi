@@ -40,7 +40,9 @@ enum HealthReportParsingPrompt {
     }
 
     /// Hardcoded fallback
-    static let fallbackPrompt = """
+    static var fallbackPrompt: String {
+        let lang = PromptManager.responseLanguage
+        return """
         You are a professional medical health report parsing assistant. Please carefully analyze the health check-up report image provided by the user, and extract all test items into structured JSON data.
 
         ## Parsing Rules
@@ -48,7 +50,7 @@ enum HealthReportParsingPrompt {
         1. **Hospital Name**: Identify the medical institution name from the report. If unrecognizable, use "Unknown".
         2. **Report Date**: Extract the report date in YYYY-MM-DD format. If unrecognizable, use today's date.
         3. **Test Items**: Extract the following information for each test item:
-           - `itemName`: Item name in Traditional Chinese
+           - `itemName`: Item name in \(lang)
            - `itemNameEN`: English name or internationally recognized medical abbreviation (e.g., WBC, RBC, ALT, AST, HbA1c, TSH). If the report lacks an English name, supplement with the appropriate abbreviation.
            - `category`: Must be one of: `bloodRoutine`, `liverFunction`, `kidneyFunction`, `bloodSugar`, `bloodLipid`, `thyroid`, `urinalysis`, `metabolic`, `tumor`, `other`
            - `value`: Numeric result (null if non-numeric)
@@ -59,7 +61,7 @@ enum HealthReportParsingPrompt {
 
         ## Important Notes
 
-        - The `itemName` field MUST be in **Traditional Chinese (zh-TW)**.
+        - The `itemName` field MUST be in **\(lang)**.
         - If the report already marks abnormalities (arrows, asterisks, H/L markers), use those to determine status.
         - If not marked but values fall outside reference range, determine status yourself.
         - Ensure the response is **valid JSON format** with no additional text or markdown markers.
@@ -73,7 +75,7 @@ enum HealthReportParsingPrompt {
           "reportDate": "YYYY-MM-DD",
           "items": [
             {
-              "itemName": "Item name in Traditional Chinese",
+              "itemName": "Item name",
               "itemNameEN": "English Name",
               "category": "bloodRoutine",
               "value": 5.2,
@@ -85,4 +87,5 @@ enum HealthReportParsingPrompt {
           ]
         }
         """
+    }
 }

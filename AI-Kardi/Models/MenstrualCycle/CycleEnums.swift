@@ -10,10 +10,10 @@ enum FlowIntensity: String, Codable, CaseIterable {
 
     var displayName: String {
         switch self {
-        case .spotting: "點滴"
-        case .light: "輕"
-        case .medium: "中"
-        case .heavy: "重"
+        case .spotting: String(localized: "點滴")
+        case .light: String(localized: "輕")
+        case .medium: String(localized: "中")
+        case .heavy: String(localized: "重")
         }
     }
 
@@ -54,16 +54,16 @@ enum CycleSymptom: String, Codable, CaseIterable, Identifiable {
 
     var displayName: String {
         switch self {
-        case .cramps: "經痛"
-        case .moodSwings: "情緒波動"
-        case .fatigue: "疲倦"
-        case .headache: "頭痛"
-        case .bloating: "腹脹"
-        case .breastTenderness: "乳房脹痛"
-        case .acne: "痘痘"
-        case .backPain: "腰痠"
-        case .nausea: "噁心"
-        case .insomnia: "失眠"
+        case .cramps: String(localized: "經痛")
+        case .moodSwings: String(localized: "情緒波動")
+        case .fatigue: String(localized: "疲倦")
+        case .headache: String(localized: "頭痛")
+        case .bloating: String(localized: "腹脹")
+        case .breastTenderness: String(localized: "乳房脹痛")
+        case .acne: String(localized: "痘痘")
+        case .backPain: String(localized: "腰痠")
+        case .nausea: String(localized: "噁心")
+        case .insomnia: String(localized: "失眠")
         }
     }
 
@@ -94,11 +94,11 @@ enum CervicalMucusType: String, Codable, CaseIterable {
 
     var displayName: String {
         switch self {
-        case .dry: "乾燥"
-        case .sticky: "黏稠"
-        case .creamy: "乳狀"
-        case .eggWhite: "蛋清狀"
-        case .watery: "水狀"
+        case .dry: String(localized: "乾燥")
+        case .sticky: String(localized: "黏稠")
+        case .creamy: String(localized: "乳狀")
+        case .eggWhite: String(localized: "蛋清狀")
+        case .watery: String(localized: "水狀")
         }
     }
 }
@@ -111,8 +111,8 @@ enum OvulationTestResult: String, Codable, CaseIterable {
 
     var displayName: String {
         switch self {
-        case .positive: "陽性"
-        case .negative: "陰性"
+        case .positive: String(localized: "陽性")
+        case .negative: String(localized: "陰性")
         }
     }
 }
@@ -125,8 +125,8 @@ enum FertilityMode: String, Codable, CaseIterable {
 
     var displayName: String {
         switch self {
-        case .tryingToConceive: "備孕中"
-        case .notTrying: "非備孕"
+        case .tryingToConceive: String(localized: "備孕中")
+        case .notTrying: String(localized: "非備孕")
         }
     }
 }
@@ -141,10 +141,10 @@ enum CyclePhase: String, Codable, CaseIterable {
 
     var displayName: String {
         switch self {
-        case .menstrual: "經期"
-        case .follicular: "濾泡期"
-        case .ovulation: "排卵期"
-        case .luteal: "黃體期"
+        case .menstrual: String(localized: "經期")
+        case .follicular: String(localized: "濾泡期")
+        case .ovulation: String(localized: "排卵期")
+        case .luteal: String(localized: "黃體期")
         }
     }
 
@@ -178,9 +178,9 @@ enum CycleAnomaly: String, Codable, Identifiable {
 
     var description: String {
         switch self {
-        case .tooShort: "週期過短（少於 21 天），建議諮詢婦產科醫師。"
-        case .tooLong: "週期過長（超過 35 天），建議諮詢婦產科醫師。"
-        case .late: "經期逾期超過 7 天，可能需要留意。"
+        case .tooShort: String(localized: "週期過短（少於 21 天），建議諮詢婦產科醫師。")
+        case .tooLong: String(localized: "週期過長（超過 35 天），建議諮詢婦產科醫師。")
+        case .late: String(localized: "經期逾期超過 7 天，可能需要留意。")
         }
     }
 

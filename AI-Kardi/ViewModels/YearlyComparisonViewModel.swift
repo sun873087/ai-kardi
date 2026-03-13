@@ -48,7 +48,7 @@ final class YearlyComparisonViewModel {
         )
         let userMessage = LLMChatMessage(
             role: .user,
-            text: "請根據上述資料進行年度比較分析。"
+            text: String(localized: "請根據上述資料進行年度比較分析。")
         )
         let request = LLMRequest(
             messages: [systemMessage, userMessage],
@@ -61,7 +61,7 @@ final class YearlyComparisonViewModel {
             let response = try await service.sendRequest(request)
             comparisonResult = response.content
         } catch {
-            comparisonResult = "分析失敗：\(error.localizedDescription)"
+            comparisonResult = String(localized: "分析失敗：\(error.localizedDescription)")
         }
 
         isAnalyzing = false

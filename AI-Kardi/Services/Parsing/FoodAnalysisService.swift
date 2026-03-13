@@ -11,11 +11,11 @@ enum FoodAnalysisError: LocalizedError {
     var errorDescription: String? {
         switch self {
         case .invalidImageData:
-            "無效的食物圖片資料。"
+            String(localized: "無效的食物圖片資料。")
         case .analysisFailed(let detail):
-            "食物分析失敗：\(detail)"
+            String(localized: "食物分析失敗：\(detail)")
         case .invalidJSON(let detail):
-            "JSON 解析錯誤：\(detail)"
+            String(localized: "JSON 解析錯誤：\(detail)")
         }
     }
 }
@@ -82,7 +82,7 @@ final class FoodAnalysisService {
         let userMessage = LLMChatMessage(
             role: .user,
             content: [
-                .text("請分析這張食物照片的營養資訊。"),
+                .text(String(localized: "請分析這張食物照片的營養資訊。")),
                 .imageData(imageData, mimeType: "image/jpeg")
             ]
         )

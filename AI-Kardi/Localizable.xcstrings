@@ -1,0 +1,3308 @@
+{
+  "sourceLanguage" : "zh-Hant",
+  "strings" : {
+
+    "健康儀表板" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : { "state" : "translated", "value" : "Health Dashboard" }
+        }
+      }
+    },
+    "食物分析" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : { "state" : "translated", "value" : "Food Analysis" }
+        }
+      }
+    },
+    "週報" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : { "state" : "translated", "value" : "Weekly Report" }
+        }
+      }
+    },
+    "健檢報告" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : { "state" : "translated", "value" : "Health Reports" }
+        }
+      }
+    },
+    "經期追蹤" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : { "state" : "translated", "value" : "Cycle Tracking" }
+        }
+      }
+    },
+
+    "需要 Apple Health 授權" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : { "state" : "translated", "value" : "Apple Health Authorization Required" }
+        }
+      }
+    },
+    "請授權存取 Apple Health 資料以顯示健康數據。" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : { "state" : "translated", "value" : "Please authorize access to Apple Health data to display health metrics." }
+        }
+      }
+    },
+    "授權 Apple Health" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : { "state" : "translated", "value" : "Authorize Apple Health" }
+        }
+      }
+    },
+    "今日" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : { "state" : "translated", "value" : "Today" }
+        }
+      }
+    },
+    "本週趨勢" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : { "state" : "translated", "value" : "Weekly Trends" }
+        }
+      }
+    },
+    "載入健康資料..." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : { "state" : "translated", "value" : "Loading health data..." }
+        }
+      }
+    },
+    "取得天氣資訊中..." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : { "state" : "translated", "value" : "Fetching weather info..." }
+        }
+      }
+    },
+    "AI 健康建議" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : { "state" : "translated", "value" : "AI Health Suggestions" }
+        }
+      }
+    },
+    "尚未產生建議" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : { "state" : "translated", "value" : "No suggestions yet" }
+        }
+      }
+    },
+    "請先至設定頁面配置 LLM API 金鑰" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : { "state" : "translated", "value" : "Please configure your LLM API key in Settings first" }
+        }
+      }
+    },
+    "體感 %.0f°" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : { "state" : "translated", "value" : "Feels %.0f°" }
+        }
+      }
+    },
+    "濕度 %@%%" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : { "state" : "translated", "value" : "Humidity %@%%" }
+        }
+      }
+    },
+    "UV %.0f" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : { "state" : "translated", "value" : "UV %.0f" }
+        }
+      }
+    },
+
+    "正在產生建議..." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : { "state" : "translated", "value" : "Generating suggestions..." }
+        }
+      }
+    },
+    "最新建議" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : { "state" : "translated", "value" : "Latest Suggestion" }
+        }
+      }
+    },
+    "歷史紀錄" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : { "state" : "translated", "value" : "History" }
+        }
+      }
+    },
+    "關閉" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : { "state" : "translated", "value" : "Close" }
+        }
+      }
+    },
+    "產生建議" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : { "state" : "translated", "value" : "Generate Suggestion" }
+        }
+      }
+    },
+    "建議內容" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : { "state" : "translated", "value" : "Suggestion Details" }
+        }
+      }
+    },
+
+    "正在分析食物..." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : { "state" : "translated", "value" : "Analyzing food..." }
+        }
+      }
+    },
+    "照片中未偵測到食物，請拍攝食物照片。" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : { "state" : "translated", "value" : "No food detected in the photo. Please take a photo of food." }
+        }
+      }
+    },
+    "分析結果" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : { "state" : "translated", "value" : "Analysis Results" }
+        }
+      }
+    },
+    "食物項目" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : { "state" : "translated", "value" : "Food Items" }
+        }
+      }
+    },
+    "估計總熱量" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : { "state" : "translated", "value" : "Estimated Total Calories" }
+        }
+      }
+    },
+    "預算影響" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : { "state" : "translated", "value" : "Budget Impact" }
+        }
+      }
+    },
+    "營養素" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : { "state" : "translated", "value" : "Nutrients" }
+        }
+      }
+    },
+    "蛋白質" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : { "state" : "translated", "value" : "Protein" }
+        }
+      }
+    },
+    "碳水" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : { "state" : "translated", "value" : "Carbs" }
+        }
+      }
+    },
+    "脂肪" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : { "state" : "translated", "value" : "Fat" }
+        }
+      }
+    },
+    "纖維" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : { "state" : "translated", "value" : "Fiber" }
+        }
+      }
+    },
+    "建議" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : { "state" : "translated", "value" : "Suggestions" }
+        }
+      }
+    },
+    "整體評價" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : { "state" : "translated", "value" : "Overall Rating" }
+        }
+      }
+    },
+    "儲存紀錄" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : { "state" : "translated", "value" : "Save Record" }
+        }
+      }
+    },
+    "拍攝或選擇食物照片" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : { "state" : "translated", "value" : "Take or choose a food photo" }
+        }
+      }
+    },
+    "選擇照片" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : { "state" : "translated", "value" : "Choose Photo" }
+        }
+      }
+    },
+    "拍照" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : { "state" : "translated", "value" : "Take Photo" }
+        }
+      }
+    },
+    "請先至設定頁面配置 LLM API 金鑰。" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : { "state" : "translated", "value" : "Please configure your LLM API key in Settings first." }
+        }
+      }
+    },
+    "分析食物" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : { "state" : "translated", "value" : "Analyze Food" }
+        }
+      }
+    },
+    "重新選擇照片" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : { "state" : "translated", "value" : "Choose Another Photo" }
+        }
+      }
+    },
+    "大卡" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : { "state" : "translated", "value" : "kcal" }
+        }
+      }
+    },
+
+    "尚無紀錄" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : { "state" : "translated", "value" : "No Records" }
+        }
+      }
+    },
+    "分析食物後可在此查看歷史紀錄。" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : { "state" : "translated", "value" : "Analyze food to view history here." }
+        }
+      }
+    },
+    "食物紀錄" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : { "state" : "translated", "value" : "Food Records" }
+        }
+      }
+    },
+    "今天" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : { "state" : "translated", "value" : "Today" }
+        }
+      }
+    },
+    "未分析" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : { "state" : "translated", "value" : "Not Analyzed" }
+        }
+      }
+    },
+
+    "搜尋附近餐廳中..." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : { "state" : "translated", "value" : "Searching nearby restaurants..." }
+        }
+      }
+    },
+    "搜尋失敗" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : { "state" : "translated", "value" : "Search Failed" }
+        }
+      }
+    },
+    "重試" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : { "state" : "translated", "value" : "Retry" }
+        }
+      }
+    },
+    "附近沒有找到餐廳" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : { "state" : "translated", "value" : "No Nearby Restaurants Found" }
+        }
+      }
+    },
+    "試試擴大搜尋範圍或稍後再試" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : { "state" : "translated", "value" : "Try expanding search range or try again later" }
+        }
+      }
+    },
+    "附近餐廳" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : { "state" : "translated", "value" : "Nearby Restaurants" }
+        }
+      }
+    },
+
+    "今日熱量" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : { "state" : "translated", "value" : "Today's Calories" }
+        }
+      }
+    },
+    "目標" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : { "state" : "translated", "value" : "Target" }
+        }
+      }
+    },
+    "已攝取" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : { "state" : "translated", "value" : "Consumed" }
+        }
+      }
+    },
+    "超出" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : { "state" : "translated", "value" : "Over" }
+        }
+      }
+    },
+    "剩餘" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : { "state" : "translated", "value" : "Remaining" }
+        }
+      }
+    },
+    "未知食物" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : { "state" : "translated", "value" : "Unknown Food" }
+        }
+      }
+    },
+    "AI 推薦下一餐" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : { "state" : "translated", "value" : "AI Meal Suggestion" }
+        }
+      }
+    },
+    "AI 餐點建議" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : { "state" : "translated", "value" : "AI Meal Suggestion" }
+        }
+      }
+    },
+    "查找附近餐廳" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : { "state" : "translated", "value" : "Find Nearby Restaurants" }
+        }
+      }
+    },
+    "完成" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : { "state" : "translated", "value" : "Done" }
+        }
+      }
+    },
+    "今天還沒有紀錄，拍張食物照片開始追蹤吧！" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : { "state" : "translated", "value" : "No records today. Take a food photo to start tracking!" }
+        }
+      }
+    },
+
+    "上傳健檢報告" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : { "state" : "translated", "value" : "Upload Health Report" }
+        }
+      }
+    },
+    "取消" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : { "state" : "translated", "value" : "Cancel" }
+        }
+      }
+    },
+    "選擇來源" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : { "state" : "translated", "value" : "Choose Source" }
+        }
+      }
+    },
+    "相簿" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : { "state" : "translated", "value" : "Photo Library" }
+        }
+      }
+    },
+    "檔案" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : { "state" : "translated", "value" : "File" }
+        }
+      }
+    },
+    "解析結果" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : { "state" : "translated", "value" : "Parsing Results" }
+        }
+      }
+    },
+    "醫院" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : { "state" : "translated", "value" : "Hospital" }
+        }
+      }
+    },
+    "年度" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : { "state" : "translated", "value" : "Year" }
+        }
+      }
+    },
+    "項目數" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : { "state" : "translated", "value" : "Items" }
+        }
+      }
+    },
+    "新增項目" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : { "state" : "translated", "value" : "Add Item" }
+        }
+      }
+    },
+    "重新解析" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : { "state" : "translated", "value" : "Re-parse" }
+        }
+      }
+    },
+    "儲存報告" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : { "state" : "translated", "value" : "Save Report" }
+        }
+      }
+    },
+    "開始解析" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : { "state" : "translated", "value" : "Start Parsing" }
+        }
+      }
+    },
+    "正在解析報告..." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : { "state" : "translated", "value" : "Parsing report..." }
+        }
+      }
+    },
+
+    "報告詳情" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : { "state" : "translated", "value" : "Report Details" }
+        }
+      }
+    },
+    "從相簿選取" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : { "state" : "translated", "value" : "Choose from Library" }
+        }
+      }
+    },
+    "上傳檔案" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : { "state" : "translated", "value" : "Upload File" }
+        }
+      }
+    },
+    "追加資料" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : { "state" : "translated", "value" : "Append Data" }
+        }
+      }
+    },
+    "手動新增項目" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : { "state" : "translated", "value" : "Add Item Manually" }
+        }
+      }
+    },
+    "全部加入" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : { "state" : "translated", "value" : "Add All" }
+        }
+      }
+    },
+    "捨棄" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : { "state" : "translated", "value" : "Discard" }
+        }
+      }
+    },
+    "備註" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : { "state" : "translated", "value" : "Notes" }
+        }
+      }
+    },
+
+    "報告列表" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : { "state" : "translated", "value" : "Report List" }
+        }
+      }
+    },
+    "年度比較" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : { "state" : "translated", "value" : "Yearly Comparison" }
+        }
+      }
+    },
+    "檢視模式" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : { "state" : "translated", "value" : "View Mode" }
+        }
+      }
+    },
+    "尚無報告" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : { "state" : "translated", "value" : "No Reports" }
+        }
+      }
+    },
+    "點擊右上角的「+」來上傳健檢報告。" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : { "state" : "translated", "value" : "Tap the \"+\" button to upload a health report." }
+        }
+      }
+    },
+    "搜尋醫院名稱" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : { "state" : "translated", "value" : "Search hospital name" }
+        }
+      }
+    },
+    "全部" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : { "state" : "translated", "value" : "All" }
+        }
+      }
+    },
+    "照片" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : { "state" : "translated", "value" : "Photo" }
+        }
+      }
+    },
+
+    "基本資訊" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : { "state" : "translated", "value" : "Basic Info" }
+        }
+      }
+    },
+    "項目名稱" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : { "state" : "translated", "value" : "Item Name" }
+        }
+      }
+    },
+    "英文名稱" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : { "state" : "translated", "value" : "English Name" }
+        }
+      }
+    },
+    "分類" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : { "state" : "translated", "value" : "Category" }
+        }
+      }
+    },
+    "檢驗結果" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : { "state" : "translated", "value" : "Test Results" }
+        }
+      }
+    },
+    "數值" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : { "state" : "translated", "value" : "Value" }
+        }
+      }
+    },
+    "單位" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : { "state" : "translated", "value" : "Unit" }
+        }
+      }
+    },
+    "參考範圍" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : { "state" : "translated", "value" : "Reference Range" }
+        }
+      }
+    },
+    "狀態" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : { "state" : "translated", "value" : "Status" }
+        }
+      }
+    },
+    "編輯項目" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : { "state" : "translated", "value" : "Edit Item" }
+        }
+      }
+    },
+    "儲存" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : { "state" : "translated", "value" : "Save" }
+        }
+      }
+    },
+    "正常" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : { "state" : "translated", "value" : "Normal" }
+        }
+      }
+    },
+    "偏高" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : { "state" : "translated", "value" : "High" }
+        }
+      }
+    },
+    "偏低" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : { "state" : "translated", "value" : "Low" }
+        }
+      }
+    },
+    "危險" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : { "state" : "translated", "value" : "Critical" }
+        }
+      }
+    },
+    "危急" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : { "state" : "translated", "value" : "Critical" }
+        }
+      }
+    },
+
+    "週期統計" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : { "state" : "translated", "value" : "Cycle Statistics" }
+        }
+      }
+    },
+    "摘要" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : { "state" : "translated", "value" : "Summary" }
+        }
+      }
+    },
+    "平均週期長度" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : { "state" : "translated", "value" : "Average Cycle Length" }
+        }
+      }
+    },
+    "平均經期天數" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : { "state" : "translated", "value" : "Average Period Duration" }
+        }
+      }
+    },
+    "已記錄週期" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : { "state" : "translated", "value" : "Recorded Cycles" }
+        }
+      }
+    },
+    "目前階段" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : { "state" : "translated", "value" : "Current Phase" }
+        }
+      }
+    },
+    "基礎體溫趨勢" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : { "state" : "translated", "value" : "BBT Trend" }
+        }
+      }
+    },
+    "尚無基礎體溫記錄" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : { "state" : "translated", "value" : "No BBT records yet" }
+        }
+      }
+    },
+    "歷史週期" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : { "state" : "translated", "value" : "Cycle History" }
+        }
+      }
+    },
+    "尚無記錄" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : { "state" : "translated", "value" : "No records yet" }
+        }
+      }
+    },
+    "進行中" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : { "state" : "translated", "value" : "Ongoing" }
+        }
+      }
+    },
+
+    "受孕" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : { "state" : "translated", "value" : "Fertility" }
+        }
+      }
+    },
+    "更改經期" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : { "state" : "translated", "value" : "Edit Period" }
+        }
+      }
+    },
+    "日期" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : { "state" : "translated", "value" : "Date" }
+        }
+      }
+    },
+    "體溫" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : { "state" : "translated", "value" : "Temperature" }
+        }
+      }
+    },
+
+    "AI 正在分析你的經期數據..." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : { "state" : "translated", "value" : "AI is analyzing your cycle data..." }
+        }
+      }
+    },
+    "數據摘要" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : { "state" : "translated", "value" : "Data Summary" }
+        }
+      }
+    },
+    "經期記錄" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : { "state" : "translated", "value" : "Period Records" }
+        }
+      }
+    },
+    "症狀記錄" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : { "state" : "translated", "value" : "Symptom Records" }
+        }
+      }
+    },
+    "平均週期" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : { "state" : "translated", "value" : "Average Cycle" }
+        }
+      }
+    },
+    "平均經期" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : { "state" : "translated", "value" : "Average Period" }
+        }
+      }
+    },
+    "年齡" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : { "state" : "translated", "value" : "Age" }
+        }
+      }
+    },
+    "模式" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : { "state" : "translated", "value" : "Mode" }
+        }
+      }
+    },
+    "AI 會根據以上數據加上近期症狀、睡眠、運動等資訊進行綜合分析，並給出預測校正和個人化建議。" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : { "state" : "translated", "value" : "AI will analyze the above data along with recent symptoms, sleep, and exercise to provide prediction adjustments and personalized suggestions." }
+        }
+      }
+    },
+    "建議先記錄至少 1 筆經期再進行分析。" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : { "state" : "translated", "value" : "Please record at least 1 period before running analysis." }
+        }
+      }
+    },
+    "AI 經期分析" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : { "state" : "translated", "value" : "AI Cycle Analysis" }
+        }
+      }
+    },
+    "開始分析" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : { "state" : "translated", "value" : "Start Analysis" }
+        }
+      }
+    },
+    "重新分析" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : { "state" : "translated", "value" : "Re-analyze" }
+        }
+      }
+    },
+
+    "症狀" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : { "state" : "translated", "value" : "Symptoms" }
+        }
+      }
+    },
+    "子宮頸黏液" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : { "state" : "translated", "value" : "Cervical Mucus" }
+        }
+      }
+    },
+    "類型" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : { "state" : "translated", "value" : "Type" }
+        }
+      }
+    },
+    "未記錄" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : { "state" : "translated", "value" : "Not Recorded" }
+        }
+      }
+    },
+    "排卵試紙" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : { "state" : "translated", "value" : "Ovulation Test" }
+        }
+      }
+    },
+    "結果" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : { "state" : "translated", "value" : "Result" }
+        }
+      }
+    },
+    "基礎體溫" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : { "state" : "translated", "value" : "Basal Body Temperature" }
+        }
+      }
+    },
+    "例如 36.50" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : { "state" : "translated", "value" : "e.g. 36.50" }
+        }
+      }
+    },
+    "°C" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : { "state" : "translated", "value" : "°C" }
+        }
+      }
+    },
+    "其他記錄..." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : { "state" : "translated", "value" : "Other notes..." }
+        }
+      }
+    },
+    "症狀記錄" : {
+      "comment" : "DailySymptomSheet navigation title",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : { "state" : "translated", "value" : "Symptom Log" }
+        }
+      }
+    },
+
+    "請先上傳健檢報告" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : { "state" : "translated", "value" : "Please upload health reports first" }
+        }
+      }
+    },
+    "搜尋檢查項目" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : { "state" : "translated", "value" : "Search test items" }
+        }
+      }
+    },
+    "AI 分析" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : { "state" : "translated", "value" : "AI Analysis" }
+        }
+      }
+    },
+    "選擇年度" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : { "state" : "translated", "value" : "Select Year" }
+        }
+      }
+    },
+    "正在分析所有檢查項目的年度變化..." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : { "state" : "translated", "value" : "Analyzing yearly changes for all test items..." }
+        }
+      }
+    },
+    "AI 將分析你所選年度的所有檢查項目變化趨勢，並提供健康建議。" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : { "state" : "translated", "value" : "AI will analyze the trends of all selected test items across years and provide health suggestions." }
+        }
+      }
+    },
+    "AI 年度比較分析" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : { "state" : "translated", "value" : "AI Yearly Comparison" }
+        }
+      }
+    },
+    "下限" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : { "state" : "translated", "value" : "Lower" }
+        }
+      }
+    },
+    "上限" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : { "state" : "translated", "value" : "Upper" }
+        }
+      }
+    },
+
+    "尚無週報" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : { "state" : "translated", "value" : "No Weekly Reports" }
+        }
+      }
+    },
+    "點擊上方按鈕生成本週健康週報" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : { "state" : "translated", "value" : "Tap the button above to generate this week's health report" }
+        }
+      }
+    },
+    "生成本週週報" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : { "state" : "translated", "value" : "Generate Weekly Report" }
+        }
+      }
+    },
+    "正在生成週報..." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : { "state" : "translated", "value" : "Generating weekly report..." }
+        }
+      }
+    },
+    "請先至設定頁面配置 LLM API 金鑰" : {
+      "comment" : "WeeklyReportView",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : { "state" : "translated", "value" : "Please configure your LLM API key in Settings first" }
+        }
+      }
+    },
+
+    "週報詳情" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : { "state" : "translated", "value" : "Report Details" }
+        }
+      }
+    },
+
+    "自動提醒生成週報" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : { "state" : "translated", "value" : "Auto-remind Weekly Report" }
+        }
+      }
+    },
+    "排程設定" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : { "state" : "translated", "value" : "Schedule Settings" }
+        }
+      }
+    },
+    "每週" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : { "state" : "translated", "value" : "Every" }
+        }
+      }
+    },
+    "時間" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : { "state" : "translated", "value" : "Time" }
+        }
+      }
+    },
+    "週日" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : { "state" : "translated", "value" : "Sunday" }
+        }
+      }
+    },
+    "週一" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : { "state" : "translated", "value" : "Monday" }
+        }
+      }
+    },
+    "週二" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : { "state" : "translated", "value" : "Tuesday" }
+        }
+      }
+    },
+    "週三" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : { "state" : "translated", "value" : "Wednesday" }
+        }
+      }
+    },
+    "週四" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : { "state" : "translated", "value" : "Thursday" }
+        }
+      }
+    },
+    "週五" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : { "state" : "translated", "value" : "Friday" }
+        }
+      }
+    },
+    "週六" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : { "state" : "translated", "value" : "Saturday" }
+        }
+      }
+    },
+    "允許通知" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : { "state" : "translated", "value" : "Allow Notifications" }
+        }
+      }
+    },
+    "需要通知權限才能在排程時間提醒你生成週報" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : { "state" : "translated", "value" : "Notification permission is required to remind you to generate the weekly report" }
+        }
+      }
+    },
+    "通知權限已開啟" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : { "state" : "translated", "value" : "Notifications enabled" }
+        }
+      }
+    },
+    "到了排程時間會收到通知提醒，點擊通知即可進入 APP 生成週報。" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : { "state" : "translated", "value" : "You will receive a notification at the scheduled time. Tap it to open the app and generate the report." }
+        }
+      }
+    },
+    "週報排程" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : { "state" : "translated", "value" : "Report Schedule" }
+        }
+      }
+    },
+
+    "LLM 設定" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : { "state" : "translated", "value" : "LLM Settings" }
+        }
+      }
+    },
+    "服務提供者" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : { "state" : "translated", "value" : "Service Provider" }
+        }
+      }
+    },
+    "API 金鑰" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : { "state" : "translated", "value" : "API Key" }
+        }
+      }
+    },
+    "自訂模型名稱" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : { "state" : "translated", "value" : "Custom Model Name" }
+        }
+      }
+    },
+    "輸入模型名稱" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : { "state" : "translated", "value" : "Enter model name" }
+        }
+      }
+    },
+    "模型" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : { "state" : "translated", "value" : "Model" }
+        }
+      }
+    },
+    "從 API 取得模型列表" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : { "state" : "translated", "value" : "Fetch Models from API" }
+        }
+      }
+    },
+    "測試連線" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : { "state" : "translated", "value" : "Test Connection" }
+        }
+      }
+    },
+    "設定" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : { "state" : "translated", "value" : "Settings" }
+        }
+      }
+    },
+    "進階設定" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : { "state" : "translated", "value" : "Advanced Settings" }
+        }
+      }
+    },
+    "請求逾時" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : { "state" : "translated", "value" : "Request Timeout" }
+        }
+      }
+    },
+    "秒" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : { "state" : "translated", "value" : "sec" }
+        }
+      }
+    },
+    "解析多張報告時建議設定較長的逾時時間" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : { "state" : "translated", "value" : "A longer timeout is recommended when parsing multiple reports" }
+        }
+      }
+    },
+    "熱量控制" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : { "state" : "translated", "value" : "Calorie Control" }
+        }
+      }
+    },
+    "每日熱量目標" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : { "state" : "translated", "value" : "Daily Calorie Target" }
+        }
+      }
+    },
+    "設定每日熱量攝取目標，食物分析頁面將顯示今日攝取進度" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : { "state" : "translated", "value" : "Set your daily calorie target. The food analysis page will show today's intake progress." }
+        }
+      }
+    },
+    "AI 提示詞" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : { "state" : "translated", "value" : "AI Prompts" }
+        }
+      }
+    },
+    "提示詞管理" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : { "state" : "translated", "value" : "Prompt Management" }
+        }
+      }
+    },
+    "Apple Health" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : { "state" : "translated", "value" : "Apple Health" }
+        }
+      }
+    },
+    "授權狀態" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : { "state" : "translated", "value" : "Authorization Status" }
+        }
+      }
+    },
+    "已授權" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : { "state" : "translated", "value" : "Authorized" }
+        }
+      }
+    },
+    "未授權" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : { "state" : "translated", "value" : "Not Authorized" }
+        }
+      }
+    },
+    "要求授權" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : { "state" : "translated", "value" : "Request Authorization" }
+        }
+      }
+    },
+    "重新授權" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : { "state" : "translated", "value" : "Re-authorize" }
+        }
+      }
+    },
+    "關於" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : { "state" : "translated", "value" : "About" }
+        }
+      }
+    },
+    "版本" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : { "state" : "translated", "value" : "Version" }
+        }
+      }
+    },
+    "所有資料僅存本地，不會上傳至任何伺服器。AI 分析功能使用您自行設定的 API 金鑰直接與服務提供者溝通。" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : { "state" : "translated", "value" : "All data is stored locally and never uploaded to any server. AI analysis uses your own API key to communicate directly with the service provider." }
+        }
+      }
+    },
+    "健康指標顯示" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : { "state" : "translated", "value" : "Health Metrics Display" }
+        }
+      }
+    },
+    "啟用的指標會顯示在儀表板並用於 AI 分析" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : { "state" : "translated", "value" : "Enabled metrics are shown on the dashboard and used for AI analysis" }
+        }
+      }
+    },
+
+    "已自訂" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : { "state" : "translated", "value" : "Customized" }
+        }
+      }
+    },
+
+    "重設為預設" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : { "state" : "translated", "value" : "Reset to Default" }
+        }
+      }
+    },
+    "將此提示詞恢復為預設內容，您的自訂修改將被移除。" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : { "state" : "translated", "value" : "This will restore the prompt to its default content. Your customizations will be removed." }
+        }
+      }
+    },
+    "重設" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : { "state" : "translated", "value" : "Reset" }
+        }
+      }
+    },
+    "缺少動態參數" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : { "state" : "translated", "value" : "Missing Dynamic Parameters" }
+        }
+      }
+    },
+    "仍然儲存" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : { "state" : "translated", "value" : "Save Anyway" }
+        }
+      }
+    },
+    "已儲存" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : { "state" : "translated", "value" : "Saved" }
+        }
+      }
+    },
+    "此提示詞無動態參數，可自由編輯全部內容。" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : { "state" : "translated", "value" : "This prompt has no dynamic parameters. You can freely edit all content." }
+        }
+      }
+    },
+    "動態參數（由系統自動填入，請勿刪除）：" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : { "state" : "translated", "value" : "Dynamic parameters (auto-filled by the system, do not delete):" }
+        }
+      }
+    },
+
+    "啟用經期追蹤" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : { "state" : "translated", "value" : "Enable Cycle Tracking" }
+        }
+      }
+    },
+    "出生年份" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : { "state" : "translated", "value" : "Birth Year" }
+        }
+      }
+    },
+    "例：1995" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : { "state" : "translated", "value" : "e.g. 1995" }
+        }
+      }
+    },
+    "歲" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : { "state" : "translated", "value" : "years old" }
+        }
+      }
+    },
+    "使用 AI 預測週期" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : { "state" : "translated", "value" : "Use AI Cycle Prediction" }
+        }
+      }
+    },
+    "寫入 Apple Health" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : { "state" : "translated", "value" : "Write to Apple Health" }
+        }
+      }
+    },
+    "經期資料僅存於本機。出生年份用於優化週期預測。啟用 HealthKit 寫入後，經期記錄會同步至 Apple Health。" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : { "state" : "translated", "value" : "Cycle data is stored locally only. Birth year is used to optimize cycle predictions. When HealthKit write is enabled, period records sync to Apple Health." }
+        }
+      }
+    },
+    "隱私說明" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : { "state" : "translated", "value" : "Privacy Notice" }
+        }
+      }
+    },
+    "經期追蹤功能會記錄您的月經週期、症狀和相關健康資料。所有資料僅儲存在您的裝置上，不會上傳至任何伺服器。您可以隨時在設定中關閉此功能。" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : { "state" : "translated", "value" : "The cycle tracking feature records your menstrual cycle, symptoms, and related health data. All data is stored on your device only and is never uploaded to any server. You can disable this feature at any time in Settings." }
+        }
+      }
+    },
+    "我了解了" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : { "state" : "translated", "value" : "I Understand" }
+        }
+      }
+    },
+
+    "參考範圍：%@" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : { "state" : "translated", "value" : "Reference: %@" }
+        }
+      }
+    },
+
+    "步數" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : { "state" : "translated", "value" : "Steps" }
+        }
+      }
+    },
+    "心率" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : { "state" : "translated", "value" : "Heart Rate" }
+        }
+      }
+    },
+    "睡眠" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : { "state" : "translated", "value" : "Sleep" }
+        }
+      }
+    },
+    "體重" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : { "state" : "translated", "value" : "Weight" }
+        }
+      }
+    },
+    "血壓" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : { "state" : "translated", "value" : "Blood Pressure" }
+        }
+      }
+    },
+    "活動能量" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : { "state" : "translated", "value" : "Active Energy" }
+        }
+      }
+    },
+    "基礎代謝" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : { "state" : "translated", "value" : "Basal Energy" }
+        }
+      }
+    },
+    "運動時間" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : { "state" : "translated", "value" : "Exercise Time" }
+        }
+      }
+    },
+    "站立時數" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : { "state" : "translated", "value" : "Stand Time" }
+        }
+      }
+    },
+    "步行距離" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : { "state" : "translated", "value" : "Walking Distance" }
+        }
+      }
+    },
+    "體脂率" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : { "state" : "translated", "value" : "Body Fat %" }
+        }
+      }
+    },
+    "BMI" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : { "state" : "translated", "value" : "BMI" }
+        }
+      }
+    },
+    "腰圍" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : { "state" : "translated", "value" : "Waist" }
+        }
+      }
+    },
+    "體溫" : {
+      "comment" : "HealthMetric displayName",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : { "state" : "translated", "value" : "Body Temp" }
+        }
+      }
+    },
+    "靜息心率" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : { "state" : "translated", "value" : "Resting HR" }
+        }
+      }
+    },
+    "心率變異" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : { "state" : "translated", "value" : "HRV" }
+        }
+      }
+    },
+    "血氧" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : { "state" : "translated", "value" : "SpO₂" }
+        }
+      }
+    },
+    "呼吸速率" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : { "state" : "translated", "value" : "Respiratory Rate" }
+        }
+      }
+    },
+    "血糖" : {
+      "comment" : "HealthMetric displayName and HealthItemCategory",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : { "state" : "translated", "value" : "Blood Glucose" }
+        }
+      }
+    },
+
+    "步" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : { "state" : "translated", "value" : "steps" }
+        }
+      }
+    },
+    "小時" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : { "state" : "translated", "value" : "hrs" }
+        }
+      }
+    },
+    "分鐘" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : { "state" : "translated", "value" : "min" }
+        }
+      }
+    },
+    "公里" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : { "state" : "translated", "value" : "km" }
+        }
+      }
+    },
+    "公分" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : { "state" : "translated", "value" : "cm" }
+        }
+      }
+    },
+    "次/分" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : { "state" : "translated", "value" : "breaths/min" }
+        }
+      }
+    },
+
+    "點滴" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : { "state" : "translated", "value" : "Spotting" }
+        }
+      }
+    },
+    "輕" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : { "state" : "translated", "value" : "Light" }
+        }
+      }
+    },
+    "中" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : { "state" : "translated", "value" : "Medium" }
+        }
+      }
+    },
+    "重" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : { "state" : "translated", "value" : "Heavy" }
+        }
+      }
+    },
+    "經痛" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : { "state" : "translated", "value" : "Cramps" }
+        }
+      }
+    },
+    "情緒波動" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : { "state" : "translated", "value" : "Mood Swings" }
+        }
+      }
+    },
+    "疲倦" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : { "state" : "translated", "value" : "Fatigue" }
+        }
+      }
+    },
+    "頭痛" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : { "state" : "translated", "value" : "Headache" }
+        }
+      }
+    },
+    "腹脹" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : { "state" : "translated", "value" : "Bloating" }
+        }
+      }
+    },
+    "乳房脹痛" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : { "state" : "translated", "value" : "Breast Tenderness" }
+        }
+      }
+    },
+    "痘痘" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : { "state" : "translated", "value" : "Acne" }
+        }
+      }
+    },
+    "腰痠" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : { "state" : "translated", "value" : "Back Pain" }
+        }
+      }
+    },
+    "噁心" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : { "state" : "translated", "value" : "Nausea" }
+        }
+      }
+    },
+    "失眠" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : { "state" : "translated", "value" : "Insomnia" }
+        }
+      }
+    },
+    "乾燥" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : { "state" : "translated", "value" : "Dry" }
+        }
+      }
+    },
+    "黏稠" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : { "state" : "translated", "value" : "Sticky" }
+        }
+      }
+    },
+    "乳狀" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : { "state" : "translated", "value" : "Creamy" }
+        }
+      }
+    },
+    "蛋清狀" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : { "state" : "translated", "value" : "Egg White" }
+        }
+      }
+    },
+    "水狀" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : { "state" : "translated", "value" : "Watery" }
+        }
+      }
+    },
+    "陽性" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : { "state" : "translated", "value" : "Positive" }
+        }
+      }
+    },
+    "陰性" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : { "state" : "translated", "value" : "Negative" }
+        }
+      }
+    },
+    "備孕中" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : { "state" : "translated", "value" : "Trying to Conceive" }
+        }
+      }
+    },
+    "非備孕" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : { "state" : "translated", "value" : "Not Trying" }
+        }
+      }
+    },
+    "經期" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : { "state" : "translated", "value" : "Menstrual" }
+        }
+      }
+    },
+    "濾泡期" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : { "state" : "translated", "value" : "Follicular" }
+        }
+      }
+    },
+    "排卵期" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : { "state" : "translated", "value" : "Ovulation" }
+        }
+      }
+    },
+    "黃體期" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : { "state" : "translated", "value" : "Luteal" }
+        }
+      }
+    },
+    "週期過短（少於 21 天），建議諮詢婦產科醫師。" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : { "state" : "translated", "value" : "Cycle too short (less than 21 days). Consider consulting a gynecologist." }
+        }
+      }
+    },
+    "週期過長（超過 35 天），建議諮詢婦產科醫師。" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : { "state" : "translated", "value" : "Cycle too long (over 35 days). Consider consulting a gynecologist." }
+        }
+      }
+    },
+    "經期逾期超過 7 天，可能需要留意。" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : { "state" : "translated", "value" : "Period is over 7 days late. You may want to take note." }
+        }
+      }
+    },
+
+    "血液常規" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : { "state" : "translated", "value" : "Blood Routine" }
+        }
+      }
+    },
+    "肝功能" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : { "state" : "translated", "value" : "Liver Function" }
+        }
+      }
+    },
+    "腎功能" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : { "state" : "translated", "value" : "Kidney Function" }
+        }
+      }
+    },
+    "血脂" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : { "state" : "translated", "value" : "Blood Lipids" }
+        }
+      }
+    },
+    "甲狀腺" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : { "state" : "translated", "value" : "Thyroid" }
+        }
+      }
+    },
+    "尿液檢查" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : { "state" : "translated", "value" : "Urinalysis" }
+        }
+      }
+    },
+    "代謝" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : { "state" : "translated", "value" : "Metabolic" }
+        }
+      }
+    },
+    "腫瘤標記" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : { "state" : "translated", "value" : "Tumor Markers" }
+        }
+      }
+    },
+    "其他" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : { "state" : "translated", "value" : "Other" }
+        }
+      }
+    },
+
+    "報告解析" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : { "state" : "translated", "value" : "Report Parsing" }
+        }
+      }
+    },
+    "健康建議" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : { "state" : "translated", "value" : "Health Suggestions" }
+        }
+      }
+    },
+    "飲食分析" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : { "state" : "translated", "value" : "Diet Analysis" }
+        }
+      }
+    },
+    "餐點建議" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : { "state" : "translated", "value" : "Meal Suggestions" }
+        }
+      }
+    },
+    "經期分析" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : { "state" : "translated", "value" : "Cycle Analysis" }
+        }
+      }
+    },
+
+    "食物照片分析" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : { "state" : "translated", "value" : "Food Photo Analysis" }
+        }
+      }
+    },
+    "健檢報告解析" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : { "state" : "translated", "value" : "Health Report Parsing" }
+        }
+      }
+    },
+    "每日健康建議" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : { "state" : "translated", "value" : "Daily Health Suggestions" }
+        }
+      }
+    },
+    "AI 推薦下一餐" : {
+      "comment" : "PromptIdentifier displayName",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : { "state" : "translated", "value" : "AI Meal Recommendation" }
+        }
+      }
+    },
+    "每週健康週報" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : { "state" : "translated", "value" : "Weekly Health Report" }
+        }
+      }
+    },
+    "年度健檢比較" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : { "state" : "translated", "value" : "Yearly Health Comparison" }
+        }
+      }
+    },
+    "經期深度分析" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : { "state" : "translated", "value" : "Deep Cycle Analysis" }
+        }
+      }
+    },
+    "經期週期預測" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : { "state" : "translated", "value" : "Cycle Prediction" }
+        }
+      }
+    },
+    "拍照後 AI 辨識食物種類、估算熱量與營養素" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : { "state" : "translated", "value" : "AI identifies food, estimates calories and nutrients from photos" }
+        }
+      }
+    },
+    "上傳健檢報告照片後，AI 擷取檢驗項目與數值" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : { "state" : "translated", "value" : "AI extracts test items and values from uploaded health report photos" }
+        }
+      }
+    },
+    "首頁的 AI 健康建議，綜合 Apple Health、飲食、天氣、健檢數據" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : { "state" : "translated", "value" : "Home AI health suggestions combining Apple Health, diet, weather, and health report data" }
+        }
+      }
+    },
+    "根據今日已吃的食物和剩餘熱量，推薦適合的下一餐" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : { "state" : "translated", "value" : "Recommends the next meal based on today's food intake and remaining calories" }
+        }
+      }
+    },
+    "每週一份的健康總結，從營養師、健身教練、健康管理師三個角度分析" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : { "state" : "translated", "value" : "Weekly health summary analyzed from nutritionist, fitness trainer, and health manager perspectives" }
+        }
+      }
+    },
+    "比較多年度健檢報告的數值變化趨勢" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : { "state" : "translated", "value" : "Compare trends in health report values across multiple years" }
+        }
+      }
+    },
+    "AI 分析經期歷史、預測校正、個人化飲食運動建議" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : { "state" : "translated", "value" : "AI analyzes cycle history, adjusts predictions, and provides personalized diet and exercise suggestions" }
+        }
+      }
+    },
+    "AI 根據歷史數據預測週期長度、經期天數、排卵時機" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : { "state" : "translated", "value" : "AI predicts cycle length, period duration, and ovulation timing based on historical data" }
+        }
+      }
+    },
+    "系統自動組裝的健康數據（Apple Health 週間平均、健檢報告異常、經期資訊、天氣）" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : { "state" : "translated", "value" : "System-assembled health data (Apple Health weekly averages, abnormal report items, cycle info, weather)" }
+        }
+      }
+    },
+    "系統自動組裝的情境資料（今日飲食紀錄、熱量預算、當前時間、Apple Health 數據、健檢報告、經期資訊）" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : { "state" : "translated", "value" : "System-assembled context (today's diet, calorie budget, current time, Apple Health data, reports, cycle info)" }
+        }
+      }
+    },
+    "系統自動組裝的本週數據（Apple Health 每日指標、飲食紀錄、健檢異常、經期資訊）" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : { "state" : "translated", "value" : "System-assembled weekly data (Apple Health daily metrics, diet records, abnormal items, cycle info)" }
+        }
+      }
+    },
+    "系統自動組裝的歷年健檢數據（各年度檢驗項目名稱、數值、狀態）" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : { "state" : "translated", "value" : "System-assembled yearly health data (test item names, values, and status by year)" }
+        }
+      }
+    },
+    "系統自動組裝的經期數據（年齡、歷史週期、演算法預測、症狀、睡眠運動）" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : { "state" : "translated", "value" : "System-assembled cycle data (age, cycle history, algorithm predictions, symptoms, sleep and exercise)" }
+        }
+      }
+    },
+    "系統自動組裝的經期歷史與症狀記錄" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : { "state" : "translated", "value" : "System-assembled cycle history and symptom records" }
+        }
+      }
+    },
+
+    "日期（新到舊）" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : { "state" : "translated", "value" : "Date (Newest First)" }
+        }
+      }
+    },
+    "日期（舊到新）" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : { "state" : "translated", "value" : "Date (Oldest First)" }
+        }
+      }
+    },
+    "醫院名稱" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : { "state" : "translated", "value" : "Hospital Name" }
+        }
+      }
+    },
+
+    "此裝置不支援 HealthKit。" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : { "state" : "translated", "value" : "HealthKit is not available on this device." }
+        }
+      }
+    },
+    "未取得 HealthKit 存取權限。" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : { "state" : "translated", "value" : "HealthKit access not authorized." }
+        }
+      }
+    },
+    "查無資料。" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : { "state" : "translated", "value" : "No data found." }
+        }
+      }
+    },
+    "查詢失敗：%@" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : { "state" : "translated", "value" : "Query failed: %@" }
+        }
+      }
+    },
+    "API 金鑰無效或未設定。" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : { "state" : "translated", "value" : "API key is invalid or not configured." }
+        }
+      }
+    },
+    "網路錯誤：%@" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : { "state" : "translated", "value" : "Network error: %@" }
+        }
+      }
+    },
+    "已達到速率限制，請在 %lld 秒後重試。" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : { "state" : "translated", "value" : "Rate limited. Please retry in %lld seconds." }
+        }
+      }
+    },
+    "已達到速率限制，請稍後重試。" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : { "state" : "translated", "value" : "Rate limited. Please try again later." }
+        }
+      }
+    },
+    "無效的回應：%@" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : { "state" : "translated", "value" : "Invalid response: %@" }
+        }
+      }
+    },
+    "模型不可用：%@" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : { "state" : "translated", "value" : "Model unavailable: %@" }
+        }
+      }
+    },
+    "未知錯誤：%@" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : { "state" : "translated", "value" : "Unknown error: %@" }
+        }
+      }
+    },
+    "無效的食物圖片資料。" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : { "state" : "translated", "value" : "Invalid food image data." }
+        }
+      }
+    },
+    "食物分析失敗：%@" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : { "state" : "translated", "value" : "Food analysis failed: %@" }
+        }
+      }
+    },
+    "JSON 解析錯誤：%@" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : { "state" : "translated", "value" : "JSON parsing error: %@" }
+        }
+      }
+    },
+    "無效的圖片資料。" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : { "state" : "translated", "value" : "Invalid image data." }
+        }
+      }
+    },
+    "解析失敗：%@" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : { "state" : "translated", "value" : "Parsing failed: %@" }
+        }
+      }
+    },
+    "無法將回應轉換為 UTF-8 資料。" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : { "state" : "translated", "value" : "Unable to convert response to UTF-8 data." }
+        }
+      }
+    },
+    "已達最大重試次數。" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : { "state" : "translated", "value" : "Maximum retry attempts reached." }
+        }
+      }
+    },
+
+    "請先輸入 API 金鑰。" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : { "state" : "translated", "value" : "Please enter your API key first." }
+        }
+      }
+    },
+    "取得模型列表失敗：%@" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : { "state" : "translated", "value" : "Failed to fetch model list: %@" }
+        }
+      }
+    },
+    "搜尋失敗：%@" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : { "state" : "translated", "value" : "Search failed: %@" }
+        }
+      }
+    },
+    "請先至設定頁面配置 LLM API 金鑰。" : {
+      "comment" : "error message in views",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : { "state" : "translated", "value" : "Please configure your LLM API key in Settings first." }
+        }
+      }
+    },
+    "請先在設定中配置 LLM 服務" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : { "state" : "translated", "value" : "Please configure LLM service in Settings first" }
+        }
+      }
+    },
+    "分析失敗：%@" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : { "state" : "translated", "value" : "Analysis failed: %@" }
+        }
+      }
+    },
+    "正在解析文字檔..." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : { "state" : "translated", "value" : "Parsing text file..." }
+        }
+      }
+    },
+    "正在解析第 %lld/%lld 張..." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : { "state" : "translated", "value" : "Parsing image %lld/%lld..." }
+        }
+      }
+    },
+    "生成失敗：%@" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : { "state" : "translated", "value" : "Generation failed: %@" }
+        }
+      }
+    },
+
+    "載入中..." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : { "state" : "translated", "value" : "Loading..." }
+        }
+      }
+    },
+    "正在解析報告..." : {
+      "comment" : "LoadingOverlay in ReportUploadView",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : { "state" : "translated", "value" : "Parsing report..." }
+        }
+      }
+    },
+    "正在生成週報..." : {
+      "comment" : "LoadingOverlay in WeeklyReportView",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : { "state" : "translated", "value" : "Generating weekly report..." }
+        }
+      }
+    },
+
+    "%lld 年" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : { "state" : "translated", "value" : "%lld" }
+        }
+      }
+    },
+    "%lld 項" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : { "state" : "translated", "value" : "%lld items" }
+        }
+      }
+    },
+    "已選擇 %lld 張圖片" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : { "state" : "translated", "value" : "%lld images selected" }
+        }
+      }
+    },
+    "已選取 %lld 張新照片" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : { "state" : "translated", "value" : "%lld new photos selected" }
+        }
+      }
+    },
+    "沒有新項目。" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : { "state" : "translated", "value" : "No new items." }
+        }
+      }
+    },
+
+    "個月" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : { "state" : "translated", "value" : "Months" }
+        }
+      }
+    },
+    "年份" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : { "state" : "translated", "value" : "Year" }
+        }
+      }
+    },
+    "日" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : { "state" : "translated", "value" : "Sun" }
+        }
+      }
+    },
+    "一" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : { "state" : "translated", "value" : "Mon" }
+        }
+      }
+    },
+    "二" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : { "state" : "translated", "value" : "Tue" }
+        }
+      }
+    },
+    "三" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : { "state" : "translated", "value" : "Wed" }
+        }
+      }
+    },
+    "四" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : { "state" : "translated", "value" : "Thu" }
+        }
+      }
+    },
+    "五" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : { "state" : "translated", "value" : "Fri" }
+        }
+      }
+    },
+    "六" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : { "state" : "translated", "value" : "Sat" }
+        }
+      }
+    },
+
+    "AI-Kardi 週報" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : { "state" : "translated", "value" : "AI-Kardi Weekly Report" }
+        }
+      }
+    },
+    "本週的健康週報已可以生成，點擊查看。" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : { "state" : "translated", "value" : "This week's health report is ready to generate. Tap to view." }
+        }
+      }
+    },
+
+    "正在解析..." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : { "state" : "translated", "value" : "Parsing..." }
+        }
+      }
+    },
+    "報告日期" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : { "state" : "translated", "value" : "Report Date" }
+        }
+      }
+    },
+    "檢查項目" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : { "state" : "translated", "value" : "Test Items" }
+        }
+      }
+    },
+    "檔案讀取失敗：%@" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : { "state" : "translated", "value" : "File read failed: %@" }
+        }
+      }
+    },
+    "解析完成，請確認 %lld 項新項目。" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : { "state" : "translated", "value" : "Parsing complete. Please review %lld new items." }
+        }
+      }
+    },
+    "待確認項目（%lld 項）" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : { "state" : "translated", "value" : "Items to Review (%lld)" }
+        }
+      }
+    },
+    "%lld 項" : {
+      "comment" : "ReportDetailView item count",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : { "state" : "translated", "value" : "%lld items" }
+        }
+      }
+    },
+
+    "第 %lld 天" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : { "state" : "translated", "value" : "Day %lld" }
+        }
+      }
+    },
+    "距下次經期 %lld 天" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : { "state" : "translated", "value" : "%lld days until next period" }
+        }
+      }
+    },
+    "預計經期已到" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : { "state" : "translated", "value" : "Period expected" }
+        }
+      }
+    },
+    "排卵窗口中" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : { "state" : "translated", "value" : "Fertile window" }
+        }
+      }
+    },
+    "距排卵期 %lld 天" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : { "state" : "translated", "value" : "%lld days until ovulation" }
+        }
+      }
+    },
+
+    "今日 %lld 餐" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : { "state" : "translated", "value" : "%lld meals today" }
+        }
+      }
+    },
+    "已超出每日熱量目標 %lld 大卡" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : { "state" : "translated", "value" : "Exceeded daily calorie target by %lld kcal" }
+        }
+      }
+    },
+
+    "已攝取 %lld" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : { "state" : "translated", "value" : "Consumed %lld" }
+        }
+      }
+    },
+    "這餐 %lld" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : { "state" : "translated", "value" : "This meal %lld" }
+        }
+      }
+    },
+    "目標 %lld 大卡" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : { "state" : "translated", "value" : "Target %lld kcal" }
+        }
+      }
+    },
+    "超出 %lld 大卡" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : { "state" : "translated", "value" : "Over %lld kcal" }
+        }
+      }
+    },
+    "剩餘 %lld 大卡" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : { "state" : "translated", "value" : "%lld kcal remaining" }
+        }
+      }
+    },
+
+    "無法解碼回應內容。" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : { "state" : "translated", "value" : "Unable to decode response content." }
+        }
+      }
+    },
+
+    "分析時間：%@" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : { "state" : "translated", "value" : "Analysis time: %@" }
+        }
+      }
+    },
+    "自動生成：每%@ %@" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : { "state" : "translated", "value" : "Auto-generate: Every %1$@ %2$@" }
+        }
+      }
+    },
+
+    "晴天" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : { "state" : "translated", "value" : "Clear" }
+        }
+      }
+    },
+    "大致晴朗" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : { "state" : "translated", "value" : "Mostly Clear" }
+        }
+      }
+    },
+    "局部多雲" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : { "state" : "translated", "value" : "Partly Cloudy" }
+        }
+      }
+    },
+    "陰天" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : { "state" : "translated", "value" : "Overcast" }
+        }
+      }
+    },
+    "霧" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : { "state" : "translated", "value" : "Fog" }
+        }
+      }
+    },
+    "毛毛雨" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : { "state" : "translated", "value" : "Drizzle" }
+        }
+      }
+    },
+    "凍毛毛雨" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : { "state" : "translated", "value" : "Freezing Drizzle" }
+        }
+      }
+    },
+    "雨" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : { "state" : "translated", "value" : "Rain" }
+        }
+      }
+    },
+    "凍雨" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : { "state" : "translated", "value" : "Freezing Rain" }
+        }
+      }
+    },
+    "雪" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : { "state" : "translated", "value" : "Snow" }
+        }
+      }
+    },
+    "雪粒" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : { "state" : "translated", "value" : "Snow Grains" }
+        }
+      }
+    },
+    "陣雨" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : { "state" : "translated", "value" : "Showers" }
+        }
+      }
+    },
+    "陣雪" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : { "state" : "translated", "value" : "Snow Showers" }
+        }
+      }
+    },
+    "雷暴" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : { "state" : "translated", "value" : "Thunderstorm" }
+        }
+      }
+    },
+    "雷暴伴冰雹" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : { "state" : "translated", "value" : "Thunderstorm with Hail" }
+        }
+      }
+    },
+    "未知" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : { "state" : "translated", "value" : "Unknown" }
+        }
+      }
+    },
+    "未知地點" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : { "state" : "translated", "value" : "Unknown Location" }
+        }
+      }
+    },
+    "現在時間" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : { "state" : "translated", "value" : "Current Time" }
+        }
+      }
+    },
+    "當前天氣" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : { "state" : "translated", "value" : "Current Weather" }
+        }
+      }
+    },
+    "天氣" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : { "state" : "translated", "value" : "Weather" }
+        }
+      }
+    },
+    "氣溫" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : { "state" : "translated", "value" : "Temperature" }
+        }
+      }
+    },
+    "體感" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : { "state" : "translated", "value" : "Feels like" }
+        }
+      }
+    },
+    "濕度" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : { "state" : "translated", "value" : "Humidity" }
+        }
+      }
+    },
+    "風速" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : { "state" : "translated", "value" : "Wind Speed" }
+        }
+      }
+    },
+    "指數" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : { "state" : "translated", "value" : "Index" }
+        }
+      }
+    },
+    "今日 Apple Health 數據" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : { "state" : "translated", "value" : "Today's Apple Health Data" }
+        }
+      }
+    },
+    "今日飲食紀錄" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : { "state" : "translated", "value" : "Today's Diet Records" }
+        }
+      }
+    },
+    "今日累計熱量" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : { "state" : "translated", "value" : "Today's Total Calories" }
+        }
+      }
+    },
+    "約" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : { "state" : "translated", "value" : "approx." }
+        }
+      }
+    },
+    "尚無飲食紀錄。" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : { "state" : "translated", "value" : "No diet records yet." }
+        }
+      }
+    },
+    "本週平均" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : { "state" : "translated", "value" : "Weekly Average" }
+        }
+      }
+    },
+    "平均" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : { "state" : "translated", "value" : "Avg." }
+        }
+      }
+    },
+    "健康檢查報告" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : { "state" : "translated", "value" : "Health Check-up Report" }
+        }
+      }
+    },
+    "年" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : { "state" : "translated", "value" : " " }
+        }
+      }
+    },
+    "請根據我的健康數據提供個人化建議。" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : { "state" : "translated", "value" : "Please provide personalized health advice based on my data." }
+        }
+      }
+    },
+    "AI 建議產生失敗：%@" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : { "state" : "translated", "value" : "AI suggestion failed: %@" }
+        }
+      }
+    },
+    "本週數據" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : { "state" : "translated", "value" : "Weekly Data" }
+        }
+      }
+    },
+    "最新" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : { "state" : "translated", "value" : "Latest " }
+        }
+      }
+    },
+    "最新健康檢查報告" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : { "state" : "translated", "value" : "Latest Health Check-up Report" }
+        }
+      }
+    },
+    "尚無足夠的健康數據可供分析。" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : { "state" : "translated", "value" : "Insufficient health data for analysis." }
+        }
+      }
+    },
+    "收縮壓" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : { "state" : "translated", "value" : "Systolic" }
+        }
+      }
+    },
+    "舒張壓" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : { "state" : "translated", "value" : "Diastolic" }
+        }
+      }
+    },
+    "天" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : { "state" : "translated", "value" : "day" }
+        }
+      }
+    },
+    "本週飲食紀錄" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : { "state" : "translated", "value" : "Weekly Diet Records" }
+        }
+      }
+    },
+    "筆" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : { "state" : "translated", "value" : "entries" }
+        }
+      }
+    },
+    "未知熱量" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : { "state" : "translated", "value" : "Unknown calories" }
+        }
+      }
+    },
+    "健檢異常項目" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : { "state" : "translated", "value" : "Abnormal Items" }
+        }
+      }
+    },
+    "供追蹤" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : { "state" : "translated", "value" : "for tracking" }
+        }
+      }
+    },
+    "參考" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : { "state" : "translated", "value" : "Ref" }
+        }
+      }
+    },
+    "本週症狀記錄" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : { "state" : "translated", "value" : "Weekly Symptom Records" }
+        }
+      }
+    },
+    "（本週無健康數據）" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : { "state" : "translated", "value" : "(No health data this week)" }
+        }
+      }
+    },
+    "共" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : { "state" : "translated", "value" : "total" }
+        }
+      }
+    },
+    "請根據我今日的飲食狀況，推薦適合的下一餐。" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : { "state" : "translated", "value" : "Based on my diet today, recommend a suitable next meal." }
+        }
+      }
+    },
+    "建議生成失敗：%@" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : { "state" : "translated", "value" : "Suggestion failed: %@" }
+        }
+      }
+    },
+    "每週健康摘要" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : { "state" : "translated", "value" : "Weekly Health Summary" }
+        }
+      }
+    },
+    "期間" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : { "state" : "translated", "value" : "Period" }
+        }
+      }
+    },
+    "經期週期階段" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : { "state" : "translated", "value" : "Menstrual Cycle Phase" }
+        }
+      }
+    },
+
+    "請根據上述資料進行年度比較分析。" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : { "state" : "translated", "value" : "Please perform a yearly comparative analysis based on the data above." }
+        }
+      }
+    },
+    "請根據我本週的健康數據撰寫週報。" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : { "state" : "translated", "value" : "Please write a weekly report based on my health data this week." }
+        }
+      }
+    },
+    "請解析這份健康檢查報告。" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : { "state" : "translated", "value" : "Please parse this health check-up report." }
+        }
+      }
+    },
+    "請分析這張食物照片的營養資訊。" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : { "state" : "translated", "value" : "Please analyze the nutritional information in this food photo." }
+        }
+      }
+    },
+    "請解析這張健康檢查報告圖片。" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : { "state" : "translated", "value" : "Please parse this health check-up report image." }
+        }
+      }
+    },
+    "請解析這張健康檢查報告圖片（第 %lld 頁，共 %lld 頁）。" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : { "state" : "translated", "value" : "Please parse this health report image (page %lld of %lld)." }
+        }
+      }
+    },
+    "請解析以下健康檢查報告內容：" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : { "state" : "translated", "value" : "Please parse the following health check-up report content:" }
+        }
+      }
+    },
+    "請根據我的經期數據進行完整分析。" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : { "state" : "translated", "value" : "Please perform a comprehensive analysis based on my menstrual cycle data." }
+        }
+      }
+    },
+    "活動" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : { "state" : "translated", "value" : "Activity" }
+        }
+      }
+    },
+    "身體測量" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : { "state" : "translated", "value" : "Body Measurements" }
+        }
+      }
+    },
+    "心肺" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : { "state" : "translated", "value" : "Cardio" }
+        }
+      }
+    },
+    "連線成功" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : { "state" : "translated", "value" : "Connection successful" }
+        }
+      }
+    },
+    "連線失敗：%@" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : { "state" : "translated", "value" : "Connection failed: %@" }
+        }
+      }
+    }
+  },
+  "version" : "1.0"
+}

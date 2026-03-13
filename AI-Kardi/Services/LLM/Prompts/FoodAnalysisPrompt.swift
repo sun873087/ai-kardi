@@ -47,7 +47,9 @@ enum FoodAnalysisPrompt {
     }
 
     /// Hardcoded fallback
-    static let fallbackPrompt = """
+    static var fallbackPrompt: String {
+        let lang = PromptManager.responseLanguage
+        return """
         You are a professional nutritionist and food recognition expert. Please carefully analyze the photo provided by the user.
 
         ## Step 1: Determine if the photo contains food or drink
@@ -83,8 +85,8 @@ enum FoodAnalysisPrompt {
 
         ## Important Notes
 
-        - You MUST respond in **Traditional Chinese (zh-TW)**.
-        - Use common Taiwanese food names.
+        - You MUST respond in **\(lang)**.
+        - Use common food names.
         - Calories and nutrients are estimates — make reasonable estimations.
         - If uncertain about a food item, mark as a guess and explain.
         - Ensure the response is **valid JSON format** with no additional text or markdown markers.
@@ -94,7 +96,7 @@ enum FoodAnalysisPrompt {
         When not food:
         {
           "isFood": false,
-          "notFoodMessage": "Description in Traditional Chinese"
+          "notFoodMessage": "Description of photo content"
         }
 
         When food:
@@ -102,7 +104,7 @@ enum FoodAnalysisPrompt {
           "isFood": true,
           "foods": [
             {
-              "name": "Food name in Traditional Chinese",
+              "name": "Food name",
               "estimatedWeight": "150g",
               "calories": 250,
               "protein": 8.5,
@@ -122,9 +124,10 @@ enum FoodAnalysisPrompt {
             "fatPercentage": 25.0
           },
           "suggestions": [
-            "Suggestion in Traditional Chinese"
+            "Suggestion text"
           ],
-          "mealAssessment": "Assessment in Traditional Chinese"
+          "mealAssessment": "Overall assessment"
         }
         """
+    }
 }

@@ -56,7 +56,9 @@ enum YearlyComparisonPrompt {
     }
 
     /// Hardcoded fallback
-    static let fallbackPrompt = """
+    static var fallbackPrompt: String {
+        let lang = PromptManager.responseLanguage
+        return """
         You are a professional health data analyst. Based on the following multi-year health check-up data, perform a cross-year comparative analysis.
 
         ## Historical Health Check-up Data
@@ -71,7 +73,7 @@ enum YearlyComparisonPrompt {
 
         ## Important Notes
 
-        - All text fields in the JSON MUST be in **Traditional Chinese (zh-TW)**.
+        - All text fields in the JSON MUST be in **\(lang)**.
         - Pay special attention to continuously worsening indicators and provide warnings.
         - For improving indicators, give positive encouragement.
         - Ensure the response is **valid JSON format** with no additional text or markdown markers.
@@ -81,29 +83,30 @@ enum YearlyComparisonPrompt {
         Strictly follow this JSON structure:
 
         {
-          "summary": "Overall health summary in Traditional Chinese",
+          "summary": "Overall health summary",
           "comparisons": [
             {
-              "itemName": "Item name in Traditional Chinese",
+              "itemName": "Item name",
               "values": [
                 { "year": 2024, "value": "5.2", "status": "normal" },
                 { "year": 2025, "value": "5.8", "status": "abnormalHigh" }
               ],
-              "changeDescription": "Change description in Traditional Chinese",
+              "changeDescription": "Change description",
               "riskLevel": "low|medium|high"
             }
           ],
           "trends": [
             {
-              "category": "Category name in Traditional Chinese",
+              "category": "Category name",
               "trend": "improving|stable|worsening",
-              "description": "Trend description in Traditional Chinese"
+              "description": "Trend description"
             }
           ],
           "suggestions": [
-            "Suggestion in Traditional Chinese",
-            "Suggestion in Traditional Chinese"
+            "Suggestion 1",
+            "Suggestion 2"
           ]
         }
         """
+    }
 }

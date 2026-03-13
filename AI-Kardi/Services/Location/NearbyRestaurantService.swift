@@ -57,7 +57,7 @@ final class NearbyRestaurantService: NSObject, CLLocationManagerDelegate {
 
             restaurants = allResults.sorted { $0.distance < $1.distance }
         } catch {
-            errorMessage = "搜尋失敗：\(error.localizedDescription)"
+            errorMessage = String(localized: "搜尋失敗：\(error.localizedDescription)")
         }
 
         isLoading = false

@@ -11,11 +11,11 @@ enum ReportParsingError: LocalizedError {
     var errorDescription: String? {
         switch self {
         case .invalidImageData:
-            "無效的圖片資料。"
+            String(localized: "無效的圖片資料。")
         case .parsingFailed(let detail):
-            "解析失敗：\(detail)"
+            String(localized: "解析失敗：\(detail)")
         case .invalidJSON(let detail):
-            "JSON 解析錯誤：\(detail)"
+            String(localized: "JSON 解析錯誤：\(detail)")
         }
     }
 }
@@ -105,7 +105,7 @@ final class ReportParsingService {
         let userMessage = LLMChatMessage(
             role: .user,
             content: [
-                .text("請解析這份健康檢查報告。"),
+                .text(String(localized: "請解析這份健康檢查報告。")),
                 .imageData(imageData, mimeType: "image/jpeg")
             ]
         )
