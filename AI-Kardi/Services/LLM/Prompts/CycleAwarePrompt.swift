@@ -11,39 +11,39 @@ enum CycleAwarePrompt {
         predictedOvulation: DateInterval?,
         anomalies: [CycleAnomaly]
     ) -> String {
-        var section = "\n## 經期追蹤資料\n"
+        var section = "\n## Menstrual Cycle Tracking Data\n"
 
         if let phase {
-            section += "- 目前週期階段：\(phase.displayName)\n"
+            section += "- Current cycle phase: \(phase.displayName)\n"
         }
 
-        section += "- 模式：\(fertilityMode.displayName)\n"
+        section += "- Mode: \(fertilityMode.displayName)\n"
 
         if !recentSymptoms.isEmpty {
-            let names = recentSymptoms.map(\.displayName).joined(separator: "、")
-            section += "- 近期症狀：\(names)\n"
+            let names = recentSymptoms.map(\.displayName).joined(separator: ", ")
+            section += "- Recent symptoms: \(names)\n"
         }
 
         if let bbt {
-            section += "- 基礎體溫：\(String(format: "%.2f", bbt))°C\n"
+            section += "- Basal body temperature: \(String(format: "%.2f", bbt))°C\n"
         }
 
         if let window = predictedOvulation {
             let formatter = DateFormatter()
             formatter.dateFormat = "M/d"
             formatter.locale = Locale(identifier: "zh_TW")
-            section += "- 預測排卵窗口：\(formatter.string(from: window.start)) ~ \(formatter.string(from: window.end))\n"
+            section += "- Predicted ovulation window: \(formatter.string(from: window.start)) ~ \(formatter.string(from: window.end))\n"
         }
 
         if !anomalies.isEmpty {
-            section += "- 異常警示：\n"
+            section += "- Anomaly alerts:\n"
             for anomaly in anomalies {
                 section += "  - \(anomaly.description)\n"
             }
         }
 
         if fertilityMode == .tryingToConceive {
-            section += "\n**備孕模式已啟用**：請特別關注排卵窗口、受孕時機、營養補充（如葉酸）等建議。\n"
+            section += "\n**Trying-to-conceive mode is active**: Pay special attention to ovulation window, conception timing, and nutritional supplements (e.g., folic acid).\n"
         }
 
         return section
@@ -78,70 +78,70 @@ enum CycleAwarePrompt {
         shortDf.dateFormat = "M/d"
         shortDf.locale = Locale(identifier: "zh_TW")
 
-        // 組裝資料段（contextData）
+        // Build contextData
         var contextData = """
-        ## 使用者基本資料
-        - 年齡：\(age.map { "\($0)歲" } ?? "未提供")
-        - 模式：\(fertilityMode.displayName)
+        ## User Profile
+        - Age: \(age.map { "\($0)" } ?? "Not provided")
+        - Mode: \(fertilityMode.displayName)
 
-        ## 經期歷史數據
+        ## Menstrual History
         """
 
         if cycleHistory.isEmpty {
-            contextData += "\n尚無足夠的經期記錄。\n"
+            contextData += "\nInsufficient menstrual records.\n"
         } else {
             for entry in cycleHistory {
                 let startStr = df.string(from: entry.startDate)
-                let endStr = entry.endDate.map { df.string(from: $0) } ?? "進行中"
-                let daysStr = entry.periodDays.map { "\($0)天" } ?? "--"
-                let cycleStr = entry.cycleLength.map { "\($0)天" } ?? "--"
-                contextData += "\n- \(startStr) ~ \(endStr)（經期 \(daysStr)，週期 \(cycleStr)）"
+                let endStr = entry.endDate.map { df.string(from: $0) } ?? "Ongoing"
+                let daysStr = entry.periodDays.map { "\($0) days" } ?? "--"
+                let cycleStr = entry.cycleLength.map { "\($0) days" } ?? "--"
+                contextData += "\n- \(startStr) ~ \(endStr) (period: \(daysStr), cycle: \(cycleStr))"
             }
             contextData += "\n"
         }
 
         contextData += """
 
-        ## 演算法預測結果
-        - 平均週期長度：\(avgCycleLength.map { "\(String(format: "%.1f", $0))天" } ?? "--")
-        - 平均經期天數：\(avgPeriodLength.map { "\(String(format: "%.1f", $0))天" } ?? "--")
-        - 黃體期估算：\(lutealDays.map { "\($0)天" } ?? "--")
-        - 週期規律性（標準差）：\(regularity.map { "\(String(format: "%.1f", $0))天" } ?? "資料不足")
-        - 目前週期階段：\(currentPhase?.displayName ?? "--")
-        - 目前週期第：\(dayInCycle.map { "\($0)天" } ?? "--")
-        - 預測下次經期：\(nextPeriodDate.map { df.string(from: $0) } ?? "--")
-        - 預測排卵窗口：\(ovulationWindow.map { "\(shortDf.string(from: $0.start)) ~ \(shortDf.string(from: $0.end))" } ?? "--")
-        - 排卵高峰日：\(peakDate.map { shortDf.string(from: $0) } ?? "--")
+        ## Algorithm Prediction Results
+        - Average cycle length: \(avgCycleLength.map { "\(String(format: "%.1f", $0)) days" } ?? "--")
+        - Average period duration: \(avgPeriodLength.map { "\(String(format: "%.1f", $0)) days" } ?? "--")
+        - Estimated luteal phase: \(lutealDays.map { "\($0) days" } ?? "--")
+        - Cycle regularity (std dev): \(regularity.map { "\(String(format: "%.1f", $0)) days" } ?? "Insufficient data")
+        - Current cycle phase: \(currentPhase?.displayName ?? "--")
+        - Current cycle day: \(dayInCycle.map { "\($0)" } ?? "--")
+        - Predicted next period: \(nextPeriodDate.map { df.string(from: $0) } ?? "--")
+        - Predicted ovulation window: \(ovulationWindow.map { "\(shortDf.string(from: $0.start)) ~ \(shortDf.string(from: $0.end))" } ?? "--")
+        - Ovulation peak date: \(peakDate.map { shortDf.string(from: $0) } ?? "--")
         """
 
-        contextData += "\n\n## 近期症狀記錄\n"
+        contextData += "\n\n## Recent Symptom Records\n"
         if recentSymptoms.isEmpty {
-            contextData += "無近期症狀記錄。\n"
+            contextData += "No recent symptom records.\n"
         } else {
             for entry in recentSymptoms {
                 let dateStr = shortDf.string(from: entry.date)
-                let symptomsStr = entry.symptoms.map(\.displayName).joined(separator: "、")
-                var line = "- \(dateStr)：\(symptomsStr.isEmpty ? "無症狀" : symptomsStr)"
+                let symptomsStr = entry.symptoms.map(\.displayName).joined(separator: ", ")
+                var line = "- \(dateStr): \(symptomsStr.isEmpty ? "No symptoms" : symptomsStr)"
                 if let bbt = entry.bbt {
-                    line += "（BBT: \(String(format: "%.2f", bbt))°C）"
+                    line += " (BBT: \(String(format: "%.2f", bbt))°C)"
                 }
                 if let mucus = entry.mucus {
-                    line += "（黏液: \(mucus.displayName)）"
+                    line += " (Mucus: \(mucus.displayName))"
                 }
                 contextData += line + "\n"
             }
         }
 
-        contextData += "\n## 相關健康數據\n"
-        contextData += "- 近7天平均睡眠：\(sleepAvgHours.map { "\(String(format: "%.1f", $0))小時" } ?? "無資料")\n"
-        contextData += "- 近7天平均運動：\(exerciseAvgMinutes.map { "\(String(format: "%.0f", $0))分鐘" } ?? "無資料")\n"
+        contextData += "\n## Related Health Data\n"
+        contextData += "- 7-day avg sleep: \(sleepAvgHours.map { "\(String(format: "%.1f", $0)) hours" } ?? "No data")\n"
+        contextData += "- 7-day avg exercise: \(exerciseAvgMinutes.map { "\(String(format: "%.0f", $0)) min" } ?? "No data")\n"
 
-        contextData += "\n## 異常偵測\n"
+        contextData += "\n## Anomaly Detection\n"
         if anomalies.isEmpty {
-            contextData += "未偵測到異常。\n"
+            contextData += "No anomalies detected.\n"
         } else {
             for anomaly in anomalies {
-                contextData += "- ⚠️ \(anomaly.description)\n"
+                contextData += "- \(anomaly.description)\n"
             }
         }
 
@@ -166,36 +166,36 @@ enum CycleAwarePrompt {
         shortDf.locale = Locale(identifier: "zh_TW")
 
         var contextData = """
-        ## 使用者資料
-        - 年齡：\(age.map { "\($0)歲" } ?? "未提供")
+        ## User Profile
+        - Age: \(age.map { "\($0)" } ?? "Not provided")
 
-        ## 經期歷史
+        ## Menstrual History
         """
 
         if cycleHistory.isEmpty {
-            contextData += "\n尚無經期記錄。\n"
+            contextData += "\nNo menstrual records.\n"
         } else {
             for entry in cycleHistory {
                 let startStr = df.string(from: entry.startDate)
-                let endStr = entry.endDate.map { df.string(from: $0) } ?? "進行中"
-                let daysStr = entry.periodDays.map { "\($0)天" } ?? "--"
-                let cycleStr = entry.cycleLength.map { "\($0)天" } ?? "--"
-                contextData += "\n- \(startStr) ~ \(endStr)（經期 \(daysStr)，週期 \(cycleStr)）"
+                let endStr = entry.endDate.map { df.string(from: $0) } ?? "Ongoing"
+                let daysStr = entry.periodDays.map { "\($0) days" } ?? "--"
+                let cycleStr = entry.cycleLength.map { "\($0) days" } ?? "--"
+                contextData += "\n- \(startStr) ~ \(endStr) (period: \(daysStr), cycle: \(cycleStr))"
             }
             contextData += "\n"
         }
 
         if !recentSymptoms.isEmpty {
-            contextData += "\n## 近期症狀\n"
+            contextData += "\n## Recent Symptoms\n"
             for entry in recentSymptoms {
                 let dateStr = shortDf.string(from: entry.date)
-                let symptomsStr = entry.symptoms.map(\.displayName).joined(separator: "、")
-                var line = "- \(dateStr)：\(symptomsStr.isEmpty ? "無症狀" : symptomsStr)"
+                let symptomsStr = entry.symptoms.map(\.displayName).joined(separator: ", ")
+                var line = "- \(dateStr): \(symptomsStr.isEmpty ? "No symptoms" : symptomsStr)"
                 if let bbt = entry.bbt {
-                    line += "（BBT: \(String(format: "%.2f", bbt))°C）"
+                    line += " (BBT: \(String(format: "%.2f", bbt))°C)"
                 }
                 if let mucus = entry.mucus {
-                    line += "（黏液: \(mucus.displayName)）"
+                    line += " (Mucus: \(mucus.displayName))"
                 }
                 contextData += line + "\n"
             }
@@ -215,35 +215,35 @@ enum CycleAwarePrompt {
         df.dateFormat = "M/d"
         df.locale = Locale(identifier: "zh_TW")
 
-        var section = "## 經期追蹤資料\n"
+        var section = "## Menstrual Cycle Tracking Data\n"
 
         if let phase = cycleService.currentPhase {
-            section += "- 目前週期階段：\(phase.displayName)\n"
+            section += "- Current cycle phase: \(phase.displayName)\n"
         }
         if let day = cycleService.dayInCycle {
-            section += "- 週期第 \(day) 天\n"
+            section += "- Cycle day: \(day)\n"
         }
         if let avgCycle = cycleService.averageCycleLength {
-            section += "- 平均週期長度：\(Int(avgCycle.rounded())) 天\n"
+            section += "- Average cycle length: \(Int(avgCycle.rounded())) days\n"
         }
         if let avgPeriod = cycleService.averagePeriodLength {
-            section += "- 平均經期天數：\(Int(avgPeriod.rounded())) 天\n"
+            section += "- Average period duration: \(Int(avgPeriod.rounded())) days\n"
         }
         if let nextPeriod = cycleService.predictedNextPeriod {
-            section += "- 預測下次經期：\(df.string(from: nextPeriod))\n"
+            section += "- Predicted next period: \(df.string(from: nextPeriod))\n"
         }
         if let window = cycleService.ovulationWindow {
-            section += "- 預測排卵窗口：\(df.string(from: window.start)) ~ \(df.string(from: window.end))\n"
+            section += "- Predicted ovulation window: \(df.string(from: window.start)) ~ \(df.string(from: window.end))\n"
         }
         if let age = cycleService.userAge {
-            section += "- 年齡：\(age) 歲\n"
+            section += "- Age: \(age)\n"
         }
 
-        section += "- 模式：\(MenstrualCycleSettings.fertilityMode.displayName)\n"
-        section += "- 預測來源：\(cycleService.predictionSource)\n"
+        section += "- Mode: \(MenstrualCycleSettings.fertilityMode.displayName)\n"
+        section += "- Prediction source: \(cycleService.predictionSource)\n"
 
         if !cycleService.anomalies.isEmpty {
-            section += "- 異常警示：\n"
+            section += "- Anomaly alerts:\n"
             for anomaly in cycleService.anomalies {
                 section += "  - \(anomaly.description)\n"
             }
@@ -256,74 +256,75 @@ enum CycleAwarePrompt {
 
     /// Hardcoded fallback for cycleAnalysis
     static let fallbackAnalysisPrompt = """
-        你是一位專業的婦科健康 AI 顧問，擅長分析經期數據並提供個人化建議。請根據以下完整數據進行深度分析。
+        You are a professional gynecological health AI consultant, specializing in analyzing menstrual cycle data and providing personalized advice. Perform an in-depth analysis based on the following data.
 
         {{contextData}}
 
-        ## 請進行以下分析
+        ## Please Perform the Following Analysis
 
-        ### 1. 預測校正
-        根據以上所有數據，你認為演算法的預測是否合理？如果有調整建議，請說明：
-        - 下次經期可能提前/延後幾天？原因？
-        - 排卵窗口是否需要調整？
-        - 週期長度趨勢是變長還是變短？
+        ### 1. Prediction Calibration
+        Based on all the data above, evaluate whether the algorithm's predictions are reasonable. If adjustments are needed, explain:
+        - Could the next period arrive earlier/later by how many days? Why?
+        - Does the ovulation window need adjustment?
+        - Is the cycle length trending longer or shorter?
 
-        ### 2. 週期健康評估
-        - 週期規律性評分（1-10）
-        - 目前週期階段的身體變化解讀
-        - 與同齡女性的比較參考
+        ### 2. Cycle Health Assessment
+        - Cycle regularity score (1-10)
+        - Interpretation of body changes for the current cycle phase
+        - Comparison reference with women of similar age
 
-        ### 3. 當前階段個人化建議
-        根據目前所處的階段：
-        - 飲食建議（該吃什麼、避免什麼）
-        - 運動建議（適合的運動強度和類型）
-        - 睡眠與壓力管理
-        - 營養補充建議
+        ### 3. Personalized Recommendations for Current Phase
+        Based on the current cycle phase:
+        - Diet advice (what to eat, what to avoid)
+        - Exercise advice (suitable intensity and types)
+        - Sleep and stress management
+        - Nutritional supplement recommendations
 
-        ### 4. 症狀分析
-        - 症狀是否與週期階段一致？
-        - 緩解方法
-        - 需要注意的警訊
+        ### 4. Symptom Analysis
+        - Are symptoms consistent with the cycle phase?
+        - Relief methods
+        - Warning signs to watch for
 
-        ### 5. 備孕指導（若為備孕模式）
-        - 最佳受孕時機與建議行房頻率
-        - 營養準備（葉酸、鐵質、維他命D等）
-        - 生活習慣調整建議
+        ### 5. Fertility Guidance (if in trying-to-conceive mode)
+        - Optimal conception timing and recommended frequency
+        - Nutritional preparation (folic acid, iron, vitamin D, etc.)
+        - Lifestyle adjustment recommendations
 
-        ### 6. 下個月展望
-        - 預計的重要日期提醒
-        - 提前準備建議
+        ### 6. Next Month Outlook
+        - Upcoming important date reminders
+        - Advance preparation suggestions
 
-        ## 輸出要求
-        - 必須以**繁體中文**回覆
-        - 使用 Markdown 格式，分段清晰
-        - 語氣溫暖、專業、不造成恐慌
-        - 建議要具體可執行
-        - 末尾加上免責聲明：此分析僅供參考，如有健康疑慮請諮詢專業醫師
+        ## Output Requirements
+        - You MUST respond in **Traditional Chinese (zh-TW)**
+        - Use Markdown formatting with clear sections
+        - Tone should be warm, professional, and non-alarming
+        - Recommendations should be specific and actionable
+        - End with a disclaimer: This analysis is for reference only. Please consult a medical professional if you have health concerns.
         """
 
     /// Hardcoded fallback for cyclePrediction
     static let fallbackPredictionPrompt = """
-        你是經期週期預測專家。根據以下歷史數據，預測使用者的週期參數。
+        You are a menstrual cycle prediction expert. Based on the following historical data, predict the user's cycle parameters.
 
         {{contextData}}
 
-        ## 回傳要求
-        只回傳以下 JSON 格式，不要包含其他文字：
+        ## Response Requirements
+        Return ONLY the following JSON format, with no additional text:
         {
-          "predictedCycleLength": <預測平均週期長度，數字，單位天>,
-          "predictedPeriodDays": <預測平均經期天數，數字，單位天>,
-          "predictedLutealPhase": <預測黃體期天數，整數，單位天>,
-          "confidence": <信心度 0.0-1.0>,
-          "reasoning": "<簡短說明預測依據>"
+          "predictedCycleLength": <predicted average cycle length, number, in days>,
+          "predictedPeriodDays": <predicted average period duration, number, in days>,
+          "predictedLutealPhase": <predicted luteal phase length, integer, in days>,
+          "confidence": <confidence level 0.0-1.0>,
+          "reasoning": "<brief explanation of prediction basis>"
         }
 
-        注意：
-        - predictedCycleLength 通常在 21-35 天之間
-        - predictedPeriodDays 通常在 3-7 天之間
-        - predictedLutealPhase 通常在 12-16 天之間
-        - 根據歷史趨勢、年齡、症狀綜合判斷
-        - 如果數據不足，使用合理的預設值並降低 confidence
+        Notes:
+        - predictedCycleLength is typically between 21-35 days
+        - predictedPeriodDays is typically between 3-7 days
+        - predictedLutealPhase is typically between 12-16 days
+        - Base predictions on historical trends, age, and symptoms
+        - If data is insufficient, use reasonable defaults and lower the confidence
+        - The "reasoning" field MUST be written in Traditional Chinese (zh-TW)
         """
 
     /// 經期歷史條目

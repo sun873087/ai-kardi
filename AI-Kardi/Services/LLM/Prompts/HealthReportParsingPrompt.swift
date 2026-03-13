@@ -39,55 +39,41 @@ enum HealthReportParsingPrompt {
         PromptManager.shared.template(for: .healthReportParsing)
     }
 
-    /// Hardcoded fallback（當 Bundle .txt 也不可用時）
+    /// Hardcoded fallback
     static let fallbackPrompt = """
-        你是一位專業的醫療健康報告解析助手。請仔細分析使用者提供的健康檢查報告圖片，並將所有檢驗項目擷取為結構化的 JSON 資料。
+        You are a professional medical health report parsing assistant. Please carefully analyze the health check-up report image provided by the user, and extract all test items into structured JSON data.
 
-        ## 解析規則
+        ## Parsing Rules
 
-        1. **醫院名稱**：從報告中辨識出醫療機構名稱。若無法辨識，填入 "未知"。
-        2. **報告日期**：擷取報告日期，格式為 YYYY-MM-DD。若無法辨識，填入今天的日期。
-        3. **檢驗項目**：逐一擷取每個檢驗項目的以下資訊：
-           - `itemName`：項目中文名稱
-           - `itemNameEN`：項目英文名稱或國際通用醫學縮寫（如 WBC, RBC, ALT, AST, HbA1c, TSH 等）。若報告中無英文名稱，請根據醫學知識補充縮寫。
-           - `category`：項目分類，必須為以下其中之一：
-             - `bloodRoutine`（血液常規）
-             - `liverFunction`（肝功能）
-             - `kidneyFunction`（腎功能）
-             - `bloodSugar`（血糖）
-             - `bloodLipid`（血脂）
-             - `thyroid`（甲狀腺）
-             - `urinalysis`（尿液檢查）
-             - `metabolic`（代謝）
-             - `tumor`（腫瘤標記）
-             - `other`（其他）
-           - `value`：數值型結果（若為非數值結果則填入 null）
-           - `valueString`：結果的原始字串表示
-           - `unit`：單位
-           - `referenceRange`：參考範圍（原始字串）
-           - `status`：狀態判斷，必須為以下其中之一：
-             - `normal`（正常）
-             - `abnormalHigh`（偏高）
-             - `abnormalLow`（偏低）
-             - `critical`（危急值）
+        1. **Hospital Name**: Identify the medical institution name from the report. If unrecognizable, use "Unknown".
+        2. **Report Date**: Extract the report date in YYYY-MM-DD format. If unrecognizable, use today's date.
+        3. **Test Items**: Extract the following information for each test item:
+           - `itemName`: Item name in Traditional Chinese
+           - `itemNameEN`: English name or internationally recognized medical abbreviation (e.g., WBC, RBC, ALT, AST, HbA1c, TSH). If the report lacks an English name, supplement with the appropriate abbreviation.
+           - `category`: Must be one of: `bloodRoutine`, `liverFunction`, `kidneyFunction`, `bloodSugar`, `bloodLipid`, `thyroid`, `urinalysis`, `metabolic`, `tumor`, `other`
+           - `value`: Numeric result (null if non-numeric)
+           - `valueString`: Original string representation
+           - `unit`: Unit of measurement
+           - `referenceRange`: Reference range (original string)
+           - `status`: Must be one of: `normal`, `abnormalHigh`, `abnormalLow`, `critical`
 
-        ## 注意事項
+        ## Important Notes
 
-        - 請務必以**繁體中文**回覆。
-        - 若報告中已標註異常（如箭頭、星號、H/L 標記），請據此判斷 status。
-        - 若報告未標註但數值超出參考範圍，請自行判斷 status。
-        - 請確保回傳的是**合法的 JSON 格式**，不要包含任何額外文字或 markdown 標記。
+        - The `itemName` field MUST be in **Traditional Chinese (zh-TW)**.
+        - If the report already marks abnormalities (arrows, asterisks, H/L markers), use those to determine status.
+        - If not marked but values fall outside reference range, determine status yourself.
+        - Ensure the response is **valid JSON format** with no additional text or markdown markers.
 
-        ## 回傳格式
+        ## Response Format
 
-        請嚴格按照以下 JSON 結構回傳：
+        Strictly follow this JSON structure:
 
         {
-          "hospitalName": "醫院名稱",
+          "hospitalName": "Hospital name",
           "reportDate": "YYYY-MM-DD",
           "items": [
             {
-              "itemName": "項目中文名",
+              "itemName": "Item name in Traditional Chinese",
               "itemNameEN": "English Name",
               "category": "bloodRoutine",
               "value": 5.2,

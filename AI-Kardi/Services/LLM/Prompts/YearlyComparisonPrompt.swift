@@ -37,17 +37,17 @@ enum YearlyComparisonPrompt {
     ) -> String {
         var dataSection = ""
         for report in reports {
-            dataSection += "\n### \(report.year) 年\n"
+            dataSection += "\n### Year \(report.year)\n"
             for item in report.items {
                 let statusText: String
                 switch item.status {
-                case "normal": statusText = "正常"
-                case "abnormalHigh": statusText = "偏高"
-                case "abnormalLow": statusText = "偏低"
-                case "critical": statusText = "危急"
+                case "normal": statusText = "Normal"
+                case "abnormalHigh": statusText = "High"
+                case "abnormalLow": statusText = "Low"
+                case "critical": statusText = "Critical"
                 default: statusText = item.status
                 }
-                dataSection += "- \(item.name)：\(item.value)（\(statusText)）\n"
+                dataSection += "- \(item.name): \(item.value) (\(statusText))\n"
             }
         }
 
@@ -55,54 +55,54 @@ enum YearlyComparisonPrompt {
         return PromptManager.shared.render(template, with: ["dataSection": dataSection])
     }
 
-    /// Hardcoded fallback（當 Bundle .txt 也不可用時）
+    /// Hardcoded fallback
     static let fallbackPrompt = """
-        你是一位專業的健康數據分析師。請根據以下多年度的健康檢查數據，進行跨年度比較分析。
+        You are a professional health data analyst. Based on the following multi-year health check-up data, perform a cross-year comparative analysis.
 
-        ## 歷年健康檢查數據
+        ## Historical Health Check-up Data
         {{dataSection}}
 
-        ## 分析要求
+        ## Analysis Requirements
 
-        1. **整體摘要**：用 2-3 句話總結整體健康狀況的變化趨勢。
-        2. **逐項比較**：針對每個檢驗項目，比較各年度的數值變化，說明是否有顯著改善或惡化。
-        3. **趨勢分析**：依照類別（如血脂、血糖、肝功能等）歸納整體趨勢。
-        4. **健康建議**：根據分析結果，提供具體可行的健康改善建議。
+        1. **Overall Summary**: Summarize the overall health trend in 2-3 sentences.
+        2. **Item-by-Item Comparison**: For each test item, compare values across years and explain whether there has been significant improvement or deterioration.
+        3. **Trend Analysis**: Categorize trends by category (e.g., blood lipids, blood sugar, liver function).
+        4. **Health Recommendations**: Based on the analysis, provide specific and actionable health improvement suggestions.
 
-        ## 注意事項
+        ## Important Notes
 
-        - 請務必以**繁體中文**回覆。
-        - 特別關注持續惡化的指標，並給予警示。
-        - 對於改善的指標，給予正面鼓勵。
-        - 請確保回傳的是**合法的 JSON 格式**，不要包含任何額外文字或 markdown 標記。
+        - All text fields in the JSON MUST be in **Traditional Chinese (zh-TW)**.
+        - Pay special attention to continuously worsening indicators and provide warnings.
+        - For improving indicators, give positive encouragement.
+        - Ensure the response is **valid JSON format** with no additional text or markdown markers.
 
-        ## 回傳格式
+        ## Response Format
 
-        請嚴格按照以下 JSON 結構回傳：
+        Strictly follow this JSON structure:
 
         {
-          "summary": "整體健康狀況摘要",
+          "summary": "Overall health summary in Traditional Chinese",
           "comparisons": [
             {
-              "itemName": "項目名稱",
+              "itemName": "Item name in Traditional Chinese",
               "values": [
                 { "year": 2024, "value": "5.2", "status": "normal" },
                 { "year": 2025, "value": "5.8", "status": "abnormalHigh" }
               ],
-              "changeDescription": "該項目從正常升至偏高，需注意...",
+              "changeDescription": "Change description in Traditional Chinese",
               "riskLevel": "low|medium|high"
             }
           ],
           "trends": [
             {
-              "category": "類別名稱（如血脂）",
+              "category": "Category name in Traditional Chinese",
               "trend": "improving|stable|worsening",
-              "description": "趨勢描述"
+              "description": "Trend description in Traditional Chinese"
             }
           ],
           "suggestions": [
-            "建議一：...",
-            "建議二：..."
+            "Suggestion in Traditional Chinese",
+            "Suggestion in Traditional Chinese"
           ]
         }
         """

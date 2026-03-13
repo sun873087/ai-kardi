@@ -203,7 +203,7 @@ struct CycleAIAnalysisSheet: View {
 
         Task {
             do {
-                let prompt = buildPrompt()
+                let prompt = await buildPrompt()
                 let request = LLMRequest(
                     messages: [
                         LLMChatMessage(role: .system, content: [.text(prompt)]),
@@ -241,7 +241,7 @@ struct CycleAIAnalysisSheet: View {
 
     // MARK: - Build Prompt
 
-    private func buildPrompt() -> String {
+    private func buildPrompt() async -> String {
         let engine = CyclePredictionEngine()
         let sorted = periods.sorted { $0.startDate < $1.startDate }
 
@@ -286,9 +286,25 @@ struct CycleAIAnalysisSheet: View {
         // 排卵高峰日
         let peakDate = cycleService.ovulationPeakDates.first
 
-        // 睡眠和運動（嘗試從 HealthKit 取得）
-        let sleepAvg: Double? = nil  // 由 Task 內取得較複雜，先傳 nil
-        let exerciseAvg: Double? = nil
+        // 睡眠和運動（從 HealthKit 取近 7 天平均）
+        let sevenDaysAgo = Calendar.current.date(byAdding: .day, value: -7, to: Date())!
+        let weekRange = DateInterval(start: sevenDaysAgo, end: Date())
+
+        var sleepAvg: Double?
+        if let sleepData = try? await healthKitService.fetchMetric(.sleep, for: weekRange) {
+            let valid = sleepData.filter { $0.value > 0 }
+            if !valid.isEmpty {
+                sleepAvg = valid.map(\.value).reduce(0, +) / Double(valid.count)
+            }
+        }
+
+        var exerciseAvg: Double?
+        if let exerciseData = try? await healthKitService.fetchMetric(.exerciseTime, for: weekRange) {
+            let valid = exerciseData.filter { $0.value > 0 }
+            if !valid.isEmpty {
+                exerciseAvg = valid.map(\.value).reduce(0, +) / Double(valid.count)
+            }
+        }
 
         return CycleAwarePrompt.buildFullAnalysisPrompt(
             age: cycleService.userAge,
