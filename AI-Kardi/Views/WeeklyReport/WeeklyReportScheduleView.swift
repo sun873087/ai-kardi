@@ -15,7 +15,7 @@ struct WeeklyReportSchedule {
     private static let minuteKey = "weekly_report_minute"
 
     static var current: WeeklyReportSchedule {
-        let defaults = UserDefaults.standard
+        let defaults = SyncedSettings.shared
         return WeeklyReportSchedule(
             enabled: defaults.bool(forKey: enabledKey),
             dayOfWeek: defaults.object(forKey: dayKey) as? Int ?? 1, // 預設週日
@@ -25,7 +25,7 @@ struct WeeklyReportSchedule {
     }
 
     func save() {
-        let defaults = UserDefaults.standard
+        let defaults = SyncedSettings.shared
         defaults.set(enabled, forKey: Self.enabledKey)
         defaults.set(dayOfWeek, forKey: Self.dayKey)
         defaults.set(hour, forKey: Self.hourKey)
@@ -172,7 +172,7 @@ struct WeeklyReportScheduleView: View {
         let calendar = Calendar.current
         let components = calendar.dateComponents([.hour, .minute], from: selectedTime)
 
-        var schedule = WeeklyReportSchedule(
+        let schedule = WeeklyReportSchedule(
             enabled: enabled,
             dayOfWeek: selectedDay,
             hour: components.hour ?? 20,

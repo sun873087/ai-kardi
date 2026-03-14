@@ -2,12 +2,12 @@ import SwiftData
 import Foundation
 
 @Model
-final class PeriodDayLog {
-    @Attribute(.unique) var id: UUID
-    var date: Date
-    var flowIntensityRawValue: String
+class PeriodDayLog {
+    var id: UUID = UUID()
+    var date: Date = Date()
+    var flowIntensityRawValue: String = "medium"
     var periodRecord: PeriodRecord?
-    var createdAt: Date
+    var createdAt: Date = Date()
 
     init(
         id: UUID = UUID(),

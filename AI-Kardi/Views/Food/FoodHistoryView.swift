@@ -83,7 +83,7 @@ struct FoodHistoryView: View {
     private func foodRecordRow(_ record: FoodRecord) -> some View {
         HStack(spacing: 12) {
             // Thumbnail
-            if let uiImage = UIImage(data: record.imageData) {
+            if let imageData = record.imageData, let uiImage = UIImage(data: imageData) {
                 Image(uiImage: uiImage)
                     .resizable()
                     .scaledToFill()

@@ -124,12 +124,12 @@ enum LLMTimeoutSetting {
 
     /// 取得使用者設定的 timeout（秒），預設 300
     static var interval: TimeInterval {
-        let saved = UserDefaults.standard.double(forKey: key)
+        let saved = SyncedSettings.shared.double(forKey: key)
         return saved > 0 ? saved : 300
     }
 
     static func set(_ seconds: TimeInterval) {
-        UserDefaults.standard.set(seconds, forKey: key)
+        SyncedSettings.shared.set(seconds, forKey: key)
     }
 }
 
@@ -140,12 +140,12 @@ enum DailyCalorieTargetSetting {
 
     /// 取得使用者設定的每日熱量目標（大卡），預設 2000
     static var target: Int {
-        let saved = UserDefaults.standard.integer(forKey: key)
+        let saved = SyncedSettings.shared.integer(forKey: key)
         return saved > 0 ? saved : 2000
     }
 
     static func set(_ value: Int) {
-        UserDefaults.standard.set(value, forKey: key)
+        SyncedSettings.shared.set(value, forKey: key)
     }
 }
 

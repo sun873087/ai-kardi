@@ -2,18 +2,18 @@ import SwiftData
 import Foundation
 
 @Model
-final class FoodRecord {
-    @Attribute(.unique) var id: UUID
-    @Attribute(.externalStorage) var imageData: Data
-    var analysisResult: String
+class FoodRecord {
+    var id: UUID = UUID()
+    @Attribute(.externalStorage) var imageData: Data?
+    var analysisResult: String = ""
     var estimatedCalories: Double?
-    var suggestions: String
+    var suggestions: String = ""
     var analysisJSON: Data?
-    var createdAt: Date
+    var createdAt: Date = Date()
 
     init(
         id: UUID = UUID(),
-        imageData: Data,
+        imageData: Data? = nil,
         analysisResult: String = "",
         estimatedCalories: Double? = nil,
         suggestions: String = "",

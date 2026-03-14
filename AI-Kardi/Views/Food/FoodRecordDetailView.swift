@@ -28,7 +28,7 @@ struct FoodRecordDetailView: View {
 
     private var imageSection: some View {
         Group {
-            if let uiImage = UIImage(data: record.imageData) {
+            if let imageData = record.imageData, let uiImage = UIImage(data: imageData) {
                 Image(uiImage: uiImage)
                     .resizable()
                     .scaledToFit()

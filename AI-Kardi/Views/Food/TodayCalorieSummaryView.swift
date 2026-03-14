@@ -169,7 +169,7 @@ struct TodayCalorieSummaryView: View {
                     } else {
                         ForEach(todayRecords) { record in
                             HStack(spacing: 8) {
-                                if let uiImage = UIImage(data: record.imageData) {
+                                if let imageData = record.imageData, let uiImage = UIImage(data: imageData) {
                                     Image(uiImage: uiImage)
                                         .resizable()
                                         .scaledToFill()

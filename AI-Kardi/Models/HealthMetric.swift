@@ -261,14 +261,14 @@ enum HealthMetricSettings {
 
     static func isEnabled(_ metric: HealthMetric) -> Bool {
         let key = prefix + metric.rawValue
-        if UserDefaults.standard.object(forKey: key) == nil {
+        if SyncedSettings.shared.object(forKey: key) == nil {
             return metric.isEnabledByDefault
         }
-        return UserDefaults.standard.bool(forKey: key)
+        return SyncedSettings.shared.bool(forKey: key)
     }
 
     static func setEnabled(_ metric: HealthMetric, _ enabled: Bool) {
-        UserDefaults.standard.set(enabled, forKey: prefix + metric.rawValue)
+        SyncedSettings.shared.set(enabled, forKey: prefix + metric.rawValue)
     }
 
     static var enabledMetrics: [HealthMetric] {

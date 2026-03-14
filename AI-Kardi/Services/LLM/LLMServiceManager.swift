@@ -62,7 +62,7 @@ final class LLMServiceManager {
 
     var currentProvider: LLMProviderType {
         didSet {
-            UserDefaults.standard.set(currentProvider.rawValue, forKey: Self.providerKey)
+            SyncedSettings.shared.set(currentProvider.rawValue, forKey: Self.providerKey)
             refreshService()
         }
     }
@@ -72,11 +72,11 @@ final class LLMServiceManager {
     /// 用戶在設定中選擇的模型名稱
     var currentModel: String {
         let key = "llm_model_\(currentProvider.rawValue)"
-        return UserDefaults.standard.string(forKey: key) ?? currentProvider.defaultModel
+        return SyncedSettings.shared.string(forKey: key) ?? currentProvider.defaultModel
     }
 
     init() {
-        if let raw = UserDefaults.standard.string(forKey: Self.providerKey),
+        if let raw = SyncedSettings.shared.string(forKey: Self.providerKey),
            let provider = LLMProviderType(rawValue: raw)
         {
             self.currentProvider = provider

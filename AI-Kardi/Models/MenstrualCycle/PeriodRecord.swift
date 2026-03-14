@@ -2,17 +2,23 @@ import SwiftData
 import Foundation
 
 @Model
-final class PeriodRecord {
-    @Attribute(.unique) var id: UUID
-    var startDate: Date
+class PeriodRecord {
+    var id: UUID = UUID()
+    var startDate: Date = Date()
     var endDate: Date?
-    var createdAt: Date
+    var createdAt: Date = Date()
     @Relationship(deleteRule: .cascade, inverse: \PeriodDayLog.periodRecord)
-    var dayLogs: [PeriodDayLog]
+    var _dayLogs: [PeriodDayLog]?
+
+    /// 安全存取 dayLogs（CloudKit 要求 relationship 為 optional）
+    var dayLogs: [PeriodDayLog] {
+        get { _dayLogs ?? [] }
+        set { _dayLogs = newValue }
+    }
 
     init(
         id: UUID = UUID(),
-        startDate: Date,
+        startDate: Date = Date(),
         endDate: Date? = nil,
         createdAt: Date = Date(),
         dayLogs: [PeriodDayLog] = []
@@ -21,7 +27,7 @@ final class PeriodRecord {
         self.startDate = startDate
         self.endDate = endDate
         self.createdAt = createdAt
-        self.dayLogs = dayLogs
+        self._dayLogs = dayLogs
     }
 
     /// 經期是否仍在進行中

@@ -2,7 +2,7 @@ import Foundation
 
 enum MenstrualCycleSettings {
 
-    private static let defaults = UserDefaults.standard
+    private static let defaults = SyncedSettings.shared
 
     // MARK: - Keys
 

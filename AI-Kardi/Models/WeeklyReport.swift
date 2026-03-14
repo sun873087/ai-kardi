@@ -2,13 +2,13 @@ import SwiftData
 import Foundation
 
 @Model
-final class WeeklyReport {
-    @Attribute(.unique) var id: UUID
-    var weekStartDate: Date
-    var weekEndDate: Date
-    var content: String
-    var provider: String
-    var createdAt: Date
+class WeeklyReport {
+    var id: UUID = UUID()
+    var weekStartDate: Date = Date()
+    var weekEndDate: Date = Date()
+    var content: String = ""
+    var provider: String = ""
+    var createdAt: Date = Date()
 
     init(
         id: UUID = UUID(),

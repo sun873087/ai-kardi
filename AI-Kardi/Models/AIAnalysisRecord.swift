@@ -28,13 +28,13 @@ enum AIAnalysisType: String, Codable, CaseIterable {
 }
 
 @Model
-final class AIAnalysisRecord {
-    @Attribute(.unique) var id: UUID
-    var analysisType: AIAnalysisType
-    var provider: String
-    var prompt: String
-    var response: String
-    var createdAt: Date
+class AIAnalysisRecord {
+    var id: UUID = UUID()
+    var analysisType: AIAnalysisType = AIAnalysisType.foodAnalysis
+    var provider: String = ""
+    var prompt: String = ""
+    var response: String = ""
+    var createdAt: Date = Date()
 
     init(
         id: UUID = UUID(),

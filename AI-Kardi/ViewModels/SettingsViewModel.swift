@@ -33,7 +33,7 @@ final class SettingsViewModel {
         for provider in LLMProviderType.allCases {
             apiKeys[provider] = serviceManager.getAPIKey(for: provider) ?? ""
 
-            if let savedModel = UserDefaults.standard.string(forKey: "llm_model_\(provider.rawValue)") {
+            if let savedModel = SyncedSettings.shared.string(forKey: "llm_model_\(provider.rawValue)") {
                 selectedModels[provider] = savedModel
             } else {
                 selectedModels[provider] = provider.defaultModel
@@ -53,7 +53,7 @@ final class SettingsViewModel {
         }
 
         if let model = selectedModels[provider] {
-            UserDefaults.standard.set(model, forKey: "llm_model_\(provider.rawValue)")
+            SyncedSettings.shared.set(model, forKey: "llm_model_\(provider.rawValue)")
         }
 
         if provider == selectedProvider {

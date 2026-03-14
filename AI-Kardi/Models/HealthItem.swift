@@ -35,17 +35,17 @@ enum HealthItemStatus: String, Codable, CaseIterable {
 }
 
 @Model
-final class HealthItem {
-    @Attribute(.unique) var id: UUID
-    var itemName: String
-    var itemNameEN: String
-    var category: HealthItemCategory
+class HealthItem {
+    var id: UUID = UUID()
+    var itemName: String = ""
+    var itemNameEN: String = ""
+    var category: HealthItemCategory = HealthItemCategory.other
     var value: Double?
-    var valueString: String
-    var unit: String
-    var referenceRange: String
-    var status: HealthItemStatus
-    var sortOrder: Int
+    var valueString: String = ""
+    var unit: String = ""
+    var referenceRange: String = ""
+    var status: HealthItemStatus = HealthItemStatus.normal
+    var sortOrder: Int = 9999
 
     var report: HealthReport?
 

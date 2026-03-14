@@ -21,8 +21,34 @@ struct SettingsView: View {
     @State private var calorieTarget: Int = DailyCalorieTargetSetting.target
     @State private var metricToggles: [HealthMetric: Bool] = [:]
 
+    /// 偵測是否有同步資料但缺少 API key（新裝置情境）
+    private var needsAPIKeySetup: Bool {
+        let hasAnyKey = LLMProviderType.allCases.contains { provider in
+            !(llmManager.getAPIKey(for: provider) ?? "").isEmpty
+        }
+        return !hasAnyKey && llmManager.currentService == nil
+    }
+
     var body: some View {
         Form {
+            if needsAPIKeySetup {
+                Section {
+                    HStack(alignment: .top, spacing: 12) {
+                        Image(systemName: "key.fill")
+                            .foregroundStyle(.orange)
+                            .font(.title3)
+                        VStack(alignment: .leading, spacing: 4) {
+                            Text("需要設定 API 金鑰")
+                                .font(.subheadline)
+                                .fontWeight(.semibold)
+                            Text("您的資料已透過 iCloud 同步，但 API 金鑰不會同步。請重新輸入 API 金鑰以啟用 AI 功能。")
+                                .font(.caption)
+                                .foregroundStyle(.secondary)
+                        }
+                    }
+                }
+            }
+
             llmSettingsSection
             advancedSection
             calorieSection
@@ -79,7 +105,7 @@ struct SettingsView: View {
                     .onChange(of: customModelText) { _, newValue in
                         if !newValue.isEmpty {
                             selectedModel = newValue
-                            UserDefaults.standard.set(newValue, forKey: "llm_model_\(selectedProvider.rawValue)")
+                            SyncedSettings.shared.set(newValue, forKey: "llm_model_\(selectedProvider.rawValue)")
                         }
                     }
             } else {
@@ -89,7 +115,7 @@ struct SettingsView: View {
                     }
                 }
                 .onChange(of: selectedModel) { _, newValue in
-                    UserDefaults.standard.set(newValue, forKey: "llm_model_\(selectedProvider.rawValue)")
+                    SyncedSettings.shared.set(newValue, forKey: "llm_model_\(selectedProvider.rawValue)")
                 }
 
                 // 從 API 重新取得模型列表
@@ -262,7 +288,7 @@ struct SettingsView: View {
             HStack(alignment: .top) {
                 Image(systemName: "lock.shield.fill")
                     .foregroundStyle(.green)
-                Text("所有資料僅存本地，不會上傳至任何伺服器。AI 分析功能使用您自行設定的 API 金鑰直接與服務提供者溝通。")
+                Text("資料透過 iCloud 在您的裝置間同步，不會上傳至任何第三方伺服器。AI 分析功能使用您自行設定的 API 金鑰直接與服務提供者溝通。API 金鑰僅存於本機 Keychain，不會同步至其他裝置。")
                     .font(.caption)
                     .foregroundStyle(.secondary)
             }
@@ -289,7 +315,7 @@ struct SettingsView: View {
     }
 
     private func loadModelForProvider(_ provider: LLMProviderType) {
-        if let savedModel = UserDefaults.standard.string(forKey: "llm_model_\(provider.rawValue)"),
+        if let savedModel = SyncedSettings.shared.string(forKey: "llm_model_\(provider.rawValue)"),
            !savedModel.isEmpty {
             let knownModels = viewModel?.availableModels(for: provider) ?? []
             if knownModels.contains(savedModel) {

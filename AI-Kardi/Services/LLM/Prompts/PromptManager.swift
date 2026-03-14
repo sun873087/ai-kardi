@@ -116,7 +116,7 @@ final class PromptManager {
     /// 取得模板：UserDefaults 自訂 → 語系化 Bundle .txt → 預設 Bundle .txt → hardcoded fallback
     func template(for identifier: PromptIdentifier) -> String {
         // 1. UserDefaults 自訂版本
-        if let custom = UserDefaults.standard.string(forKey: identifier.userDefaultsKey),
+        if let custom = SyncedSettings.shared.string(forKey: identifier.userDefaultsKey),
            !custom.isEmpty {
             return custom
         }
@@ -153,17 +153,17 @@ final class PromptManager {
 
     /// 儲存使用者自訂模板
     func setCustom(_ template: String, for identifier: PromptIdentifier) {
-        UserDefaults.standard.set(template, forKey: identifier.userDefaultsKey)
+        SyncedSettings.shared.set(template, forKey: identifier.userDefaultsKey)
     }
 
     /// 重設為預設（移除自訂）
     func resetToDefault(for identifier: PromptIdentifier) {
-        UserDefaults.standard.removeObject(forKey: identifier.userDefaultsKey)
+        SyncedSettings.shared.removeObject(forKey: identifier.userDefaultsKey)
     }
 
     /// 是否有自訂模板
     func hasCustom(for identifier: PromptIdentifier) -> Bool {
-        guard let custom = UserDefaults.standard.string(forKey: identifier.userDefaultsKey) else {
+        guard let custom = SyncedSettings.shared.string(forKey: identifier.userDefaultsKey) else {
             return false
         }
         return !custom.isEmpty

@@ -2,15 +2,15 @@ import SwiftData
 import Foundation
 
 @Model
-final class DailySymptomLog {
-    @Attribute(.unique) var id: UUID
-    var date: Date
-    var symptomsRawValue: String
+class DailySymptomLog {
+    var id: UUID = UUID()
+    var date: Date = Date()
+    var symptomsRawValue: String = ""
     var cervicalMucusRawValue: String?
     var ovulationTestRawValue: String?
     var basalBodyTemperature: Double?
-    var notes: String
-    var createdAt: Date
+    var notes: String = ""
+    var createdAt: Date = Date()
 
     init(
         id: UUID = UUID(),
