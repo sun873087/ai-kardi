@@ -22,7 +22,10 @@ targets:
       INFOPLIST_KEY_NSHealthShareUsageDescription: "AI-Kardi 需要存取您的健康資料，以提供個人化的健康分析與建議。"
       INFOPLIST_KEY_NSCameraUsageDescription: "AI-Kardi 需要使用相機來拍攝健檢報告或食物照片。"
       INFOPLIST_KEY_NSPhotoLibraryUsageDescription: "AI-Kardi 需要存取照片圖庫來匯入健檢報告或食物照片。"
+      INFOPLIST_KEY_NSHealthUpdateUsageDescription: "AI-Kardi 需要寫入健康資料，以同步經期追蹤記錄至 Apple Health。"
       INFOPLIST_KEY_NSLocationWhenInUseUsageDescription: "AI-Kardi 需要您的位置以取得當地天氣資訊，提供更精準的健康建議。"
+      MARKETING_VERSION: "1.0.0"
+      CURRENT_PROJECT_VERSION: "2"
       GENERATE_INFOPLIST_FILE: true
       INFOPLIST_KEY_UIApplicationSceneManifest_Generation: true
       INFOPLIST_KEY_UIApplicationSupportsIndirectInputEvents: true
