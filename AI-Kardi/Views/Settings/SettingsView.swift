@@ -4,6 +4,7 @@ struct SettingsView: View {
 
     @Environment(LLMServiceManager.self) private var llmManager
     @Environment(HealthKitService.self) private var healthKitService
+    @Environment(\.modelContext) private var modelContext
 
     @State private var viewModel: SettingsViewModel?
     @State private var selectedProvider: LLMProviderType = .openAI
@@ -57,6 +58,19 @@ struct SettingsView: View {
             healthSection
             healthMetricsSection
             aboutSection
+
+            #if DEBUG
+            Section("開發者工具") {
+                Button("載入截圖假資料") {
+                    DemoDataSeeder.seed(in: modelContext)
+                }
+                .disabled(DemoDataSeeder.isSeeded)
+
+                Button("清除所有資料", role: .destructive) {
+                    DemoDataSeeder.clearAll(in: modelContext)
+                }
+            }
+            #endif
         }
         .scrollDismissesKeyboard(.interactively)
         .navigationTitle("設定")
