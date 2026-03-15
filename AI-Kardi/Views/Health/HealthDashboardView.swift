@@ -12,6 +12,10 @@ struct HealthDashboardView: View {
     // 血壓 diastolic 特殊處理
     @State private var todayDiastolic: Double = 0
 
+    // 水分攝取
+    @State private var todayWaterIntake: Double = 0
+    @State private var isSavingWater = false
+
     // 體重趨勢
     @State private var weightTrendData: [(date: Date, value: Double)] = []
     @State private var weightTrendDays: Int = 30
@@ -54,6 +58,9 @@ struct HealthDashboardView: View {
                     weatherCard
                     aiSuggestionCard
                     todaySection
+                    if enabledMetrics.contains(.dietaryWater) {
+                        waterIntakeSection
+                    }
                     if enabledMetrics.contains(.weight) {
                         weightTrendSection
                     }
@@ -82,13 +89,21 @@ struct HealthDashboardView: View {
             async let weatherTask: () = weatherService.fetchWeather()
             if healthKitService.isAuthorized {
                 await loadHealthData()
+                if enabledMetrics.contains(.dietaryWater) {
+                    await loadWaterIntake()
+                }
             }
             await weatherTask
         }
         .onAppear {
             // 從設定回來時，enabledMetrics 可能已變更，需重新載入
             if healthKitService.isAuthorized {
-                Task { await loadHealthData() }
+                Task {
+                    await loadHealthData()
+                    if enabledMetrics.contains(.dietaryWater) {
+                        await loadWaterIntake()
+                    }
+                }
             }
         }
         .sheet(isPresented: $showSuggestionSheet) {
@@ -140,7 +155,7 @@ struct HealthDashboardView: View {
                 .foregroundStyle(.primary)
 
             LazyVGrid(columns: [GridItem(.flexible()), GridItem(.flexible())], spacing: 12) {
-                ForEach(enabledMetrics) { metric in
+                ForEach(enabledMetrics.filter { $0 != .dietaryWater }) { metric in
                     if metric == .bloodPressure {
                         let sys = todayData[.bloodPressure] ?? 0
                         let dia = todayDiastolic
@@ -180,6 +195,110 @@ struct HealthDashboardView: View {
         .padding()
         .background(Color(.systemGray6))
         .clipShape(RoundedRectangle(cornerRadius: 12))
+    }
+
+    // MARK: - Water Intake Section
+
+    private var waterIntakeSection: some View {
+        let target = DailyWaterTargetSetting.target
+        let progress = target > 0 ? min(todayWaterIntake / Double(target), 1.5) : 0
+        let isComplete = todayWaterIntake >= Double(target)
+
+        return VStack(spacing: 14) {
+            HStack {
+                Label("水分攝取", systemImage: "drop.fill")
+                    .font(.headline)
+                    .foregroundStyle(.primary)
+                Spacer()
+                if isComplete {
+                    Label("已達標", systemImage: "checkmark.circle.fill")
+                        .font(.caption)
+                        .foregroundStyle(.green)
+                }
+            }
+
+            HStack(spacing: 20) {
+                // 圓形進度環
+                ZStack {
+                    Circle()
+                        .stroke(Color(.systemGray4), lineWidth: 10)
+
+                    Circle()
+                        .trim(from: 0, to: min(progress, 1.0))
+                        .stroke(
+                            isComplete ? Color.green : Color.cyan,
+                            style: StrokeStyle(lineWidth: 10, lineCap: .round)
+                        )
+                        .rotationEffect(.degrees(-90))
+                        .animation(.easeInOut(duration: 0.3), value: todayWaterIntake)
+
+                    VStack(spacing: 0) {
+                        Text(String(format: "%.0f", todayWaterIntake))
+                            .font(.system(.title3, design: .rounded))
+                            .fontWeight(.bold)
+                        Text("mL")
+                            .font(.caption2)
+                            .foregroundStyle(.secondary)
+                    }
+                }
+                .frame(width: 80, height: 80)
+
+                VStack(alignment: .leading, spacing: 10) {
+                    Text("目標 \(target) mL")
+                        .font(.subheadline)
+                        .foregroundStyle(.secondary)
+
+                    // 快速加水按鈕
+                    HStack(spacing: 8) {
+                        waterButton(amount: 100)
+                        waterButton(amount: 250)
+                        waterButton(amount: 500)
+                    }
+                }
+            }
+        }
+        .padding()
+        .background(Color(.systemGray6))
+        .clipShape(RoundedRectangle(cornerRadius: 16))
+    }
+
+    private func waterButton(amount: Int) -> some View {
+        Button {
+            addWater(milliliters: Double(amount))
+        } label: {
+            Text("+\(amount)mL")
+                .font(.caption)
+                .fontWeight(.semibold)
+                .padding(.horizontal, 12)
+                .padding(.vertical, 8)
+                .background(Color.cyan.opacity(0.12))
+                .foregroundStyle(.cyan)
+                .clipShape(Capsule())
+        }
+        .disabled(isSavingWater)
+    }
+
+    private func addWater(milliliters: Double) {
+        isSavingWater = true
+        Task {
+            do {
+                try await healthKitService.saveWaterIntake(milliliters: milliliters)
+                todayWaterIntake += milliliters
+            } catch {
+                errorMessage = String(localized: "水分記錄失敗：\(error.localizedDescription)")
+            }
+            isSavingWater = false
+        }
+    }
+
+    private func loadWaterIntake() async {
+        let calendar = Calendar.current
+        let todayStart = calendar.startOfDay(for: Date())
+        let todayRange = DateInterval(start: todayStart, end: Date())
+
+        if let data = try? await healthKitService.fetchMetric(.dietaryWater, for: todayRange) {
+            todayWaterIntake = data.reduce(0) { $0 + $1.value }
+        }
     }
 
     // MARK: - Weight Trend Section
@@ -670,6 +789,12 @@ struct HealthDashboardView: View {
                         healthDataString += "\n- \(metric.displayName)：\(metric.formatValue(value)) \(metric.unit)"
                     }
                 }
+            }
+
+            // 水分攝取
+            if enabledMetrics.contains(.dietaryWater) && todayWaterIntake > 0 {
+                let waterTarget = DailyWaterTargetSetting.target
+                healthDataString += "\n- 水分攝取：\(Int(todayWaterIntake)) / \(waterTarget) mL"
             }
 
             // 今日飲食紀錄

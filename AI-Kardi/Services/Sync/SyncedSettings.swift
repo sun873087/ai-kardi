@@ -22,6 +22,7 @@ final class SyncedSettings {
         "llm_current_provider",
         "llm_timeout_interval",
         "daily_calorie_target",
+        "daily_water_target",
     ]
 
     /// 不同步的 key（遷移 flag、本地快取）

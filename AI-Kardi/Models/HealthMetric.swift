@@ -33,6 +33,9 @@ enum HealthMetric: String, CaseIterable, Identifiable {
     // 新增 — 血糖
     case bloodGlucose
 
+    // 新增 — 營養
+    case dietaryWater
+
     var id: String { rawValue }
 
     var displayName: String {
@@ -56,6 +59,7 @@ enum HealthMetric: String, CaseIterable, Identifiable {
         case .oxygenSaturation:   return String(localized: "血氧")
         case .respiratoryRate:    return String(localized: "呼吸速率")
         case .bloodGlucose:       return String(localized: "血糖")
+        case .dietaryWater:       return String(localized: "水分攝取")
         }
     }
 
@@ -80,6 +84,7 @@ enum HealthMetric: String, CaseIterable, Identifiable {
         case .oxygenSaturation:   return "%"
         case .respiratoryRate:    return String(localized: "次/分")
         case .bloodGlucose:       return "mg/dL"
+        case .dietaryWater:       return "mL"
         }
     }
 
@@ -104,6 +109,7 @@ enum HealthMetric: String, CaseIterable, Identifiable {
         case .oxygenSaturation:   return "lungs.fill"
         case .respiratoryRate:    return "wind"
         case .bloodGlucose:       return "drop.fill"
+        case .dietaryWater:       return "drop.fill"
         }
     }
 
@@ -128,6 +134,7 @@ enum HealthMetric: String, CaseIterable, Identifiable {
         case .oxygenSaturation:   return .blue
         case .respiratoryRate:    return .teal
         case .bloodGlucose:       return .red
+        case .dietaryWater:       return .cyan
         }
     }
 
@@ -166,6 +173,8 @@ enum HealthMetric: String, CaseIterable, Identifiable {
             return String(format: "%.0f", value)
         case .bloodGlucose:
             return value > 0 ? String(format: "%.0f", value) : "--"
+        case .dietaryWater:
+            return String(format: "%.0f", value)
         }
     }
 
@@ -199,6 +208,7 @@ enum HealthMetric: String, CaseIterable, Identifiable {
         case .oxygenSaturation:   return .oxygenSaturation
         case .respiratoryRate:    return .respiratoryRate
         case .bloodGlucose:       return .bloodGlucose
+        case .dietaryWater:       return .dietaryWater
         case .sleep, .bloodPressure:
             return nil
         }
@@ -224,6 +234,7 @@ enum HealthMetric: String, CaseIterable, Identifiable {
         case .oxygenSaturation:   return .percent()
         case .respiratoryRate:    return HKUnit.count().unitDivided(by: .minute())
         case .bloodGlucose:       return HKUnit.gramUnit(with: .milli).unitDivided(by: .literUnit(with: .deci))
+        case .dietaryWater:       return .literUnit(with: .milli)
         case .sleep, .bloodPressure:
             return nil
         }
@@ -232,7 +243,7 @@ enum HealthMetric: String, CaseIterable, Identifiable {
     /// 聚合方式
     var aggregationOption: HKStatisticsOptions {
         switch self {
-        case .steps, .activeEnergy, .basalEnergy, .exerciseTime, .standTime, .walkingDistance:
+        case .steps, .activeEnergy, .basalEnergy, .exerciseTime, .standTime, .walkingDistance, .dietaryWater:
             return .cumulativeSum
         default:
             return .discreteAverage
@@ -248,6 +259,9 @@ enum HealthMetric: String, CaseIterable, Identifiable {
     }
     static var cardioMetrics: [HealthMetric] {
         [.heartRate, .restingHeartRate, .hrv, .bloodPressure, .oxygenSaturation, .respiratoryRate]
+    }
+    static var nutritionMetrics: [HealthMetric] {
+        [.dietaryWater]
     }
     static var otherMetrics: [HealthMetric] {
         [.sleep]

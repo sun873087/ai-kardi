@@ -24,6 +24,7 @@ struct SettingsView: View {
     #endif
     @State private var timeoutSeconds: Double = LLMTimeoutSetting.interval
     @State private var calorieTarget: Int = DailyCalorieTargetSetting.target
+    @State private var waterTarget: Int = DailyWaterTargetSetting.target
     @State private var metricToggles: [HealthMetric: Bool] = [:]
 
     /// 偵測是否有同步資料但缺少 API key（新裝置情境）
@@ -230,7 +231,7 @@ struct SettingsView: View {
     // MARK: - Calorie Section
 
     private var calorieSection: some View {
-        Section("熱量控制") {
+        Section("熱量與水分") {
             Stepper(value: $calorieTarget, in: 1000...4000, step: 50) {
                 HStack {
                     Text("每日熱量目標")
@@ -241,6 +242,20 @@ struct SettingsView: View {
             }
             .onChange(of: calorieTarget) { _, newValue in
                 DailyCalorieTargetSetting.set(newValue)
+            }
+
+            if HealthMetricSettings.isEnabled(.dietaryWater) {
+                Stepper(value: $waterTarget, in: 500...5000, step: 100) {
+                    HStack {
+                        Text("每日水分目標")
+                        Spacer()
+                        Text("\(waterTarget) mL")
+                            .foregroundStyle(.secondary)
+                    }
+                }
+                .onChange(of: waterTarget) { _, newValue in
+                    DailyWaterTargetSetting.set(newValue)
+                }
             }
 
             Text("設定每日熱量攝取目標，食物分析頁面將顯示今日攝取進度")
@@ -293,6 +308,7 @@ struct SettingsView: View {
             metricGroup(title: "活動", metrics: HealthMetric.activityMetrics)
             metricGroup(title: "身體測量", metrics: HealthMetric.bodyMetrics)
             metricGroup(title: "心肺", metrics: HealthMetric.cardioMetrics)
+            metricGroup(title: "營養", metrics: HealthMetric.nutritionMetrics)
             metricGroup(title: "其他", metrics: HealthMetric.otherMetrics)
 
             Text("啟用的指標會顯示在儀表板並用於 AI 分析")

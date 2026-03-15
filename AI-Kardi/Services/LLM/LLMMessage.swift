@@ -158,3 +158,19 @@ enum DailyCalorieTargetSetting {
     }
 }
 
+// MARK: - Daily Water Target Setting
+
+enum DailyWaterTargetSetting {
+    private static let key = "daily_water_target"
+
+    /// 取得使用者設定的每日水分目標（mL），預設 2000
+    static var target: Int {
+        let saved = SyncedSettings.shared.integer(forKey: key)
+        return saved > 0 ? saved : 2000
+    }
+
+    static func set(_ value: Int) {
+        SyncedSettings.shared.set(value, forKey: key)
+    }
+}
+

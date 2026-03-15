@@ -215,14 +215,37 @@ final class HealthKitService {
             throw HealthKitError.notAvailable
         }
 
-        // 經期功能啟用時，增加經期相關寫入權限
+        // 寫入權限
         var shareTypes: Set<HKSampleType> = []
+
+        // 水分攝取寫入權限
+        if let waterType = HKQuantityType.quantityType(forIdentifier: .dietaryWater) {
+            shareTypes.insert(waterType)
+        }
+
+        // 經期功能啟用時，增加經期相關寫入權限
         if MenstrualCycleSettings.isEnabled {
             shareTypes.formUnion(MenstrualCycleService.menstrualShareTypes)
         }
 
         try await healthStore.requestAuthorization(toShare: shareTypes, read: readTypes)
         isAuthorized = true
+    }
+
+    // MARK: - Save Water Intake
+
+    func saveWaterIntake(milliliters: Double, date: Date = Date()) async throws {
+        guard HKHealthStore.isHealthDataAvailable() else {
+            throw HealthKitError.notAvailable
+        }
+
+        guard let waterType = HKQuantityType.quantityType(forIdentifier: .dietaryWater) else {
+            throw HealthKitError.queryFailed("無法取得水分類型")
+        }
+
+        let quantity = HKQuantity(unit: .literUnit(with: .milli), doubleValue: milliliters)
+        let sample = HKQuantitySample(type: waterType, quantity: quantity, start: date, end: date)
+        try await healthStore.save(sample)
     }
 
     // MARK: - Fetch Steps
