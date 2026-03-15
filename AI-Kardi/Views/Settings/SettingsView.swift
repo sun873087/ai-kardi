@@ -18,6 +18,10 @@ struct SettingsView: View {
     @State private var connectionTestSuccess = false
 
     @State private var healthKitError: String?
+    #if DEBUG
+    @State private var showSeedConfirm = false
+    @State private var showClearConfirm = false
+    #endif
     @State private var timeoutSeconds: Double = LLMTimeoutSetting.interval
     @State private var calorieTarget: Int = DailyCalorieTargetSetting.target
     @State private var metricToggles: [HealthMetric: Bool] = [:]
@@ -62,12 +66,22 @@ struct SettingsView: View {
             #if DEBUG
             Section("開發者工具") {
                 Button("載入截圖假資料") {
-                    DemoDataSeeder.seed(in: modelContext)
+                    showSeedConfirm = true
                 }
                 .disabled(DemoDataSeeder.isSeeded)
+                .confirmationDialog("確定要載入假資料？", isPresented: $showSeedConfirm) {
+                    Button("載入") {
+                        DemoDataSeeder.seed(in: modelContext)
+                    }
+                }
 
                 Button("清除所有資料", role: .destructive) {
-                    DemoDataSeeder.clearAll(in: modelContext)
+                    showClearConfirm = true
+                }
+                .confirmationDialog("確定要清除所有資料？此操作無法復原。", isPresented: $showClearConfirm) {
+                    Button("清除", role: .destructive) {
+                        DemoDataSeeder.clearAll(in: modelContext)
+                    }
                 }
             }
             #endif
