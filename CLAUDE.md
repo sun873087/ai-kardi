@@ -13,15 +13,55 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 xcodegen generate
 
 # 建置
-xcodebuild -project AI-Kardi.xcodeproj -scheme AI-Kardi \
-  -destination 'platform=iOS Simulator,name=iPhone 17 Pro' build
+xcodebuild build -project AI-Kardi.xcodeproj -scheme AI-Kardi \
+  -destination 'platform=iOS Simulator,name=iPhone 17 Pro'
 
 # 安裝到模擬器並啟動
-xcrun simctl install booted path/to/AI-Kardi.app
+xcrun simctl install booted \
+  ~/Library/Developer/Xcode/DerivedData/AI-Kardi-*/Build/Products/Debug-iphonesimulator/AI-Kardi.app
 xcrun simctl launch booted com.aikardi.app
 ```
 
 目前無測試 target。使用 `DemoDataSeeder` 載入假資料進行手動驗證。
+
+## Simulator Automation
+
+```bash
+# 啟動模擬器
+xcrun simctl boot "iPhone 17 Pro"
+
+# 安裝 App
+xcrun simctl install booted \
+  ~/Library/Developer/Xcode/DerivedData/AI-Kardi-*/Build/Products/Debug-iphonesimulator/AI-Kardi.app
+
+# 啟動 App
+xcrun simctl launch booted com.aikardi.app
+
+# 截圖
+xcrun simctl io booted screenshot output.png
+
+# 終止 App
+xcrun simctl terminate booted com.aikardi.app
+
+# 解除安裝
+xcrun simctl uninstall booted com.aikardi.app
+```
+
+**注意**：`simctl` 沒有 `tap` 指令，無法直接操作 UI 元素。需要手動在模擬器操作或透過 UI Test 導航到目標頁面後截圖驗證。
+
+## Key Configuration
+
+| Item | Value |
+|------|-------|
+| Bundle ID | `com.aikardi.app` |
+| Team ID | `4JZ2DLCD43` |
+| CloudKit Container | `iCloud.com.aikardi.app` |
+
+## UI Tab Structure
+
+4 tabs：健康儀表板 → 食物分析 → 週報 → 健檢報告
+
+設定頁面從健康儀表板右上角齒輪圖示進入。
 
 ## Architecture
 
