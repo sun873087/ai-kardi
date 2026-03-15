@@ -19,7 +19,8 @@ struct AI_KardiApp: App {
                 WeeklyReport.self,
                 PeriodRecord.self,
                 PeriodDayLog.self,
-                DailySymptomLog.self
+                DailySymptomLog.self,
+                ChatMessage.self
             ])
             let config = ModelConfiguration(
                 "AIKardiStore",
@@ -46,6 +47,7 @@ struct AI_KardiApp: App {
                 .task {
                     migrateHealthItemSortOrder()
                     migrateToCloudKit()
+                    cleanExpiredChatMessages()
                 }
         }
         .modelContainer(modelContainer)
@@ -72,6 +74,21 @@ struct AI_KardiApp: App {
 
         try? context.save()
         UserDefaults.standard.set(true, forKey: migrationKey)
+    }
+
+    /// 清理過期的聊天訊息
+    private func cleanExpiredChatMessages() {
+        let retentionDays = ChatHistoryRetentionSetting.days
+        let cutoff = Calendar.current.date(byAdding: .day, value: -retentionDays, to: Date()) ?? Date()
+        let context = modelContainer.mainContext
+        let descriptor = FetchDescriptor<ChatMessage>(
+            predicate: #Predicate<ChatMessage> { $0.createdAt < cutoff }
+        )
+        guard let expired = try? context.fetch(descriptor), !expired.isEmpty else { return }
+        for message in expired {
+            context.delete(message)
+        }
+        try? context.save()
     }
 
     /// 首次升級至 CloudKit：將舊 local store 資料遷移到新的 CloudKit store

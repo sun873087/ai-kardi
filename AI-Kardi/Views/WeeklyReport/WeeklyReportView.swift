@@ -39,7 +39,6 @@ struct WeeklyReportView: View {
                 .onDelete(perform: deleteReports)
             }
         }
-        .navigationTitle("週報")
         .toolbar {
             ToolbarItem(placement: .primaryAction) {
                 Button {

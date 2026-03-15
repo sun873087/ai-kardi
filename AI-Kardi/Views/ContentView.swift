@@ -30,10 +30,10 @@ struct ContentView: View {
             .tag(1)
 
             NavigationStack {
-                WeeklyReportView()
+                AIInsightView()
             }
             .tabItem {
-                Label("週報", systemImage: "doc.text.below.ecg")
+                Label("AI 洞察", systemImage: "sparkles.rectangle.stack")
             }
             .tag(2)
 
@@ -60,5 +60,5 @@ struct ContentView: View {
 
 #Preview {
     ContentView()
-        .modelContainer(for: [HealthReport.self, FoodRecord.self, WeeklyReport.self], inMemory: true)
+        .modelContainer(for: [HealthReport.self, FoodRecord.self, WeeklyReport.self, ChatMessage.self], inMemory: true)
 }

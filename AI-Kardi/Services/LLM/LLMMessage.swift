@@ -158,6 +158,39 @@ enum DailyCalorieTargetSetting {
     }
 }
 
+// MARK: - Chat History Retention Setting
+
+enum ChatHistoryRetentionSetting {
+    private static let key = "chat_history_retention_days"
+
+    /// 對話歷史保留天數，預設 7，範圍 1-30
+    static var days: Int {
+        let saved = SyncedSettings.shared.integer(forKey: key)
+        return saved > 0 ? min(saved, 30) : 7
+    }
+
+    static func set(_ value: Int) {
+        SyncedSettings.shared.set(max(1, min(value, 30)), forKey: key)
+    }
+}
+
+// MARK: - Chat History Count Setting
+
+enum ChatHistoryCountSetting {
+    private static let key = "chat_history_count"
+
+    /// 每次帶入的歷史訊息數量，預設 20，範圍 2-50
+    static var count: Int {
+        let saved = SyncedSettings.shared.integer(forKey: key)
+        return saved > 0 ? min(saved, 50) : 20
+    }
+
+    static func set(_ value: Int) {
+        SyncedSettings.shared.set(max(2, min(value, 50)), forKey: key)
+    }
+}
+
+
 // MARK: - Daily Water Target Setting
 
 enum DailyWaterTargetSetting {

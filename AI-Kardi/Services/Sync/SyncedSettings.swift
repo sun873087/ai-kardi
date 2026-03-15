@@ -16,6 +16,7 @@ final class SyncedSettings {
         "custom_prompt_",
         "weekly_report_",
         "medication_",
+        "chat_",
     ]
 
     private let syncedExactKeys = [

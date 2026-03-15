@@ -11,6 +11,7 @@ enum PromptIdentifier: String, CaseIterable, Identifiable {
     case yearlyComparison
     case cycleAnalysis
     case cyclePrediction
+    case chatQA
 
     var id: String { rawValue }
 
@@ -24,6 +25,7 @@ enum PromptIdentifier: String, CaseIterable, Identifiable {
         case .yearlyComparison: String(localized: "年度健檢比較")
         case .cycleAnalysis: String(localized: "經期深度分析")
         case .cyclePrediction: String(localized: "經期週期預測")
+        case .chatQA: String(localized: "AI 健康問答")
         }
     }
 
@@ -45,6 +47,8 @@ enum PromptIdentifier: String, CaseIterable, Identifiable {
             String(localized: "AI 分析經期歷史、預測校正、個人化飲食運動建議")
         case .cyclePrediction:
             String(localized: "AI 根據歷史數據預測週期長度、經期天數、排卵時機")
+        case .chatQA:
+            String(localized: "根據健康數據進行多輪 AI 問答，提供個人化健康建議")
         }
     }
 
@@ -58,6 +62,7 @@ enum PromptIdentifier: String, CaseIterable, Identifiable {
         case .yearlyComparison: "chart.line.uptrend.xyaxis"
         case .cycleAnalysis: "waveform.path.ecg"
         case .cyclePrediction: "calendar.badge.clock"
+        case .chatQA: "bubble.left.and.bubble.right"
         }
     }
 
@@ -78,6 +83,8 @@ enum PromptIdentifier: String, CaseIterable, Identifiable {
             [("contextData", String(localized: "系統自動組裝的經期數據（年齡、歷史週期、演算法預測、症狀、睡眠運動）"))]
         case .cyclePrediction:
             [("contextData", String(localized: "系統自動組裝的經期歷史與症狀記錄"))]
+        case .chatQA:
+            [("healthContext", String(localized: "系統自動組裝的健康數據（Apple Health、飲食紀錄、健檢報告、經期資訊）"))]
         }
     }
 
@@ -92,6 +99,7 @@ enum PromptIdentifier: String, CaseIterable, Identifiable {
         case .yearlyComparison: "prompt_yearly_comparison"
         case .cycleAnalysis: "prompt_cycle_analysis"
         case .cyclePrediction: "prompt_cycle_prediction"
+        case .chatQA: "prompt_chat_qa"
         }
     }
 
@@ -213,6 +221,8 @@ final class PromptManager {
             CycleAwarePrompt.fallbackAnalysisPrompt
         case .cyclePrediction:
             CycleAwarePrompt.fallbackPredictionPrompt
+        case .chatQA:
+            AIChatQAPrompt.fallbackPrompt
         }
     }
 }

@@ -1,4 +1,5 @@
 import SwiftUI
+import SwiftData
 
 struct SettingsView: View {
 
@@ -25,6 +26,9 @@ struct SettingsView: View {
     @State private var timeoutSeconds: Double = LLMTimeoutSetting.interval
     @State private var calorieTarget: Int = DailyCalorieTargetSetting.target
     @State private var waterTarget: Int = DailyWaterTargetSetting.target
+    @State private var chatRetentionDays: Int = ChatHistoryRetentionSetting.days
+    @State private var chatHistoryCount: Int = ChatHistoryCountSetting.count
+    @State private var showClearChatConfirm = false
     @State private var metricToggles: [HealthMetric: Bool] = [:]
 
     /// 偵測是否有同步資料但缺少 API key（新裝置情境）
@@ -58,6 +62,7 @@ struct SettingsView: View {
             llmSettingsSection
             advancedSection
             calorieSection
+            chatSection
             MenstrualCycleSettingsSection()
             promptSection
             healthSection
@@ -264,6 +269,49 @@ struct SettingsView: View {
         }
     }
 
+    // MARK: - Chat Section
+
+    private var chatSection: some View {
+        Section("AI 問答") {
+            Stepper(value: $chatRetentionDays, in: 1...30) {
+                HStack {
+                    Text("對話歷史保留")
+                    Spacer()
+                    Text("\(chatRetentionDays) 天")
+                        .foregroundStyle(.secondary)
+                }
+            }
+            .onChange(of: chatRetentionDays) { _, newValue in
+                ChatHistoryRetentionSetting.set(newValue)
+            }
+
+            Stepper(value: $chatHistoryCount, in: 2...50, step: 2) {
+                HStack {
+                    Text("對話歷史帶入")
+                    Spacer()
+                    Text("\(chatHistoryCount) 則")
+                        .foregroundStyle(.secondary)
+                }
+            }
+            .onChange(of: chatHistoryCount) { _, newValue in
+                ChatHistoryCountSetting.set(newValue)
+            }
+
+            Button("清除所有對話", role: .destructive) {
+                showClearChatConfirm = true
+            }
+            .confirmationDialog("確定要清除所有 AI 問答對話嗎？", isPresented: $showClearChatConfirm) {
+                Button("清除", role: .destructive) {
+                    clearAllChatMessages()
+                }
+            }
+
+            Text("對話歷史超過保留天數後會自動清理；帶入則數越多，AI 越能理解對話脈絡，但會消耗更多 token")
+                .font(.caption)
+                .foregroundStyle(.secondary)
+        }
+    }
+
     // MARK: - Prompt Section
 
     private var promptSection: some View {
@@ -422,6 +470,16 @@ struct SettingsView: View {
             }
 
             isTestingConnection = false
+        }
+    }
+
+    private func clearAllChatMessages() {
+        let descriptor = FetchDescriptor<ChatMessage>()
+        if let messages = try? modelContext.fetch(descriptor) {
+            for message in messages {
+                modelContext.delete(message)
+            }
+            try? modelContext.save()
         }
     }
 
