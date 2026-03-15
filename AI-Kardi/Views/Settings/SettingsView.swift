@@ -18,6 +18,10 @@ struct SettingsView: View {
     @State private var connectionTestResult: String?
     @State private var connectionTestSuccess = false
 
+    @State private var isTestingVision = false
+    @State private var visionTestResult: String?
+    @State private var visionTestSuccess = false
+
     @State private var healthKitError: String?
     #if DEBUG
     @State private var showSeedConfirm = false
@@ -206,6 +210,28 @@ struct SettingsView: View {
                 Text(connectionTestResult)
                     .font(.caption)
                     .foregroundStyle(connectionTestSuccess ? .green : .red)
+            }
+
+            Button {
+                testVision()
+            } label: {
+                HStack {
+                    Text("測試 Vision")
+                    Spacer()
+                    if isTestingVision {
+                        ProgressView()
+                    } else if visionTestResult != nil {
+                        Image(systemName: visionTestSuccess ? "checkmark.circle.fill" : "xmark.circle.fill")
+                            .foregroundStyle(visionTestSuccess ? .green : .red)
+                    }
+                }
+            }
+            .disabled((apiKeys[selectedProvider] ?? "").isEmpty || isTestingVision)
+
+            if let visionTestResult {
+                Text(visionTestResult)
+                    .font(.caption)
+                    .foregroundStyle(visionTestSuccess ? .green : .red)
             }
         }
     }
@@ -470,6 +496,46 @@ struct SettingsView: View {
             }
 
             isTestingConnection = false
+        }
+    }
+
+    private func testVision() {
+        isTestingVision = true
+        visionTestResult = nil
+
+        Task {
+            do {
+                guard let service = llmManager.currentService else {
+                    throw LLMError.invalidAPIKey
+                }
+
+                // 產生 1x1 紅色 JPEG 測試圖片
+                let renderer = UIGraphicsImageRenderer(size: CGSize(width: 1, height: 1))
+                let testImageData = renderer.jpegData(withCompressionQuality: 0.5) { ctx in
+                    UIColor.red.setFill()
+                    ctx.fill(CGRect(x: 0, y: 0, width: 1, height: 1))
+                }
+
+                let request = LLMRequest(
+                    messages: [
+                        LLMChatMessage(role: .user, content: [
+                            .text("Describe this image in one word."),
+                            .imageData(testImageData, mimeType: "image/jpeg")
+                        ])
+                    ],
+                    model: selectedModel,
+                    maxTokens: 10
+                )
+                _ = try await service.sendVisionRequest(request)
+
+                visionTestResult = String(localized: "此模型支援圖片辨識")
+                visionTestSuccess = true
+            } catch {
+                visionTestResult = String(localized: "此模型可能不支援圖片辨識：\(error.localizedDescription)")
+                visionTestSuccess = false
+            }
+
+            isTestingVision = false
         }
     }
 
