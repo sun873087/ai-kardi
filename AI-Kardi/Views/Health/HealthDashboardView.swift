@@ -12,6 +12,10 @@ struct HealthDashboardView: View {
     // 血壓 diastolic 特殊處理
     @State private var todayDiastolic: Double = 0
 
+    // 體重趨勢
+    @State private var weightTrendData: [(date: Date, value: Double)] = []
+    @State private var weightTrendDays: Int = 30
+
     @State private var isLoading = false
     @State private var errorMessage: String?
 
@@ -50,6 +54,9 @@ struct HealthDashboardView: View {
                     weatherCard
                     aiSuggestionCard
                     todaySection
+                    if enabledMetrics.contains(.weight) {
+                        weightTrendSection
+                    }
                     weeklySection
                 }
 
@@ -173,6 +180,132 @@ struct HealthDashboardView: View {
         .padding()
         .background(Color(.systemGray6))
         .clipShape(RoundedRectangle(cornerRadius: 12))
+    }
+
+    // MARK: - Weight Trend Section
+
+    private var weightTrendSection: some View {
+        VStack(alignment: .leading, spacing: 12) {
+            HStack {
+                Label("體重趨勢", systemImage: "scalemass.fill")
+                    .font(.headline)
+                    .foregroundStyle(.primary)
+                Spacer()
+                Picker("期間", selection: $weightTrendDays) {
+                    Text("30 天").tag(30)
+                    Text("90 天").tag(90)
+                }
+                .pickerStyle(.segmented)
+                .frame(width: 140)
+                .onChange(of: weightTrendDays) { _, _ in
+                    Task { await loadWeightTrend() }
+                }
+            }
+
+            if weightTrendData.isEmpty {
+                Text("暫無資料")
+                    .font(.subheadline)
+                    .foregroundStyle(.secondary)
+                    .frame(maxWidth: .infinity, minHeight: 60)
+            } else {
+                // Stats cards
+                let values = weightTrendData.map(\.value)
+                let current = values.last ?? 0
+                let minVal = values.min() ?? 0
+                let maxVal = values.max() ?? 0
+                let trendUp = values.count >= 2 && values.last! > values.first!
+                let trendDown = values.count >= 2 && values.last! < values.first!
+
+                HStack(spacing: 12) {
+                    weightStatCard(title: "目前", value: String(format: "%.1f", current), unit: "kg")
+                    weightStatCard(title: "最低", value: String(format: "%.1f", minVal), unit: "kg")
+                    weightStatCard(title: "最高", value: String(format: "%.1f", maxVal), unit: "kg")
+                    VStack(spacing: 2) {
+                        Text("趨勢")
+                            .font(.caption2)
+                            .foregroundStyle(.secondary)
+                        Image(systemName: trendUp ? "arrow.up.right" : trendDown ? "arrow.down.right" : "arrow.right")
+                            .font(.title3)
+                            .fontWeight(.bold)
+                            .foregroundStyle(trendUp ? .red : trendDown ? .green : .gray)
+                    }
+                    .frame(maxWidth: .infinity)
+                }
+
+                // Chart
+                Chart(weightTrendData, id: \.date) { point in
+                    LineMark(
+                        x: .value("日期", point.date),
+                        y: .value("體重", point.value)
+                    )
+                    .foregroundStyle(Color.orange.gradient)
+                    .interpolationMethod(.catmullRom)
+
+                    PointMark(
+                        x: .value("日期", point.date),
+                        y: .value("體重", point.value)
+                    )
+                    .foregroundStyle(.orange)
+                    .symbolSize(20)
+                }
+                .chartYScale(domain: (minVal - 1)...(maxVal + 1))
+                .chartXAxis {
+                    AxisMarks(values: .automatic(desiredCount: 5)) { value in
+                        AxisValueLabel {
+                            if let date = value.as(Date.self) {
+                                Text(date, format: .dateTime.month(.abbreviated).day())
+                                    .font(.caption2)
+                            }
+                        }
+                    }
+                }
+                .chartYAxis {
+                    AxisMarks(position: .leading, values: .automatic(desiredCount: 4)) { value in
+                        AxisGridLine()
+                        AxisValueLabel {
+                            if let v = value.as(Double.self) {
+                                Text(String(format: "%.0f", v))
+                                    .font(.caption2)
+                            }
+                        }
+                    }
+                }
+                .frame(height: 200)
+            }
+        }
+        .padding()
+        .background(Color(.systemGray6))
+        .clipShape(RoundedRectangle(cornerRadius: 16))
+        .task {
+            await loadWeightTrend()
+        }
+    }
+
+    private func weightStatCard(title: String, value: String, unit: String) -> some View {
+        VStack(spacing: 2) {
+            Text(title)
+                .font(.caption2)
+                .foregroundStyle(.secondary)
+            HStack(alignment: .firstTextBaseline, spacing: 1) {
+                Text(value)
+                    .font(.subheadline)
+                    .fontWeight(.bold)
+                Text(unit)
+                    .font(.caption2)
+                    .foregroundStyle(.secondary)
+            }
+        }
+        .frame(maxWidth: .infinity)
+    }
+
+    private func loadWeightTrend() async {
+        let calendar = Calendar.current
+        let now = Date()
+        guard let start = calendar.date(byAdding: .day, value: -weightTrendDays, to: now) else { return }
+        let range = DateInterval(start: start, end: now)
+
+        let results = (try? await healthKitService.fetchMetric(.weight, for: range)) ?? []
+        weightTrendData = results
     }
 
     // MARK: - Weekly Section

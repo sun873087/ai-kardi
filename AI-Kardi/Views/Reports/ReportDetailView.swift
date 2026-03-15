@@ -2,7 +2,6 @@ import SwiftUI
 import SwiftData
 import PhotosUI
 import UniformTypeIdentifiers
-
 struct ReportDetailView: View {
 
     @Bindable var report: HealthReport
@@ -20,6 +19,7 @@ struct ReportDetailView: View {
     @State private var newItem: HealthItem?
     @State private var pendingParsedItems: [NormalizedHealthItem] = []
     @State private var showFileImporter = false
+    @State private var pdfExportURL: URL?
 
     private var groupedItems: [(category: HealthItemCategory, items: [HealthItem])] {
         let dict = Dictionary(grouping: report.items, by: \.category)
@@ -59,6 +59,21 @@ struct ReportDetailView: View {
             }
         }
         .toolbar {
+            ToolbarItem(placement: .primaryAction) {
+                if let url = pdfExportURL {
+                    ShareLink(item: url) {
+                        Image(systemName: "square.and.arrow.up")
+                    }
+                } else {
+                    Button {
+                        preparePDF()
+                    } label: {
+                        Image(systemName: "square.and.arrow.up")
+                    }
+                    .disabled(report.items.isEmpty)
+                }
+            }
+
             ToolbarItem(placement: .primaryAction) {
                 Menu {
                     Button {
@@ -115,6 +130,9 @@ struct ReportDetailView: View {
             if isParsing {
                 LoadingOverlay(message: parseStatus ?? String(localized: "正在解析..."))
             }
+        }
+        .onChange(of: report.items.count) { _, _ in
+            pdfExportURL = nil
         }
     }
 
@@ -318,6 +336,19 @@ struct ReportDetailView: View {
                     try? modelContext.save()
                 }
         }
+    }
+
+    // MARK: - PDF Export
+
+    private func preparePDF() {
+        let data = HealthReportPDFRenderer.render(report: report)
+        let dateFormatter = DateFormatter()
+        dateFormatter.dateFormat = "yyyyMMdd"
+        let dateStr = dateFormatter.string(from: report.reportDate)
+        let fileName = "\(report.hospitalName)_\(dateStr).pdf"
+        let url = FileManager.default.temporaryDirectory.appendingPathComponent(fileName)
+        try? data.write(to: url)
+        pdfExportURL = url
     }
 
     // MARK: - Delete

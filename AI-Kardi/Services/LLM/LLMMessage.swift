@@ -28,6 +28,15 @@ enum LLMProviderType: String, Codable, CaseIterable, Identifiable {
         }
     }
 
+    var apiKeyURL: URL? {
+        switch self {
+        case .openAI: URL(string: "https://platform.openai.com/api-keys")
+        case .claude: URL(string: "https://console.anthropic.com/settings/keys")
+        case .gemini: URL(string: "https://aistudio.google.com/apikey")
+        case .groq:   URL(string: "https://console.groq.com/keys")
+        }
+    }
+
     /// 該 provider 是否支援圖片輸入（Vision）— 不再寫死，一律嘗試發送，失敗再報錯
     var supportsVision: Bool { true }
 }

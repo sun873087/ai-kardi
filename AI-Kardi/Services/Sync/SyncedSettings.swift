@@ -15,6 +15,7 @@ final class SyncedSettings {
         "llm_model_",
         "custom_prompt_",
         "weekly_report_",
+        "medication_",
     ]
 
     private let syncedExactKeys = [

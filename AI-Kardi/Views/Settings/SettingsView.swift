@@ -60,6 +60,7 @@ struct SettingsView: View {
             MenstrualCycleSettingsSection()
             promptSection
             healthSection
+            MedicationReminderSection()
             healthMetricsSection
             aboutSection
 
@@ -122,6 +123,18 @@ struct SettingsView: View {
             ))
                 .textContentType(.password)
                 .autocorrectionDisabled()
+
+            if let url = selectedProvider.apiKeyURL {
+                Link(destination: url) {
+                    HStack {
+                        Label("取得 \(selectedProvider.displayName) API 金鑰", systemImage: "key.fill")
+                        Spacer()
+                        Image(systemName: "arrow.up.right.square")
+                            .font(.caption)
+                            .foregroundStyle(.secondary)
+                    }
+                }
+            }
 
             // 模型選擇
             Toggle("自訂模型名稱", isOn: $useCustomModel)
