@@ -149,7 +149,7 @@ struct FoodRecordDetailView: View {
                         .font(.subheadline)
                         .fontWeight(.semibold)
                     Spacer()
-                    Text(String(format: "%.0f 大卡", calories))
+                    Text(String(format: String(localized: "%.0f 大卡"), calories))
                         .font(.title3)
                         .fontWeight(.bold)
                         .foregroundStyle(.orange)

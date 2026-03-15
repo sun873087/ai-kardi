@@ -292,7 +292,7 @@ struct ReportUploadView: View {
 
     // MARK: - Helpers
 
-    private func sourceButton(title: String, icon: String) -> some View {
+    private func sourceButton(title: LocalizedStringKey, icon: String) -> some View {
         VStack(spacing: 4) {
             Image(systemName: icon)
                 .font(.title3)

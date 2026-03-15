@@ -169,8 +169,8 @@ struct ReportDetailView: View {
         let color: Color
         switch report.sourceType {
         case .pdf: label = "PDF"; color = .blue
-        case .file: label = "檔案"; color = .purple
-        case .photo: label = "照片"; color = .green
+        case .file: label = String(localized: "檔案"); color = .purple
+        case .photo: label = String(localized: "照片"); color = .green
         }
         return Text(label)
             .font(.caption)

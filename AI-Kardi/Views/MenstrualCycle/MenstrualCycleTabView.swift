@@ -21,7 +21,7 @@ struct MenstrualCycleTabView: View {
     @Query(sort: \DailySymptomLog.date, order: .reverse) private var recentSymptoms: [DailySymptomLog]
 
     private let calendar = Calendar.current
-    private let weekdaySymbols = ["日", "一", "二", "三", "四", "五", "六"]
+    private let weekdaySymbols = Calendar.current.veryShortWeekdaySymbols
 
     var body: some View {
         ZStack(alignment: .bottom) {
@@ -54,7 +54,7 @@ struct MenstrualCycleTabView: View {
                     // 中：分段選擇器
                     Picker("", selection: $viewMode) {
                         ForEach(CycleViewMode.allCases, id: \.self) { mode in
-                            Text(mode.rawValue).tag(mode)
+                            Text(LocalizedStringKey(mode.rawValue)).tag(mode)
                         }
                     }
                     .pickerStyle(.segmented)
@@ -222,7 +222,7 @@ struct MenstrualCycleTabView: View {
 
     private func miniMonthView(year: Int, month: Int) -> some View {
         let firstOfMonth = calendar.date(from: DateComponents(year: year, month: month, day: 1))!
-        let miniWeekdays = ["日", "一", "二", "三", "四", "五", "六"]
+        let miniWeekdays = Calendar.current.veryShortWeekdaySymbols
 
         return VStack(spacing: 2) {
             Text("\(month)月")
@@ -370,12 +370,12 @@ struct MenstrualCycleTabView: View {
         } else {
             cycleLen.map { engine.lutealPhaseLength(cycleLength: $0) }
         }
-        let ageText = cycleService.userAge.map { "\($0)歲" } ?? "--"
-        let cycleText = cycleLen.map { "\(Int($0.rounded()))天" } ?? "--"
-        let periodText = periodLen.map { "\(Int($0.rounded()))天" } ?? "--"
-        let lutealText = lutealDays.map { "\($0)天" } ?? "--"
+        let ageText = cycleService.userAge.map { String(localized: "\($0) 歲") } ?? "--"
+        let cycleText = cycleLen.map { String(localized: "\(Int($0.rounded())) 天") } ?? "--"
+        let periodText = periodLen.map { String(localized: "\(Int($0.rounded())) 天") } ?? "--"
+        let lutealText = lutealDays.map { String(localized: "\($0) 天") } ?? "--"
         let sourceText = cycleService.predictionSource
-        let isAI = sourceText == "AI 預測"
+        let isAI = sourceText == String(localized: "AI 預測")
 
         return VStack(spacing: 2) {
             HStack(spacing: 8) {
@@ -454,6 +454,6 @@ struct MenstrualCycleTabView: View {
     }
 
     private var ongoingPeriodText: String {
-        "更改經期"
+        String(localized: "更改經期")
     }
 }

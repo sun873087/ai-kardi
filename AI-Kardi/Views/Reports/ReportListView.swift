@@ -146,7 +146,7 @@ struct ReportListView: View {
                 Text(report.hospitalName)
                     .font(.headline)
                 Spacer()
-                Text(report.sourceType == .pdf ? "PDF" : report.sourceType == .file ? "檔案" : "照片")
+                Text(report.sourceType == .pdf ? "PDF" : report.sourceType == .file ? String(localized: "檔案") : String(localized: "照片"))
                     .font(.caption2)
                     .fontWeight(.medium)
                     .padding(.horizontal, 8)

@@ -23,7 +23,7 @@ struct MedicationReminderSection: View {
                                     .font(.caption2)
                                     .foregroundStyle(.secondary)
                                     .frame(width: 14)
-                                Text(reminder.name.isEmpty ? "未命名藥物" : reminder.name)
+                                Text(reminder.name.isEmpty ? String(localized: "未命名藥物") : reminder.name)
                                     .foregroundStyle(.primary)
                                 Text(reminder.times.map(\.displayString).joined(separator: "、"))
                                     .font(.caption)

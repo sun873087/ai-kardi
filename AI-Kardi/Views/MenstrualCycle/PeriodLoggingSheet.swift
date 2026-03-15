@@ -24,7 +24,7 @@ struct PeriodLoggingSheet: View {
     @State private var scrollProxy: ScrollViewProxy?
 
     private let cal = Calendar.current
-    private let weekdaySymbols = ["日", "一", "二", "三", "四", "五", "六"]
+    private let weekdaySymbols = Calendar.current.veryShortWeekdaySymbols
 
     /// 顯示前 12 個月到後 3 個月
     private var months: [Date] {
@@ -130,7 +130,7 @@ struct PeriodLoggingSheet: View {
 
             Picker("", selection: $viewMode) {
                 ForEach(PeriodViewMode.allCases, id: \.self) { mode in
-                    Text(mode.rawValue).tag(mode)
+                    Text(LocalizedStringKey(mode.rawValue)).tag(mode)
                 }
             }
             .pickerStyle(.segmented)
@@ -400,7 +400,7 @@ struct PeriodLoggingSheet: View {
 
     private func miniMonthView(year: Int, month: Int) -> some View {
         let firstOfMonth = cal.date(from: DateComponents(year: year, month: month, day: 1))!
-        let miniWeekdays = ["日", "一", "二", "三", "四", "五", "六"]
+        let miniWeekdays = Calendar.current.veryShortWeekdaySymbols
 
         return VStack(spacing: 2) {
             Text("\(month)月")
@@ -497,8 +497,7 @@ struct PeriodLoggingSheet: View {
 
     private func monthTitle(for firstOfMonth: Date) -> String {
         let formatter = DateFormatter()
-        formatter.dateFormat = "yyyy年M月"
-        formatter.locale = Locale(identifier: "zh_TW")
+        formatter.setLocalizedDateFormatFromTemplate("yyyyMMMM")
         return formatter.string(from: firstOfMonth)
     }
 
@@ -521,7 +520,7 @@ struct PeriodLoggingSheet: View {
 
         // 清除舊快取，先用演算法即時更新
         cycleService.llmPrediction = nil
-        cycleService.predictionSource = "演算法"
+        cycleService.predictionSource = String(localized: "演算法")
         cycleService.recalculatePredictions(from: allPeriods)
 
         print("📊 [儲存經期] 演算法即時更新完成，背景呼叫 LLM...")

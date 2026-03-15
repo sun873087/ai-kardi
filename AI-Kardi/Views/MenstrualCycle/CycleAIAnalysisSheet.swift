@@ -95,12 +95,12 @@ struct CycleAIAnalysisSheet: View {
                 .font(.headline)
                 .foregroundStyle(.pink)
 
-            infoRow("經期記錄", "\(periods.count) 筆")
-            infoRow("症狀記錄", "\(symptomLogs.count) 筆")
-            infoRow("平均週期", cycleService.averageCycleLength.map { "\(Int($0.rounded())) 天" } ?? "--")
-            infoRow("平均經期", cycleService.averagePeriodLength.map { "\(Int($0.rounded())) 天" } ?? "--")
+            infoRow("經期記錄", String(localized: "\(periods.count) 筆"))
+            infoRow("症狀記錄", String(localized: "\(symptomLogs.count) 筆"))
+            infoRow("平均週期", cycleService.averageCycleLength.map { String(localized: "\(Int($0.rounded())) 天") } ?? "--")
+            infoRow("平均經期", cycleService.averagePeriodLength.map { String(localized: "\(Int($0.rounded())) 天") } ?? "--")
             infoRow("目前階段", cycleService.currentPhase?.displayName ?? "--")
-            infoRow("年齡", cycleService.userAge.map { "\($0) 歲" } ?? "未設定")
+            infoRow("年齡", cycleService.userAge.map { String(localized: "\($0) 歲") } ?? String(localized: "未設定"))
             infoRow("模式", MenstrualCycleSettings.fertilityMode.displayName)
 
             Divider()
@@ -124,7 +124,7 @@ struct CycleAIAnalysisSheet: View {
         .clipShape(RoundedRectangle(cornerRadius: 12))
     }
 
-    private func infoRow(_ label: String, _ value: String) -> some View {
+    private func infoRow(_ label: LocalizedStringKey, _ value: String) -> some View {
         HStack {
             Text(label)
                 .font(.subheadline)

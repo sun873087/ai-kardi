@@ -90,10 +90,10 @@ final class MenstrualCycleService {
     func loadCachedLLMPrediction() {
         if let cached = LLMCyclePrediction.loadFromCache() {
             llmPrediction = cached
-            predictionSource = "AI 預測"
+            predictionSource = String(localized: "AI 預測")
         } else {
             llmPrediction = nil
-            predictionSource = "演算法"
+            predictionSource = String(localized: "演算法")
         }
     }
 
@@ -178,7 +178,7 @@ final class MenstrualCycleService {
 
             prediction.save()
             llmPrediction = prediction
-            predictionSource = "AI 預測"
+            predictionSource = String(localized: "AI 預測")
 
             print("✅ [LLM 週期預測成功]")
             print("   週期: \(raw.predictedCycleLength)天, 經期: \(raw.predictedPeriodDays)天, 黃體期: \(raw.predictedLutealPhase)天")
@@ -210,14 +210,14 @@ final class MenstrualCycleService {
         if let llm = llmPrediction, !llm.isExpired {
             averageCycleLength = llm.predictedCycleLength
             averagePeriodLength = llm.predictedPeriodDays
-            predictionSource = "AI 預測"
+            predictionSource = String(localized: "AI 預測")
             print("📊 [週期計算] 使用 AI 預測 → 週期:\(llm.predictedCycleLength)天 經期:\(llm.predictedPeriodDays)天 黃體期:\(llm.predictedLutealPhase)天")
         } else {
             averageCycleLength = algorithmCycleLength
             averagePeriodLength = algorithmPeriodLength
             if llmPrediction != nil {
                 llmPrediction = nil
-                predictionSource = "演算法"
+                predictionSource = String(localized: "演算法")
             }
             print("📊 [週期計算] 使用演算法 → 週期:\(algorithmCycleLength.map { "\($0)天" } ?? "--") 經期:\(algorithmPeriodLength.map { "\($0)天" } ?? "--")")
         }

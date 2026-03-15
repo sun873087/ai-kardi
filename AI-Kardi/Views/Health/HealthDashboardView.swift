@@ -402,7 +402,7 @@ struct HealthDashboardView: View {
         }
     }
 
-    private func weightStatCard(title: String, value: String, unit: String) -> some View {
+    private func weightStatCard(title: LocalizedStringKey, value: String, unit: String) -> some View {
         VStack(spacing: 2) {
             Text(title)
                 .font(.caption2)
@@ -449,7 +449,7 @@ struct HealthDashboardView: View {
         let avgStr = metric == .bloodPressure
             ? (avg > 0 ? String(format: "%.0f", avg) : "--")
             : metric.formatValue(avg)
-        let unitStr = metric == .steps ? "步/天" : metric.unit
+        let unitStr = metric == .steps ? String(localized: "步/天") : metric.unit
 
         return weeklyCard(
             title: metric.displayName,
@@ -567,7 +567,7 @@ struct HealthDashboardView: View {
                     Spacer()
 
                     VStack(alignment: .trailing, spacing: 4) {
-                        Label(String(format: "體感 %.0f°", weather.apparentTemperature), systemImage: "thermometer.medium")
+                        Label(String(format: String(localized: "體感 %.0f°"), weather.apparentTemperature), systemImage: "thermometer.medium")
                             .font(.caption2)
                             .foregroundStyle(.secondary)
                         Label("濕度 \(weather.humidity)%", systemImage: "humidity.fill")

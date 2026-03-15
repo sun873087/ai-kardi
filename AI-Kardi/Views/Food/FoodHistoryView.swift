@@ -107,7 +107,7 @@ struct FoodHistoryView: View {
 
                 HStack {
                     if let calories = record.estimatedCalories {
-                        Label(String(format: "%.0f 大卡", calories), systemImage: "flame.fill")
+                        Label(String(format: String(localized: "%.0f 大卡"), calories), systemImage: "flame.fill")
                             .font(.caption)
                             .foregroundStyle(.orange)
                     }

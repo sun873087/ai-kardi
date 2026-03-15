@@ -39,9 +39,9 @@ struct WeeklyReportSchedule {
     }
 
     var dayName: String {
-        let names = ["", "日", "一", "二", "三", "四", "五", "六"]
+        let weekdays = Calendar.current.shortWeekdaySymbols
         guard dayOfWeek >= 1 && dayOfWeek <= 7 else { return "" }
-        return names[dayOfWeek]
+        return weekdays[dayOfWeek - 1]
     }
 
     var timeString: String {
@@ -115,7 +115,7 @@ struct WeeklyReportScheduleView: View {
                     Section("排程設定") {
                         Picker("每週", selection: $selectedDay) {
                             ForEach(dayOptions, id: \.value) { option in
-                                Text(option.name).tag(option.value)
+                                Text(LocalizedStringKey(option.name)).tag(option.value)
                             }
                         }
 

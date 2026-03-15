@@ -24,12 +24,12 @@ struct CycleInsightsView: View {
     private var statsSection: some View {
         Section("摘要") {
             if let avgCycle = cycleService.averageCycleLength {
-                LabeledContent("平均週期長度", value: "\(Int(avgCycle.rounded())) 天")
+                LabeledContent("平均週期長度", value: String(localized: "\(Int(avgCycle.rounded())) 天"))
             }
             if let avgPeriod = cycleService.averagePeriodLength {
-                LabeledContent("平均經期天數", value: "\(Int(avgPeriod.rounded())) 天")
+                LabeledContent("平均經期天數", value: String(localized: "\(Int(avgPeriod.rounded())) 天"))
             }
-            LabeledContent("已記錄週期", value: "\(periods.count) 次")
+            LabeledContent("已記錄週期", value: String(localized: "\(periods.count) 次"))
 
             if let phase = cycleService.currentPhase {
                 HStack {

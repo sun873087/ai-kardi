@@ -125,7 +125,7 @@ final class MenstrualCycleViewModel {
             cycleService.loadCachedLLMPrediction()
         } else {
             cycleService.llmPrediction = nil
-            cycleService.predictionSource = "演算法"
+            cycleService.predictionSource = String(localized: "演算法")
         }
 
         cycleService.recalculatePredictions(from: periods)
@@ -138,7 +138,7 @@ final class MenstrualCycleViewModel {
 
         // 清除舊快取，強制先用演算法
         cycleService.llmPrediction = nil
-        cycleService.predictionSource = "演算法"
+        cycleService.predictionSource = String(localized: "演算法")
         cycleService.recalculatePredictions(from: periods)
 
         print("📊 [儲存經期] 演算法即時更新完成，背景呼叫 LLM...")
