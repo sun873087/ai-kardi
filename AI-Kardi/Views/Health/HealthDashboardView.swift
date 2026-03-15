@@ -202,14 +202,16 @@ struct HealthDashboardView: View {
                 }
             }
 
-            if weightTrendData.isEmpty {
+            let validWeightData = weightTrendData.filter { $0.value > 0 }
+
+            if validWeightData.isEmpty {
                 Text("暫無資料")
                     .font(.subheadline)
                     .foregroundStyle(.secondary)
                     .frame(maxWidth: .infinity, minHeight: 60)
             } else {
                 // Stats cards
-                let values = weightTrendData.map(\.value)
+                let values = validWeightData.map(\.value)
                 let current = values.last ?? 0
                 let minVal = values.min() ?? 0
                 let maxVal = values.max() ?? 0
@@ -233,7 +235,7 @@ struct HealthDashboardView: View {
                 }
 
                 // Chart
-                Chart(weightTrendData, id: \.date) { point in
+                Chart(validWeightData, id: \.date) { point in
                     LineMark(
                         x: .value("日期", point.date),
                         y: .value("體重", point.value)
