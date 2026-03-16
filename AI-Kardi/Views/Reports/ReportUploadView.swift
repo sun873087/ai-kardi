@@ -17,13 +17,20 @@ struct ReportUploadView: View {
     @State private var showCamera = false
     @State private var cameraImageData: Data?
 
-    @State private var isParsing = false
+    @State private var pipeline = ReportParsingPipeline()
     @State private var parseError: String?
     @State private var parsedReport: HealthReport?
     @State private var showParsedResult = false
 
     @State private var sourceType: ReportSourceType = .photo
     @State private var editingItem: HealthItem?
+
+    private var isParsing: Bool {
+        switch pipeline.stage {
+        case .idle, .completed, .failed: return false
+        default: return true
+        }
+    }
 
     var body: some View {
         NavigationStack {
@@ -61,7 +68,10 @@ struct ReportUploadView: View {
             }
             .overlay {
                 if isParsing {
-                    LoadingOverlay(message: "正在解析報告...")
+                    ParsingProgressView(
+                        stage: pipeline.stage,
+                        ocrResults: pipeline.ocrResults
+                    )
                 }
             }
             .sheet(item: $editingItem) { item in
@@ -361,94 +371,40 @@ struct ReportUploadView: View {
         }
         guard !selectedImages.isEmpty || selectedTextContent != nil else { return }
 
-        isParsing = true
+        pipeline.reset()
         parseError = nil
 
         Task {
             do {
-                var allItems: [ParsedHealthItem] = []
-                var hospitalName = "未知"
-                var reportDateStr = ""
+                let parsed: ParsedReport
 
                 if let textContent = selectedTextContent {
-                    // 文字檔解析：直接以純文字送出
-                    parseError = String(localized: "正在解析文字檔...")
-
-                    let systemMessage = LLMChatMessage(
-                        role: .system,
-                        text: HealthReportParsingPrompt.buildPrompt()
+                    parsed = try await pipeline.parseText(
+                        textContent,
+                        using: service,
+                        model: llmManager.currentModel
                     )
-                    let userMessage = LLMChatMessage(
-                        role: .user,
-                        text: String(localized: "請解析以下健康檢查報告內容：") + "\n\n\(textContent)"
-                    )
-                    let request = LLMRequest(
-                        messages: [systemMessage, userMessage],
-                        model: llmManager.currentModel,
-                        temperature: 0.1,
-                        responseFormat: .json
-                    )
-
-                    let response = try await service.sendRequest(request)
-                    let parsed = try cleanAndDecode(response.content)
-
-                    hospitalName = parsed.safeHospitalName
-                    reportDateStr = parsed.safeReportDate
-                    allItems.append(contentsOf: parsed.safeItems)
                 } else {
-                    // 圖片解析：逐張送出
-                    for (index, imageData) in selectedImages.enumerated() {
-                        parseError = String(localized: "正在解析第 \(index + 1)/\(selectedImages.count) 張...")
-
-                        let processedData = ImageProcessingService.processForLLM(imageData) ?? imageData
-
-                        let systemMessage = LLMChatMessage(
-                            role: .system,
-                            text: HealthReportParsingPrompt.buildPrompt()
-                        )
-                        let userMessage = LLMChatMessage(
-                            role: .user,
-                            content: [
-                                .text(String(localized: "請解析這張健康檢查報告圖片（第 \(index + 1) 頁，共 \(selectedImages.count) 頁）。")),
-                                .imageData(processedData, mimeType: "image/jpeg"),
-                            ]
-                        )
-                        let request = LLMRequest(
-                            messages: [systemMessage, userMessage],
-                            model: llmManager.currentModel,
-                            temperature: 0.1,
-                            responseFormat: .json
-                        )
-
-                        let response = try await service.sendVisionRequest(request)
-                        let parsed = try cleanAndDecode(response.content)
-
-                        if hospitalName == "未知", parsed.safeHospitalName != "未知" {
-                            hospitalName = parsed.safeHospitalName
-                        }
-                        if reportDateStr.isEmpty, !parsed.safeReportDate.isEmpty {
-                            reportDateStr = parsed.safeReportDate
-                        }
-
-                        allItems.append(contentsOf: parsed.safeItems)
-                    }
+                    parsed = try await pipeline.parseImages(
+                        selectedImages,
+                        using: service,
+                        model: llmManager.currentModel
+                    )
                 }
 
-                parseError = nil
-
                 // 正規化：匹配目錄 → 統一名稱 → 排序 → 去重
-                let normalizedItems = HealthItemNormalizer.normalize(allItems)
+                let normalizedItems = HealthItemNormalizer.normalize(parsed.safeItems)
 
                 // 建立 HealthReport
                 let dateFormatter = DateFormatter()
                 dateFormatter.dateFormat = "yyyy-MM-dd"
-                let reportDate = dateFormatter.date(from: reportDateStr) ?? Date()
+                let reportDate = dateFormatter.date(from: parsed.safeReportDate) ?? Date()
                 let year = Calendar.current.component(.year, from: reportDate)
 
                 let report = HealthReport(
                     reportDate: reportDate,
                     year: year,
-                    hospitalName: hospitalName,
+                    hospitalName: parsed.safeHospitalName,
                     sourceType: sourceType,
                     originalImageData: selectedImages.first
                 )
@@ -473,9 +429,8 @@ struct ReportUploadView: View {
                 showParsedResult = true
             } catch {
                 parseError = String(localized: "解析失敗：\(error.localizedDescription)")
+                pipeline.stage = .failed(error.localizedDescription)
             }
-
-            isParsing = false
         }
     }
 
@@ -485,21 +440,6 @@ struct ReportUploadView: View {
         dismiss()
     }
 
-    /// 清理 LLM 回傳的 JSON（去除 markdown 包裹）並解碼為 ParsedReport
-    private func cleanAndDecode(_ raw: String) throws -> ParsedReport {
-        var cleaned = raw.trimmingCharacters(in: .whitespacesAndNewlines)
-        // 去除 ```json ... ``` 包裹
-        if cleaned.hasPrefix("```") {
-            cleaned = cleaned
-                .replacingOccurrences(of: "```json", with: "")
-                .replacingOccurrences(of: "```", with: "")
-                .trimmingCharacters(in: .whitespacesAndNewlines)
-        }
-        guard let data = cleaned.data(using: .utf8) else {
-            throw LLMError.invalidResponse("無法解碼回應內容。")
-        }
-        return try JSONDecoder().decode(ParsedReport.self, from: data)
-    }
 }
 
 #Preview {

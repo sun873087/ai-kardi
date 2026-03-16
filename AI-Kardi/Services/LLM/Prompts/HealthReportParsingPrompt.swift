@@ -39,6 +39,27 @@ enum HealthReportParsingPrompt {
         PromptManager.shared.template(for: .healthReportParsing)
     }
 
+    /// 在既有 prompt 前插入 OCR 結果，讓 LLM 以 OCR 文字為主要參考。
+    static func buildPromptWithOCR(ocrText: String, confidence: Float) -> String {
+        let base = buildPrompt()
+        let ocrSection = """
+        ## OCR Pre-processing Results
+
+        The following text was extracted using on-device OCR (average confidence: \(Int(confidence * 100))%):
+
+        ---
+        \(ocrText)
+        ---
+
+        Use OCR text as PRIMARY reference for item names, values, units, reference ranges.
+        Use the image to VERIFY layout/structure, symbols (arrows, H/L markers), and fill gaps.
+        If OCR confidence is low (< 50%), rely more on the image.
+        If OCR and image conflict, trust the image.
+
+        """
+        return ocrSection + base
+    }
+
     /// Hardcoded fallback
     static var fallbackPrompt: String {
         let lang = PromptManager.responseLanguage

@@ -12,8 +12,15 @@ struct ReportDetailView: View {
     @State private var showCamera = false
     @State private var cameraImageData: Data?
     @State private var pendingImages: [Data] = []
-    @State private var isParsing = false
+    @State private var pipeline = ReportParsingPipeline()
     @State private var parseStatus: String?
+
+    private var isParsing: Bool {
+        switch pipeline.stage {
+        case .idle, .completed, .failed: return false
+        default: return true
+        }
+    }
     @State private var showAddPhotos = false
     @State private var showAddItem = false
     @State private var newItem: HealthItem?
@@ -128,7 +135,10 @@ struct ReportDetailView: View {
         }
         .overlay {
             if isParsing {
-                LoadingOverlay(message: parseStatus ?? String(localized: "正在解析..."))
+                ParsingProgressView(
+                    stage: pipeline.stage,
+                    ocrResults: pipeline.ocrResults
+                )
             }
         }
         .onChange(of: report.items.count) { _, _ in
@@ -383,52 +393,26 @@ struct ReportDetailView: View {
         }
         guard !pendingImages.isEmpty else { return }
 
-        isParsing = true
-        parseStatus = nil
-
         let imagesToParse = pendingImages
         pendingImages = []
+        pipeline.reset()
+        parseStatus = nil
 
         Task {
             do {
-                var allParsedItems: [ParsedHealthItem] = []
+                let parsed = try await pipeline.parseImages(
+                    imagesToParse,
+                    using: service,
+                    model: llmManager.currentModel
+                )
 
-                for (index, imageData) in imagesToParse.enumerated() {
-                    parseStatus = String(localized: "正在解析第 \(index + 1)/\(imagesToParse.count) 張...")
-
-                    let processedData = ImageProcessingService.processForLLM(imageData) ?? imageData
-
-                    let systemMessage = LLMChatMessage(
-                        role: .system,
-                        text: HealthReportParsingPrompt.buildPrompt()
-                    )
-                    let userMessage = LLMChatMessage(
-                        role: .user,
-                        content: [
-                            .text(String(localized: "請解析這張健康檢查報告圖片（第 \(index + 1) 頁，共 \(imagesToParse.count) 頁）。")),
-                            .imageData(processedData, mimeType: "image/jpeg"),
-                        ]
-                    )
-                    let request = LLMRequest(
-                        messages: [systemMessage, userMessage],
-                        model: llmManager.currentModel,
-                        temperature: 0.1,
-                        responseFormat: .json
-                    )
-
-                    let response = try await service.sendVisionRequest(request)
-                    let parsed = try cleanAndDecode(response.content)
-
-                    // 若醫院名稱之前是「未知」，用新解析到的更新
-                    if report.hospitalName == "未知", parsed.safeHospitalName != "未知" {
-                        report.hospitalName = parsed.safeHospitalName
-                    }
-
-                    allParsedItems.append(contentsOf: parsed.safeItems)
+                // 若醫院名稱之前是「未知」，用新解析到的更新
+                if report.hospitalName == "未知", parsed.safeHospitalName != "未知" {
+                    report.hospitalName = parsed.safeHospitalName
                 }
 
                 // 正規化並過濾已存在的項目
-                let normalizedItems = HealthItemNormalizer.normalize(allParsedItems)
+                let normalizedItems = HealthItemNormalizer.normalize(parsed.safeItems)
                 let newItems = normalizedItems.filter { normalized in
                     !report.items.contains { $0.itemName == normalized.itemName }
                 }
@@ -437,9 +421,8 @@ struct ReportDetailView: View {
                 parseStatus = newItems.isEmpty ? String(localized: "沒有新項目。") : String(localized: "解析完成，請確認 \(newItems.count) 項新項目。")
             } catch {
                 parseStatus = String(localized: "解析失敗：\(error.localizedDescription)")
+                pipeline.stage = .failed(error.localizedDescription)
             }
-
-            isParsing = false
         }
     }
 
@@ -475,28 +458,16 @@ struct ReportDetailView: View {
             return
         }
 
-        isParsing = true
+        pipeline.reset()
         parseStatus = String(localized: "正在解析文字檔...")
 
         Task {
             do {
-                let systemMessage = LLMChatMessage(
-                    role: .system,
-                    text: HealthReportParsingPrompt.buildPrompt()
+                let parsed = try await pipeline.parseText(
+                    text,
+                    using: service,
+                    model: llmManager.currentModel
                 )
-                let userMessage = LLMChatMessage(
-                    role: .user,
-                    text: String(localized: "請解析以下健康檢查報告內容：") + "\n\n\(text)"
-                )
-                let request = LLMRequest(
-                    messages: [systemMessage, userMessage],
-                    model: llmManager.currentModel,
-                    temperature: 0.1,
-                    responseFormat: .json
-                )
-
-                let response = try await service.sendRequest(request)
-                let parsed = try cleanAndDecode(response.content)
 
                 if report.hospitalName == "未知", parsed.safeHospitalName != "未知" {
                     report.hospitalName = parsed.safeHospitalName
@@ -511,25 +482,11 @@ struct ReportDetailView: View {
                 parseStatus = newItems.isEmpty ? String(localized: "沒有新項目。") : String(localized: "解析完成，請確認 \(newItems.count) 項新項目。")
             } catch {
                 parseStatus = String(localized: "解析失敗：\(error.localizedDescription)")
+                pipeline.stage = .failed(error.localizedDescription)
             }
-
-            isParsing = false
         }
     }
 
-    private func cleanAndDecode(_ raw: String) throws -> ParsedReport {
-        var cleaned = raw.trimmingCharacters(in: .whitespacesAndNewlines)
-        if cleaned.hasPrefix("```") {
-            cleaned = cleaned
-                .replacingOccurrences(of: "```json", with: "")
-                .replacingOccurrences(of: "```", with: "")
-                .trimmingCharacters(in: .whitespacesAndNewlines)
-        }
-        guard let data = cleaned.data(using: .utf8) else {
-            throw LLMError.invalidResponse("無法解碼回應內容。")
-        }
-        return try JSONDecoder().decode(ParsedReport.self, from: data)
-    }
 }
 
 #Preview {
